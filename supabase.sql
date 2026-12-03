@@ -114,3 +114,7 @@ alter table public.profiles add column if not exists steam_url text;
 revoke insert, update on public.profiles from authenticated;
 grant insert (id, nick, photo, card, frame, tit, nc, elo, lvl, placed, km, workouts, wins, best_rating, fire, streak, updated_at, country) on public.profiles to authenticated;
 grant update (id, nick, photo, card, frame, tit, nc, elo, lvl, placed, km, workouts, wins, best_rating, fire, streak, updated_at, country) on public.profiles to authenticated;
+
+-- data de criação da conta (mostrada nos perfis)
+alter table public.profiles add column if not exists created_at timestamptz default now();
+update public.profiles p set created_at = u.created_at from auth.users u where u.id = p.id;
