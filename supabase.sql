@@ -123,3 +123,32 @@ update public.profiles p set created_at = u.created_at from auth.users u where u
 alter table public.profiles add column if not exists season text;
 alter table public.profiles add column if not exists season_xp int default 0;
 grant insert (season, season_xp), update (season, season_xp) on public.profiles to authenticated;
+
+-- ===== Amizades (pedidos) + Chat =====
+drop policy if exists "ve quem te adicionou" on public.friends;
+create policy "ve quem te adicionou" on public.friends for select using (auth.uid() = friend_id);
+
+create table if not exists public.messages (
+  id bigint generated always as identity primary key,
+  from_id uuid not null references auth.users(id) on delete cascade,
+  to_id uuid not null references auth.users(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 500),
+  created_at timestamptz not null default now(),
+  read_at timestamptz
+);
+create index if not exists messages_to on public.messages (to_id, read_at);
+create index if not exists messages_from on public.messages (from_id, to_id, id);
+alter table public.messages enable row level security;
+drop policy if exists "ve suas mensagens" on public.messages;
+drop policy if exists "manda pra amigo" on public.messages;
+drop policy if exists "marca como lida" on public.messages;
+create policy "ve suas mensagens" on public.messages for select using (auth.uid() = from_id or auth.uid() = to_id);
+create policy "manda pra amigo" on public.messages for insert with check (
+  auth.uid() = from_id
+  and exists (select 1 from public.friends f where f.user_id = from_id and f.friend_id = to_id)
+  and exists (select 1 from public.friends f where f.user_id = to_id and f.friend_id = from_id)
+);
+create policy "marca como lida" on public.messages for update using (auth.uid() = to_id) with check (auth.uid() = to_id);
+grant select, insert on public.messages to authenticated;
+grant update (read_at) on public.messages to authenticated;
+grant all on public.messages to service_role;
