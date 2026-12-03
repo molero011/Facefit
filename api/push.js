@@ -88,6 +88,12 @@ module.exports = async (req, res) => {
       payload = back.length
         ? { title: 'Pedido aceito 🤝', body: nick + ' aceitou sua amizade. Agora vocês podem conversar.', tag: 'req-' + u.id, url: '/#soc' }
         : { title: 'Pedido de amizade 👋', body: nick + ' quer ser seu amigo no FaceFit.', tag: 'req-' + u.id, url: '/#soc' };
+    } else if (type === 'party' || type === 'pstart') {
+      const pt = (await db('/rest/v1/parties?select=status,plan&leader=eq.' + u.id + '&guest=eq.' + to + '&status=in.(invite,live)&order=created_at.desc&limit=1', svc))[0];
+      if (!pt) return res.status(200).json({ sent: 0 });
+      payload = type === 'party'
+        ? { title: 'Convite de party 🎮', body: nick + ' te chamou pra treinar junto. Rating e XP divididos!', tag: 'party-' + u.id, url: '/#play' }
+        : { title: nick + ' começou o treino 🔥', body: ((pt.plan && pt.plan.label) || 'Treino da party') + '. Entra e começa junto!', tag: 'party-' + u.id, url: '/#play' };
     } else return res.status(400).json({ error: 'type' });
     const subs = await db('/rest/v1/push_subs?select=endpoint,p256dh,auth&user_id=eq.' + to, svc);
     let sent = 0;

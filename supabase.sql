@@ -167,3 +167,49 @@ drop policy if exists "gerencia seus dispositivos" on public.push_subs;
 create policy "gerencia seus dispositivos" on public.push_subs for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 grant select, insert, update, delete on public.push_subs to authenticated;
 grant all on public.push_subs to service_role;
+
+-- ===== Party (treinar junto) =====
+create table if not exists public.parties (
+  id uuid primary key default gen_random_uuid(),
+  leader uuid not null references auth.users(id) on delete cascade,
+  guest uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'invite' check (status in ('invite','lobby','live','done','cancel')),
+  plan jsonb,
+  round int not null default 0,
+  started_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists parties_leader on public.parties (leader, status);
+create index if not exists parties_guest on public.parties (guest, status);
+alter table public.parties enable row level security;
+drop policy if exists "ve suas parties" on public.parties;
+drop policy if exists "cria party com amigo" on public.parties;
+drop policy if exists "membros atualizam" on public.parties;
+create policy "ve suas parties" on public.parties for select using (auth.uid() = leader or auth.uid() = guest);
+create policy "cria party com amigo" on public.parties for insert with check (
+  auth.uid() = leader and leader <> guest
+  and exists (select 1 from public.friends f where f.user_id = leader and f.friend_id = guest)
+  and exists (select 1 from public.friends f where f.user_id = guest and f.friend_id = leader)
+);
+create policy "membros atualizam" on public.parties for update using (auth.uid() = leader or auth.uid() = guest) with check (auth.uid() = leader or auth.uid() = guest);
+grant select, insert on public.parties to authenticated;
+grant update (status, plan, round, started_at) on public.parties to authenticated;
+grant all on public.parties to service_role;
+
+create table if not exists public.party_res (
+  party_id uuid not null references public.parties(id) on delete cascade,
+  round int not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  rating numeric,
+  xp int not null default 0,
+  label text,
+  created_at timestamptz not null default now(),
+  primary key (party_id, round, user_id)
+);
+alter table public.party_res enable row level security;
+drop policy if exists "ve resultados da party" on public.party_res;
+drop policy if exists "manda seu resultado" on public.party_res;
+create policy "ve resultados da party" on public.party_res for select using (exists (select 1 from public.parties p where p.id = party_id and auth.uid() in (p.leader, p.guest)));
+create policy "manda seu resultado" on public.party_res for insert with check (auth.uid() = user_id and exists (select 1 from public.parties p where p.id = party_id and auth.uid() in (p.leader, p.guest)));
+grant select, insert on public.party_res to authenticated;
+grant all on public.party_res to service_role;
