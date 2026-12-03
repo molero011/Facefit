@@ -348,7 +348,8 @@ details summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mut);
 {
 /* ================= idioma (PT / EN) ================= */
 const LANG=(()=>{try{const v=JSON.parse(localStorage.getItem('facefit_v1')||'{}').lang;if(v==='pt'||v==='en')return v}catch(e){}return /^pt/i.test(navigator.language||'pt')?'pt':'en'})();
-const LOC=LANG==='en'?'en-US':'pt-BR';
+const LOC=LANG==='en'?'en-US':'pt-BR';var LB={};
+document.addEventListener('click',e=>{if(e.target.closest('#lbFix')){e.target.closest('#lbFix').textContent='Tentando…';loadBoard()}});
 const EN={'Home':'Home','Treinar':'Train','Stats':'Stats','Ranking':'Ranking','Perfil':'Profile','Missões':'Missions','Loja':'Shop','Corpo':'Body','Guia':'Guide',
 'Corrida':'Run','Academia':'Gym','Exercícios':'Bodyweight','Esteira':'Treadmill','Ar livre':'Outdoor','Histórico':'History','Corridas':'Runs','Amigos':'Friends','Geral':'Global',
 'Hoje':'Today','missões':'missions','metas do corpo':'body goals','água · toque +250':'water · tap +250','+ Comida':'+ Food','Ranking de amigos':'Friends ranking','VER TUDO':'SEE ALL','VER TODAS':'SEE ALL',
@@ -658,10 +659,10 @@ async function signIn(email,pw){const j=await sbRaw('/auth/v1/token?grant_type=p
   try{const p=await sb('/rest/v1/profiles?select=nick&id=eq.'+S.sb.uid);if(p&&p[0]){S.name=p[0].nick;save()}else await claimNick()}catch(e){}if(await pullSave()){render();toast('Progresso recuperado da nuvem!')}}
 async function claimNick(){try{await pushProfile(true)}catch(e){if(e.code==='23505'){S.nickTaken=true;save();throw new Error('O nick "'+S.name+'" já existe. Troque o nick em Mais → Perfil e salve.')}throw e}}
 function smallPhoto(cb){if(!S.photo)return cb(null);if(S.photoS)return cb(S.photoS);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(img,0,0,128,128);S.photoS=c.toDataURL('image/jpeg',.75);cb(S.photoS)};img.onerror=()=>cb(null);img.src=S.photo}
-async function pushProfile(strict){if(!S.sb||(S.test&&!S.test.rank))return;const T=st();const ph=await new Promise(r=>smallPhoto(r));
+async function pushProfile(strict){if(!S.sb)return;const t0=S.test;if(t0&&!t0.rank)S.test=null;let T;try{T=st()}finally{S.test=t0}const ph=await new Promise(r=>smallPhoto(r));
   const body={id:S.sb.uid,country:S.country||null,nick:(S.name||'Jogador').slice(0,18),photo:ph,card:S.card,frame:S.frame,tit:S.tit,nc:S.nc,elo:T.elo,lvl:T.l,placed:T.placed,km:+sumK(S.acts).toFixed(2),workouts:S.acts.length,wins:S.acts.filter(a=>a.win).length,best_rating:Math.max(0,...S.acts.map(a=>a.rating||0)),fire:onFire(),streak:streak(),updated_at:new Date().toISOString()};
   const up=b=>sb('/rest/v1/profiles?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(b)});
-  try{try{await up(body)}catch(e){if(e.code==='PGRST204'||/country/.test(e.message)){delete body.country;await up(body)}else throw e}S.nickTaken=false}catch(e){if(e.code==='23505'){S.nickTaken=true;save()}if(strict)throw e}}
+  try{try{await up(body)}catch(e){if(e.code==='PGRST204'||/country/.test(e.message)){delete body.country;await up(body)}else throw e}S.nickTaken=false;LB.perr=null}catch(e){LB.perr=e.code==='23505'?'Esse nick já é de outra pessoa. Troque na engrenagem → Nick.':(e.message||'erro');if(e.code==='23505'){S.nickTaken=true;save()}if(strict)throw e}}
 const slimPath=p=>{if(!p||p.length<2)return null;const k=Math.ceil(p.length/150);return p.filter((_,i)=>i%k===0||i===p.length-1).map(q=>[q[0],q[1]])};
 async function pushActs(){if(!S.sb||S.test)return;const A=S.acts.filter(a=>!a.sy);if(!A.length)return;
   const rows=A.map(a=>({user_id:S.sb.uid,id:a.id,t:new Date(a.t).toISOString(),type:a.type,label:a.label,xp:a.xp,rating:a.rating==null?null:a.rating,win:a.win==null?null:a.win,km:a.km||null,min:a.min?+a.min.toFixed(2):null,kcal:a.kcal||null,info:a.info||null,path:slimPath(a.path)}));
@@ -677,16 +678,17 @@ async function syncNow(){if(!S.sb||syncing||!navigator.onLine)return;syncing=tru
 window.addEventListener('online',syncNow);window.__sync=syncSoon;
 $('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LB.tab=b.dataset.t;LB.rows=null;drawBoard();loadBoard()});$('fGo').onclick=addFriend;
 
-let LB={tab:'f',rows:null};
+Object.assign(LB,{tab:LB.tab||'f',rows:null});
 async function loadBoard(){if(!navigator.onLine){LB.rows=(S.lbCache||{})[LB.tab]||null;LB.off=true;drawBoard();return}LB.off=false;
+  if(S.sb)try{await fresh();await pushProfile()}catch(e){LB.perr=e.message||'sessão expirada'}
   try{let rows;if(LB.tab==='g')rows=await sb('/rest/v1/profiles?select='+PSEL+'&order=elo.desc&limit=100');
     else{if(!S.sb){rows=[]}else{const f=await sb('/rest/v1/friends?select=friend_id&user_id=eq.'+S.sb.uid);const ids=f.map(x=>x.friend_id).concat(S.sb.uid);rows=await sb('/rest/v1/profiles?select='+PSEL+'&id=in.('+ids.join(',')+')&order=elo.desc')}}
     LB.rows=rows;S.lbCache=Object.assign(S.lbCache||{},{[LB.tab]:rows});save(true)}catch(e){LB.rows=(S.lbCache||{})[LB.tab]||[];LB.err=e.message}drawBoard();renderHomeBoard()}
 const pFrac=p=>{const l=p.lvl||1;if(l>=MAXL)return 1;const lo=cum(l),hi=cum(l+1);return Math.max(0,Math.min(1,((p.elo||0)-lo)/(hi-lo)))};
 function boardRow(p,i){const me=S.sb&&p.id===S.sb.uid,mc=['#e0b04a','#c3cbd6','#c4834e'][i]||'#3a1a10',mt=i<3?'#111':'#ff7a1a';
   return `<div class="lbr${me?' me':''}" data-pl="${esc(p.id)}"><span class="medal" style="background:${mc};color:${mt}">#${i+1}</span>${avaHTML(42,p.frame,p.photo,p.nick)}<div style="flex:1;min-width:0"><div class="nk"><span class="flg">${flag(p.country)}</span><span style="color:${(NCOL.find(n=>n[0]===p.nc)||NCOL[0])[3]};overflow:hidden;text-overflow:ellipsis">${esc(p.nick)}</span>${p.fire?`<span style="width:16px;height:16px;display:inline-block;margin-left:4px;flex:none">${FLAME}</span>`:''}</div><div class="sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((TITS.find(t=>t[0]===p.tit)||TITS[0])[1])}</div></div>${p.placed?gauge(p.lvl||1,pFrac(p),34):gauge(1,0,34,1)}<b class="num" style="min-width:56px;text-align:right;font-size:17px">${fmt(p.elo||0)}</b></div>`}
-function drawBoard(){const el=$('lbList');if(!el)return;Q('#rankTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===LB.tab));
-  $('rankCta').innerHTML=S.sb?'':`<div class="card"><div class="lbl">Você está offline no ranking</div><p class="sm">Crie sua conta grátis pra aparecer no ranking e adicionar amigos.</p><button class="btn" data-set="1">Criar conta / entrar</button></div>`;
+function drawBoard(){const el=$('lbList');if(!el)return;const meIn=S.sb&&(LB.rows||[]).some(r=>r.id===S.sb.uid);Q('#rankTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===LB.tab));
+  $('rankCta').innerHTML=S.sb?(meIn||LB.off||!LB.rows?'':`<div class="card" style="border-color:#5a1410"><div class="lbl" style="color:var(--rd)">Você não apareceu no ranking</div><p class="sm">Motivo: ${esc(LB.perr||'seu perfil ainda não chegou no servidor')}</p><button class="btn" id="lbFix">Tentar de novo</button><p class="sm" style="margin:8px 0 0">Se continuar, sai da conta e entra de novo (engrenagem → Conta).</p></div>`):`<div class="card"><div class="lbl">Você está offline no ranking</div><p class="sm">Crie sua conta grátis pra aparecer no ranking e adicionar amigos.</p><button class="btn" data-set="1">Criar conta / entrar</button></div>`;
   $('addF').style.display=S.sb&&LB.tab==='f'?'':'none';
   if(LB.rows==null){el.innerHTML='<p class="sm">Carregando…</p>';return}
   el.innerHTML=(S.test?'<div class="card lockc"><b style="color:#ffd700">Modo teste ligado.</b><p class="sm" style="margin:4px 0 0">Enquanto o teste estiver ligado, seu perfil não sobe pro ranking. Toque 5x no logo FACEFIT e desligue.</p></div>':'')+(LB.rows&&LB.rows.length?'<div class="lbhead"><span>#  Jogador</span><span>Level · ELO</span></div>':'')+(LB.off?'<p class="sm" style="color:#ffb300">Sem internet: mostrando o último ranking salvo.</p>':'')+(LB.rows.length?LB.rows.map(boardRow).join(''):`<p class="sm">${LB.tab==='f'?(S.sb?'Adicione amigos pelo nick ali em cima.':'Entre na sua conta pra ver seus amigos.'):'Ninguém no ranking ainda.'}</p>`)}
