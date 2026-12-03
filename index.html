@@ -376,8 +376,8 @@ const FLAME='<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10
 function fireDays(){const ok=d=>S.acts.some(a=>a.day===d)&&Object.keys(S.claimed).some(k=>k.startsWith('d|'+d+'|'));let d=TODAY();if(!ok(d))d=addDays(d,-1);let c=0;while(ok(d)){c++;d=addDays(d,-1)}return c}
 const onFire=()=>fireDays()>=3;
 const BASE0={run:50,tm:40,gym:25,cal:20,out:20};
-function rateOf(a){const prev=S.acts.filter(x=>x.type===a.type).slice(-10);const avg=prev.length?prev.reduce((s,x)=>s+x.base,0)/prev.length:BASE0[a.type];let r=Math.pow(Math.max(.01,a.base)/avg,.6);
-  if((a.type==='run'||a.type==='tm')&&a.km>=1){const pp=prev.filter(x=>x.km>=1).map(x=>x.min/x.km);const ap=pp.length?pp.reduce((s,x)=>s+x,0)/pp.length:6.5;r*=Math.pow(ap/(a.min/a.km),.5)}
+function rateOf(a){const prev=S.acts.filter(x=>x.type===a.type).slice(-10);const avg=prev.reduce((s,x)=>s+x.base,0)/(prev.length||1);let r=prev.length<2?1:Math.pow(Math.max(.01,a.base)/avg,.6);if(a.plan)r*=Math.max(.4,a.done/a.plan);if(a.sus)r*=.85;
+  if((a.type==='run'||a.type==='tm')&&a.km>=1){const pp=prev.filter(x=>x.km>=1).map(x=>x.min/x.km);const ap=pp.length?pp.reduce((s,x)=>s+x,0)/pp.length:a.min/a.km;r*=Math.pow(ap/(a.min/a.km),.5)}
   if(a.ver===false)r*=.7;return Math.round(Math.min(2,Math.max(.3,r))*100)/100}
 const rCol=r=>r>=1.1?'#32d74b':r<.9?'#ff3b30':'#e8e8e8';
 const rBadge=r=>r==null?'':`<span class="rtg" style="background:${r>=1.1?'#0f2a14':r<.9?'#2a0f0d':'#2a2a2a'};color:${rCol(r)}">${r.toFixed(2)}<i style="width:${Math.min(100,r/2*100)}%;background:${rCol(r)}"></i></span>`;
@@ -517,7 +517,7 @@ function eloCardHTML(T){
    <div class="erange"><span>${fmt(T.lo)}</span><b>${T.l>=100?'Level máximo':T.lock?'Level travado':'+'+fmt(T.hi-T.elo)+' pro Level '+(T.l+1)}</b><span>${fmt(T.hi)}</span></div></div></div>
    <div class="sm" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><b style="color:${tierOf(T.l)[1]}">${tierOf(T.l)[0]}</b>${onFire()?`<span class="fire">${FLAME}ON FIRE · ${fireDays()} dias · +10% XP</span>`:`<span>sequência ${streak()}d · ${fireDays()}/3 pro ON FIRE</span>`}${dayRating(TODAY())!=null?`<span>· rating hoje</span>${rBadge(Math.round(dayRating(TODAY())*100)/100)}`:''}</div>`}
 
-function actCard(a){const r=a.rating,w=r==null||r>=1,col=a.ver===false?'#ffc800':w?'var(--gr)':'var(--rd)';
+function actCard(a){const r=a.rating,w=a.win!=null?a.win:(r==null||r>=1),col=a.ver===false?'#ffc800':w?'var(--gr)':'var(--rd)';
   return `<div class="card acard" data-act="${a.id}" style="border-left-color:${col}"><div style="flex:1"><div class="t">${new Date(a.t).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\./g,'')}, ${new Date(a.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
   <h3>${esc(a.label)}</h3><div class="sm">${esc(a.info||'')}${a.kcal?' · '+fmt(a.kcal)+' kcal':''}</div><div style="margin-top:10px;display:flex;align-items:center;gap:10px"><span class="tagw" style="background:${col};color:#000;margin:0">${a.ver===false?'?':w?'W':'L'}</span><span class="xp">+${a.xp} XP</span>${rBadge(r)}</div></div>
   ${a.path&&a.path.length>1?`<div class="mini">${routeSVG(a.path,84,84,1)}</div>`:a.ph?`<img class="mini" src="${a.ph}" alt="" style="object-fit:cover">`:''}</div>`}
@@ -561,7 +561,7 @@ function renderTrack(){
   const kc=S.acts.reduce((s,a)=>s+(a.kcal||0),0),vol=S.acts.filter(a=>a.type==='gym').reduce((s,a)=>s+(a.vol||0),0),best=Math.max(0,...S.acts.map(a=>a.rating||0));
   $('ostats').innerHTML=[[S.acts.length,'Treinos'],[S.acts.filter(a=>(a.rating||1)>=1).length,'Vitórias (rating 1.00+)'],[dec(sumK(S.acts)),'Km corridos'],[fmt(kc),'Kcal gastas'],[fmt(repsOf(S.acts)),'Repetições'],[dec(vol/1000)+' t','Carga levantada'],[Object.keys(S.claimed).length,'Missões cumpridas'],[maxStreak(),'Maior sequência (dias)'],[best?dec(best,2):'--','Melhor rating'],[Object.keys(S.prs).length,'Recordes de carga']].map(o=>`<div class="ocard"><b>${o[0]}</b><span>${o[1]}</span></div>`).join('');
   /* histórico estilo partidas */
-  $('hist').innerHTML=S.acts.length?S.acts.slice().reverse().map(a=>{const r=a.rating,w=r==null||r>=1,c=a.ver===false?'#ffc800':w?'#32d74b':'#ff3b30',lv=a.lvA||lvOfElo(a.eloA!=null?a.eloA:eloAt(a.day)),el=a.eloA!=null?a.eloA:eloAt(a.day);
+  $('hist').innerHTML=S.acts.length?S.acts.slice().reverse().map(a=>{const r=a.rating,w=a.win!=null?a.win:(r==null||r>=1),c=a.ver===false?'#ffc800':w?'#32d74b':'#ff3b30',lv=a.lvA||lvOfElo(a.eloA!=null?a.eloA:eloAt(a.day)),el=a.eloA!=null?a.eloA:eloAt(a.day);
     const right=a.km?`${dec(a.km,2)} km / ${clk((a.min||0)*60000)} / ${fmt(a.kcal||0)} kcal`:a.reps?`${fmt(a.reps)} reps / ${fmt(a.kcal||0)} kcal`:a.sets?`${a.sets} séries / ${fmt(a.kcal||0)} kcal`:`${clk((a.min||0)*60000)} / ${fmt(a.kcal||0)} kcal`;
     return `<div class="mh" data-act="${a.id}" style="border-left-color:${c}"><div class="top"><span>${new Date(a.t).toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')}</span><span class="sm">${ICON[a.type]}</span></div>
     <div style="display:flex;align-items:center;margin-top:10px"><span class="wl" style="background:${c}">${a.ver===false?'?':w?'W':'L'}</span><b style="font-size:19px">${esc(a.label)}</b></div>
@@ -614,14 +614,14 @@ function renderPerfil(T){$('pCardWrap').innerHTML=profileCard(null,null,T)+'<div
 /* ================= registrar treino ================= */
 function commit(a){const s0=st();a=Object.assign({id:Date.now(),t:Date.now(),day:TODAY()},a);a.base=Math.round(a.base*10)/10;
   if(a.base<1){toast('Pouco pra ganhar XP. Treina mais um pouco!');return null}
-  a.rating=rateOf(a);a.xp=finalXP(a.base);const used=S.boost>0;if(used)S.boost--;S.acts.push(a);
+  a.rating=rateOf(a);a.win=a.plan?(a.done>=a.plan&&!a.sus):a.rating>=.9;a.xp=finalXP(a.base);const used=S.boost>0;if(used)S.boost--;S.acts.push(a);
   const got=checkMissions(),placed=tryPlace();const s1=st();a.eloA=s1.elo;a.lvA=s1.l;save();render();
   let h=`<div class="lk">✓ Treino registrado</div>`;
   if(a.path&&a.path.length>1)h+=`<div class="livemap" style="height:200px;min-height:0;margin:14px 0">${routeSVG(a.path,340,200)}</div>`;
   if(placed)h+=`<div class="lk" style="margin-top:12px">MD3 concluída</div><div class="pop" style="display:flex;justify-content:center;margin:8px 0">${gauge(s1.l,s1.frac,120)}</div><h2>Você entrou no Level ${s1.l}</h2><p class="sm">Colocação Level ${S.place.lvl} + o XP que você já ganhou.</p>`;
   else if(s0.placed&&s1.l>s0.l)h+=`<div class="lk" style="margin-top:12px">Level up</div><div class="pop" style="display:flex;justify-content:center;margin:8px 0">${gauge(s1.l,s1.frac,120)}</div><h2 style="color:${tierOf(s1.l)[1]}">Level ${s1.l} · ${tierOf(s1.l)[0]}</h2><p class="sm">+${(s1.l-s0.l)*20} FacePoints</p>`;
   else if(!S.place)h+=`<div class="lk" style="margin-top:12px;color:var(--mut)">Classificatória ${Math.min(new Set(S.acts.map(x=>x.day)).size,3)}/3</div>`;
-  h+=`<h3 style="font-size:20px;margin-top:10px">${esc(a.label)}</h3><div style="margin:8px 0">Rating ${rBadge(a.rating)} <span class="sm">${a.rating>=1.1?"acima da sua média":a.rating<.9?"abaixo da sua média":"na sua média"}</span></div><div class="big pop num" style="font-size:54px;font-weight:900;color:var(--gr);line-height:1.1">+${a.xp} XP</div>
+  h+=`<h3 style="font-size:20px;margin-top:10px">${esc(a.label)}</h3><div style="margin:8px 0">Rating ${rBadge(a.rating)} <span class="sm">${S.acts.filter(x=>x.type===a.type).length<=2?"calibrando (1º treinos desse tipo)":a.rating>=1.1?"acima da sua média":a.rating<.9?"abaixo da sua média":"na sua média"}${a.plan&&a.done<a.plan?" · parou na série "+a.done+" de "+a.plan:""}</span></div><div class="big pop num" style="font-size:54px;font-weight:900;color:var(--gr);line-height:1.1">+${a.xp} XP</div>
    <div class="lstat"><div><b>${a.kcal?fmt(a.kcal):'--'}</b><span>kcal</span></div><div><b>${a.min?clk(a.min*60000):'--'}</b><span>tempo</span></div><div><b>${a.km?dec(a.km,2):a.reps?fmt(a.reps):a.sets||'--'}</b><span>${a.km?'km':a.reps?'reps':'séries'}</span></div></div>
    <p class="sm">${used?'XP em dobro usado · ':''}${a.xp<a.base*.9&&!used?'Cansaço do dia aplicado · ':''}${a.ver===false?'Sem verificação: metade do XP · ':''}${a.pr?'<b style="color:#ffc800">NOVO RECORDE DE CARGA</b>':''}</p>`;
   if(got.length)h+=`<div style="text-align:left">${got.map(m=>`<div class="mis" style="border:0;padding:6px 0"><div class="k" style="font-weight:800">Missão: ${m[1]}</div><div class="rew" style="width:56px;height:44px"><span style="color:var(--or)">+${m[3]}</span></div></div>`).join('')}</div>`;
@@ -691,8 +691,8 @@ function endSets(){const L=LV;closeLive();const sets=L.done.filter(s=>s.r>0);if(
   const tot=sets.reduce((s,x)=>s+x.r,0),min=(L.work+L.rest*.5)/60000+L.work/60000*0,wMin=L.work/60000,allMin=(Date.now()-L.t0)/60000;
   if(L.k2==='gym'){const w=W();let base=0,vol=0;sets.forEach(s=>{base+=(1.5+s.r*.12)*(1+Math.min(s.kg/w,1.5)*.4);vol+=s.kg*s.r});
     const mk=Math.max(...sets.filter(s=>!s.sus).map(s=>s.kg),0),prev=S.prs[L.name];let pr=false;if(mk>0&&(prev==null||mk>prev)){if(prev!=null){base+=8;pr=true}S.prs[L.name]=mk}
-    commit({type:'gym',label:L.name,base,sets:sets.length,vol,pr,min:allMin,kcal:Math.round(5*w*allMin/60),info:`${sets.length} séries · ${sets.map(s=>s.r).join('/')} reps · até ${dec(Math.max(...sets.map(s=>s.kg)),0)} kg`})}
-  else{const e=CAL.find(c=>c[0]===L.name);const a={type:'cal',label:L.name,base:tot*e[1],min:L.sec?tot/60:wMin,kcal:Math.round(e[4]*W()*(wMin+L.rest/60000*.3)/60),info:`${sets.length}×${L.sec?Math.round(tot/sets.length)+' s':Math.round(tot/sets.length)} · ${dec(wMin)} min de execução`};
+    commit({type:'gym',plan:L.sets,done:sets.length,sus:sets.some(x=>x.sus),label:L.name,base,sets:sets.length,vol,pr,min:allMin,kcal:Math.round(5*w*allMin/60),info:`${sets.length} séries · ${sets.map(s=>s.r).join('/')} reps · até ${dec(Math.max(...sets.map(s=>s.kg)),0)} kg`})}
+  else{const e=CAL.find(c=>c[0]===L.name);const a={type:'cal',plan:L.sets,done:sets.length,sus:sets.some(x=>x.sus),label:L.name,base:tot*e[1],min:L.sec?tot/60:wMin,kcal:Math.round(e[4]*W()*(wMin+L.rest/60000*.3)/60),info:`${sets.length}×${L.sec?Math.round(tot/sets.length)+' s':Math.round(tot/sets.length)} · ${dec(wMin)} min de execução`};
     if(!L.sec)a.reps=tot;commit(a)}}
 function startSets(k2,name,reps,sets,kg,spr,sec){openLive({k:'set',k2,name,reps,sets,kg,spr,sec,set:1,t0:Date.now(),ss:Date.now(),rs:null,rest:0,work:0,done:[],restT:k2==='gym'?90:60})}
 
