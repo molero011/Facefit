@@ -70,3 +70,30 @@ begin
 end $$;
 revoke all on function public.use_ai() from public, anon;
 grant execute on function public.use_ai() to authenticated;
+
+-- apagar a própria conta (chamado pelo app)
+create or replace function public.delete_me() returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if auth.uid() is null then raise exception 'login'; end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+revoke all on function public.delete_me() from public, anon;
+grant execute on function public.delete_me() to authenticated;
+
+-- progresso completo na nuvem (só o dono vê)
+create table if not exists public.saves (
+  user_id uuid primary key references auth.users on delete cascade,
+  data jsonb,
+  updated_at timestamptz default now()
+);
+alter table public.saves enable row level security;
+drop policy if exists "ve o seu save" on public.saves;
+drop policy if exists "grava o seu save" on public.saves;
+drop policy if exists "atualiza o seu save" on public.saves;
+create policy "ve o seu save" on public.saves for select using (auth.uid() = user_id);
+create policy "grava o seu save" on public.saves for insert with check (auth.uid() = user_id);
+create policy "atualiza o seu save" on public.saves for update using (auth.uid() = user_id);
+
+-- bandeira do país no ranking
+alter table public.profiles add column if not exists country text;
