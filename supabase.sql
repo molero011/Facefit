@@ -118,3 +118,8 @@ grant update (id, nick, photo, card, frame, tit, nc, elo, lvl, placed, km, worko
 -- data de criação da conta (mostrada nos perfis)
 alter table public.profiles add column if not exists created_at timestamptz default now();
 update public.profiles p set created_at = u.created_at from auth.users u where u.id = p.id;
+
+-- seasons (1 por mês)
+alter table public.profiles add column if not exists season text;
+alter table public.profiles add column if not exists season_xp int default 0;
+grant insert (season, season_xp), update (season, season_xp) on public.profiles to authenticated;
