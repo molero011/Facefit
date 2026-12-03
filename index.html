@@ -173,6 +173,24 @@ details summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mut);
 .splits .it{padding:8px 0}
 .leafmap{height:46vh;min-height:260px;border-radius:16px;overflow:hidden;background:#070707;border:1px solid var(--ln);position:relative;text-align:left}
 .leafmap>svg{position:absolute;inset:0;width:100%;height:100%}
+html.light{--bg:#f2f2f4;--c1:#fff;--c2:#f3f3f5;--c3:#e7e7ec;--ln:#e0e0e5;--ink:#111;--mut:#6b6b72}
+html.light body{background:var(--bg)}
+html.light .nav{background:rgba(255,255,255,.96)}html.light .nav button{color:#777}html.light .nav button.on{color:#111}html.light .nav button.on .ib{background:#ececf0}html.light .nav button.on::before{background:#111}
+html.light input,html.light select,html.light textarea{background:#fff;border-color:#d6d6dc;color:#111}
+html.light .sheet{background:#fff}html.light .mod{background:rgba(0,0,0,.45)}
+html.light .stt,html.light .intro{background:var(--bg)}html.light .stt .bar{background:rgba(242,242,244,.94)}html.light .back{color:#111}
+html.light .lbr,html.light .mh,html.light .mtab,html.light .ocard{background:#fff;border:1px solid var(--ln)}html.light .lbr.me{background:#fff1e8;border-color:#ffc9a6}
+html.light .rew{background:#fff}html.light .pbar{background:#ffe6d6}html.light .ebar{background:#ffe6d6;border-color:#ffd2b5}
+html.light .hrow{border-color:#ececf0}html.light .hrow .tr,html.light .jbar,html.light .mbar .tr,html.light .tile .tb{background:#e9e9ee;border-color:#e0e0e5}
+html.light .chip.z{background:#ececf0}html.light .ichip{background:#e8f7fd;border-color:#bfe6f5;color:#0a7aa0}
+html.light .lockc{background:linear-gradient(180deg,#fff0ee,#fff);border-color:#ffc4bd}
+html.light .fire{background:#fff1e6;border-color:#ffc9a6}
+html.light .pcl{background:rgba(0,0,0,.6);color:#fff}html.light .slide p{color:#555}
+html.light .fpill{background:#fff}html.light .gear{background:#fff}html.light .del{background:#ececf0}
+html.light .card[style*="#1c0d00"]{background:linear-gradient(160deg,#fff1e6,#fff 60%)!important;border-color:#ffd2b5!important}
+html.light .garc text{fill:#111}html.light .garc circle:first-child{stroke:#e3e3e8}html.light .lbr .garc text,html.light .pcl .garc text{fill:#fff}html.light .pcl .garc circle:first-child{stroke:#262626}
+html.light .hbot{background:#e8f7fd;border-color:#bfe6f5;color:#0a7aa0}
+html.light .ov{background:#000;color:#f4f4f4}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -324,11 +342,12 @@ details summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mut);
     <label for="ePh">Foto de perfil</label><input id="ePh" type="file" accept="image/*">
     <div class="r2"><div><label for="eSex">Sexo</label><select id="eSex"><option value="m">Masculino</option><option value="f">Feminino</option></select></div><div><label for="eAge">Idade</label><input id="eAge" type="number" inputmode="numeric"></div></div>
     <div class="r2"><div><label for="eH">Altura (cm)</label><input id="eH" type="number" inputmode="numeric"></div><div><label for="eW">Peso (kg)</label><input id="eW" type="number" inputmode="decimal" step="0.1"></div></div>
-    <label for="eLang">Idioma</label><select id="eLang"><option value="pt">Português</option><option value="en">English</option></select>
     <label for="eCty">País (bandeira no ranking)</label><select id="eCty"></select>
     <label for="eGoal">Objetivo</label><select id="eGoal"><option value="auto">Ficar no shape</option><option value="secar">Secar</option><option value="ganhar">Ganhar massa</option><option value="manter">Manter o peso</option></select>
     <button class="btn" id="eSave">Salvar</button></div>
   <div class="sgrp">App</div>
+  <div class="card"><div class="lbl">Idioma</div><div class="seg" style="margin-top:8px"><button data-lang="pt">🇧🇷 Português</button><button data-lang="en">🇺🇸 English</button></div>
+    <div class="lbl" style="margin-top:16px">Aparência</div><div class="seg" style="margin-top:8px"><button data-theme="dark">Escuro</button><button data-theme="light">Claro</button></div></div>
   <button class="srow" id="sGuia">Como o FaceFit funciona<span>›</span></button>
   <button class="srow" id="sIntro">Ver a apresentação de novo<span>›</span></button>
   <button class="srow" id="sShare">Chamar amigos pro FaceFit<span>›</span></button>
@@ -350,6 +369,12 @@ details summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mut);
 /* ================= idioma (PT / EN) ================= */
 const LANG=(()=>{try{const v=JSON.parse(localStorage.getItem('facefit_v1')||'{}').lang;if(v==='pt'||v==='en')return v}catch(e){}return /^pt/i.test(navigator.language||'pt')?'pt':'en'})();
 const LOC=LANG==='en'?'en-US':'pt-BR';var LB={};
+const THEME=(()=>{try{return JSON.parse(localStorage.getItem('facefit_v1')||'{}').theme==='light'?'light':'dark'}catch(e){return 'dark'}})();
+if(THEME==='light'){document.documentElement.classList.add('light');document.querySelector('meta[name=theme-color]')?.setAttribute('content','#f2f2f4')}
+const setPref=(k,v)=>{try{S[k]=v;save(true)}catch(e){}try{const o=JSON.parse(localStorage.getItem('facefit_v1')||'{}');o[k]=v;localStorage.setItem('facefit_v1',JSON.stringify(o))}catch(e){}location.reload()};
+const markPrefs=()=>{document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));document.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('on',b.dataset.theme===THEME))};
+document.addEventListener('click',e=>{const l=e.target.closest('[data-lang]');if(l){if(l.dataset.lang!==LANG||l.dataset.first)setPref('lang',l.dataset.lang);return}const t=e.target.closest('[data-theme]');if(t&&t.dataset.theme!==THEME)setPref('theme',t.dataset.theme)});
+setTimeout(markPrefs,0);
 document.addEventListener('click',e=>{if(e.target.closest('#lbFix')){e.target.closest('#lbFix').textContent='Tentando…';loadBoard()}});
 const EN={'Home':'Home','Treinar':'Train','Stats':'Stats','Ranking':'Ranking','Perfil':'Profile','Missões':'Missions','Loja':'Shop','Corpo':'Body','Guia':'Guide',
 'Corrida':'Run','Academia':'Gym','Exercícios':'Bodyweight','Esteira':'Treadmill','Ar livre':'Outdoor','Histórico':'History','Corridas':'Runs','Amigos':'Friends','Geral':'Global',
@@ -543,7 +568,7 @@ function emblem(l,size){const t=PTIERS.find(x=>l<=x[0]),k=t[1],c=t[2],u=uid();le
   return `<svg class="gauge" viewBox="0 0 100 100" width="${size}" height="${size}" style="width:${size}px;height:${size}px;filter:drop-shadow(0 0 ${Math.max(3,size/14)}px ${c})"><defs><radialGradient id="g${u}" cx="50" cy="42" r="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="#000"/></radialGradient></defs>${art}
   <rect x="28" y="${k==='GODLIKE'?70:76}" width="44" height="18" rx="9" fill="#000" stroke="${c}" stroke-width="2"/><text x="50" y="${k==='GODLIKE'?83.5:89.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="-apple-system,system-ui">${l}</text></svg>`}
 function gauge(l,frac,size,q){if(!q&&l>=100)return emblem(l,size);const c=q?'#6b6b6b':tierOf(l)[1],glow=!q&&l>=76;if(!q)frac=l>=100?1:(l-1+Math.min(1,frac))/99;
-  return `<svg class="gauge" viewBox="0 0 100 100" width="${size}" height="${size}" style="width:${size}px;height:${size}px${glow?';filter:drop-shadow(0 0 7px #ff0022)':''}">
+  return `<svg class="gauge garc" viewBox="0 0 100 100" width="${size}" height="${size}" style="width:${size}px;height:${size}px${glow?';filter:drop-shadow(0 0 7px #ff0022)':''}">
   <circle cx="50" cy="50" r="40" fill="none" stroke="#262626" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="75 100" transform="rotate(135 50 50)"/>
   <circle cx="50" cy="50" r="40" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(.5,75*Math.min(1,frac))} 100" transform="rotate(135 50 50)"/>
   <text x="50" y="${q?63:l>=100?59:62}" text-anchor="middle" font-size="${q?38:l>=100?24:l>=10?34:40}" font-weight="900" fill="#fff" font-family="-apple-system,system-ui">${q?'?':l}</text></svg>`}
@@ -1093,7 +1118,6 @@ $('p-loja').addEventListener('click',e=>{const pv=e.target.closest('[data-pv]');
 function readBody(pre){const b={sex:$(pre+'Sex').value,age:Math.round(num($(pre+'Age').value)),h:Math.round(num($(pre+'H').value)),w:num($(pre+'W').value),goal:$(pre+'Goal').value};return b.age>=12&&b.age<=90&&b.h>=120&&b.h<=230&&b.w>=30&&b.w<=250?b:null}
 function setBody(b){const first=!S.body;S.body=b;const C=calcBody();if(S.bestDist==null){S.bestDist=Math.abs(b.w-C.target);S.lastAward=TODAY()}if(first||!S.weights.length)S.weights.push({day:TODAY(),kg:b.w,xp:0})}
 $('eCty').innerHTML=CTRY.map(c=>`<option value="${c[0]}">${flag(c[0])} ${c[1]}</option>`).join('');
-$('eLang').value=LANG;$('eLang').onchange=()=>{S.lang=$('eLang').value;save(true);location.reload()};
 $('eSave').onclick=()=>{S.country=$('eCty').value;const b=readBody('e');if(!b)return toast('Confere idade, altura e peso.');S.name=$('eName').value.trim().slice(0,18)||S.name;setBody(b);document.activeElement.blur();after();toast('Perfil salvo.')};
 function setPhoto(f){if(!f)return;thumb(f,320,d=>{if(d){S.photo=d;S.photoS=null;save();render();toast('Foto atualizada.');const o=$('oAva');if(o){o.style.backgroundImage=`url(${d})`;const pl=$('oPlus');if(pl)pl.textContent=''}}})}
 $('ePh').addEventListener('change',e=>setPhoto(e.target.files[0]));
@@ -1150,6 +1174,8 @@ const ISL=[[`${gauge(37,.4,220)}`,'Treino vira ELO','Cada corrida, série e trei
  [`<div style="width:100%"><div class="jr"><div><span>Agora</span><b>68</b></div><div style="text-align:right"><span>Meta</span><b style="color:var(--or)">75</b></div></div><div class="jbar"><i style="width:45%"></i></div><div class="tiles" style="margin-top:14px"><div class="tile"><b>3/5</b><span>missões</span></div><div class="tile"><b>4/5</b><span>corpo</span></div><div class="tile"><b>1,9 L</b><span>água</span></div></div></div>`,'O rank sobe junto com o shape','Meta de peso, calorias, proteína e água. Você evolui no ranking e na vida real.']];
 let IS=0;
 function showIntro(again){const el=$('intro');el.classList.add('on');
+  if(!S.lang&&!again){el.innerHTML=`<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center"><img src="icon-180.png" width="72" height="72" style="border-radius:18px" alt=""><h2 style="font-size:28px;font-weight:900;margin:22px 0 6px">Escolha o idioma</h2><p class="sm" style="margin:0 0 22px">Choose your language</p>
+    <button class="btn big g" data-lang="pt" data-first="1" style="display:flex;align-items:center;justify-content:center;gap:12px;text-transform:none;max-width:360px"><span style="font-size:26px">🇧🇷</span>Português</button><button class="btn big g" data-lang="en" data-first="1" style="display:flex;align-items:center;justify-content:center;gap:12px;text-transform:none;max-width:360px"><span style="font-size:26px">🇺🇸</span>English</button></div>`;return}
   el.innerHTML=`<div class="slides" id="slides">${ISL.map(x=>`<div class="slide"><div class="art">${x[0]}</div><h2>${x[1]}</h2><p>${x[2]}</p></div>`).join('')}</div><div class="ifoot"><div class="dots" id="idots">${ISL.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><button class="btn big" id="iNext">Próximo</button><button class="btn g" id="iSkip" style="background:none;color:var(--mut)">Pular</button></div>`;
   const sl=$('slides'),upd=()=>{IS=Math.round(sl.scrollLeft/sl.clientWidth);Q('#idots i').forEach((d,i)=>d.classList.toggle('on',i===IS));$('iNext').textContent=IS===ISL.length-1?'Bora começar':'Próximo'};
   sl.addEventListener('scroll',upd,{passive:true});
