@@ -18,14 +18,14 @@ async function userFromToken(auth) {
 async function patchProfile(uid, body, svc) {
   const r = await fetch(SB + '/rest/v1/profiles?id=eq.' + uid, {
     method: 'PATCH',
-    headers: { apikey: svc, Authorization: 'Bearer ' + svc, 'content-type': 'application/json', Prefer: 'return=minimal' },
+    headers: Object.assign({ apikey: svc, 'content-type': 'application/json', Prefer: 'return=minimal' }, svc.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + svc }),
     body: JSON.stringify(body)
   });
   if (!r.ok) throw new Error('db ' + r.status + ' ' + (await r.text()));
 }
 
 module.exports = async (req, res) => {
-  const svc = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const svc = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   const action = (req.query && req.query.action) || '';
   const back = (q) => { res.statusCode = 302; res.setHeader('Location', origin(req) + '/#steam=' + q); res.end(); };
   if (!svc) return action === 'cb' ? back('off') : res.status(503).json({ error: 'nosteam' });
