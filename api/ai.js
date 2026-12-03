@@ -14,8 +14,8 @@ Responda SOMENTE com JSON válido: {"min":30,"km":4.2,"inc":2,"kcal":310}. Use n
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return res.status(503).json({ error: 'nokey' });
+  const key = process.env.ANTHROPIC_API_KEY, gkey = process.env.GEMINI_API_KEY;
+  if (!key && !gkey) return res.status(503).json({ error: 'nokey' });
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const { mode, image, text } = body || {};
@@ -31,6 +31,25 @@ module.exports = async (req, res) => {
   }
   content.push({ type: 'text', text: PROMPTS[mode] + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, 400)}` : '') });
 
+  const prompt = PROMPTS[mode] + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, 400)}` : '');
+  const parse = out => { const s = out.indexOf('{'), e = out.lastIndexOf('}'); return JSON.parse(out.slice(s, e + 1)); };
+  if (gkey) {
+    // Google Gemini (tem plano grátis no Google AI Studio)
+    try {
+      const parts = [];
+      if (image) { const m = /^data:(image\/\w+);base64,(.+)$/.exec(image); parts.push({ inline_data: { mime_type: m[1], data: m[2] } }); }
+      parts.push({ text: prompt });
+      const model = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST', headers: { 'x-goog-api-key': gkey, 'content-type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 800 } })
+      });
+      const j = await r.json();
+      if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ error: r.status === 429 ? 'limit' : 'ai', detail: j && j.error && j.error.message });
+      const out = ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
+      return res.status(200).json(parse(out));
+    } catch (e) { return res.status(500).json({ error: 'fail' }); }
+  }
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
