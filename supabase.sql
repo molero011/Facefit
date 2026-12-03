@@ -105,3 +105,12 @@ grant select, insert, update, delete on public.profiles, public.activities, publ
 grant select, insert, update on public.ai_usage to authenticated;
 grant execute on function public.use_ai() to authenticated;
 grant execute on function public.delete_me() to authenticated;
+
+-- Steam vinculada (só o servidor do FaceFit grava esses campos)
+alter table public.profiles add column if not exists steam_id text;
+alter table public.profiles add column if not exists steam_name text;
+alter table public.profiles add column if not exists steam_avatar text;
+alter table public.profiles add column if not exists steam_url text;
+revoke insert, update on public.profiles from authenticated;
+grant insert (id, nick, photo, card, frame, tit, nc, elo, lvl, placed, km, workouts, wins, best_rating, fire, streak, updated_at, country) on public.profiles to authenticated;
+grant update (id, nick, photo, card, frame, tit, nc, elo, lvl, placed, km, workouts, wins, best_rating, fire, streak, updated_at, country) on public.profiles to authenticated;
