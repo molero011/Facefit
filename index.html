@@ -217,6 +217,29 @@ html.light .garc text{fill:#111}html.light .garc circle:first-child{stroke:#e3e3
 html.light .hbot{background:#e8f7fd;border-color:#bfe6f5;color:#0a7aa0}
 html.light .ov{background:#000;color:#f4f4f4}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media(min-width:1024px){
+ body{padding:0 0 40px 232px}
+ .nav{top:0;bottom:0;right:auto;width:232px;display:flex;flex-direction:column;gap:4px;border-top:0;border-right:1px solid var(--ln);padding:20px 14px;background:var(--c1)}
+ .nav::before{content:"";display:block;height:34px;margin:4px 10px 22px;background:url(icon-180.png) left center/30px no-repeat}
+ .nav button{flex-direction:row;justify-content:flex-start;gap:14px;font-size:15px;min-height:48px;padding:0 14px;border-radius:12px}
+ .nav button:hover{background:var(--c2);color:var(--ink)}
+ .nav button.on{background:var(--c3)}
+ .nav button::after,.nav button .bar,.nav button.on::before{display:none}
+ .wrap{max-width:1240px;padding:0 36px}
+ .hdr{padding-top:18px}
+ #v-home .wrap,#v-mis .wrap,#p-corpo,#p-guia,#p-perfil,#p-tst{columns:2;column-gap:20px}
+ #v-home .wrap>*,#v-mis .wrap>*,#p-corpo>*,#p-guia>*,#p-perfil>*,#p-tst>*{break-inside:avoid;-webkit-column-break-inside:avoid}
+ #v-home .hdr,#v-home h1,#v-mis h1,#instHome,#lockHome,#md3,#gateCard{column-span:all;-webkit-column-span:all}
+ #v-home .hdr{margin-bottom:6px}
+ #v-home .wrap>.card,#v-home .wrap>div>.card,#v-mis .wrap>.card{margin-top:0}
+ #v-home .wrap>.card,#v-mis .wrap>.card,#p-corpo>.card,#p-guia>.card,#p-perfil>.card,#p-tst>.card{display:block}
+ #v-play .wrap,#v-rank .wrap{max-width:900px}
+ #pCardWrap{margin-top:0!important}
+ .sheet{border-radius:20px;margin:auto;max-width:620px}
+ .stt>*,.ov>*{width:100%;max-width:980px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+ .scar .sbox{flex-basis:280px}
+}
 </style>
 </head>
 <body>
@@ -1020,12 +1043,19 @@ function instSheet(){
     ${step(2,ICO_ADD,'Toque em "Instalar app"','Em alguns celulares aparece como "Adicionar à tela inicial".')}
     ${step(3,'<b style="font-size:15px">Instalar</b>','Confirme em "Instalar"','')}
     ${step(4,'<img src="icon-180.png" width="30" height="30" style="border-radius:8px" alt="">','Abra pelo ícone do FaceFit','Pronto: tela cheia e funciona sem internet.')}`;
-  const tabs=!IOS&&!ANDROID?`<div class="seg" style="margin-bottom:10px"><button data-ip="ios" class="on">iPhone</button><button data-ip="and">Android</button></div>`:'';
+  const MAC=/Macintosh/.test(UA),EDGE=/Edg\//.test(UA),SAFM=MAC&&/Safari/.test(UA)&&!/Chrome|Chromium|Edg\//.test(UA);
+  const pc=BIP?`<button class="btn big" id="instGo">Instalar no computador</button><p class="sm" style="text-align:center">Um clique e o FaceFit vira um app no seu ${MAC?'Mac':'PC'}, com ícone ${MAC?'no Dock':'na área de trabalho e no menu Iniciar'}.</p>`:SAFM?
+    `${step(1,'<b style="font-size:14px">Arquivo</b>','Clique em "Arquivo" na barra de cima do Safari','')}${step(2,ICO_ADD,'Clique em "Adicionar ao Dock"','')}${step(3,'<img src="icon-180.png" width="30" height="30" style="border-radius:8px" alt="">','Abra pelo ícone no Dock','Abre numa janela própria, igual um app.')}`:
+    `${step(1,'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 7v6M9 10h6"/></svg>','Clique no ícone de instalar na barra de endereço','Fica no canto direito do endereço do site, no Chrome ou no Edge.')}
+    ${step(2,ICO_DOTS,'Não apareceu? Use o menu ⋮',EDGE?'No Edge: ••• → Aplicativos → "Instalar este site como aplicativo".':'No Chrome: ⋮ → "Transmitir, salvar e compartilhar" → "Instalar página como app".')}
+    ${step(3,'<b style="font-size:15px">Instalar</b>','Confirme em "Instalar"','')}
+    ${step(4,'<img src="icon-180.png" width="30" height="30" style="border-radius:8px" alt="">','Abra pelo ícone do FaceFit',MAC?'Fica no Launchpad e dá pra fixar no Dock.':'Fica na área de trabalho e no menu Iniciar; dá pra fixar na barra de tarefas.')}`;
+  const tabs=!IOS&&!ANDROID?`<div class="seg" style="margin-bottom:10px"><button data-ip="pc" class="on">Computador</button><button data-ip="ios">iPhone</button><button data-ip="and">Android</button></div>`:'';
   sheet(`<div style="text-align:center"><img src="icon-180.png" width="64" height="64" style="border-radius:16px" alt=""><h2 style="margin:12px 0 4px">Instale o FaceFit</h2><p class="sm" style="margin:0 0 14px">Fica igual a um app: ícone na tela, tela cheia e funciona offline. É grátis e leva 10 segundos.</p></div>
-   ${INAPP?`<div class="istep" style="border-color:#ffb300"><div class="inum" style="background:#ffb300">!</div><div style="flex:1"><b>Abra no ${IOS?'Safari':'Chrome'} primeiro</b><div class="sm" style="margin:2px 0 0">Você abriu por dentro do Instagram/TikTok. Toque nos ••• (canto de cima) e em "Abrir no navegador". Depois siga os passos abaixo.</div></div></div>`:''}${tabs}<div id="instBody">${ANDROID?and:ios}</div>
+   ${INAPP?`<div class="istep" style="border-color:#ffb300"><div class="inum" style="background:#ffb300">!</div><div style="flex:1"><b>Abra no ${IOS?'Safari':'Chrome'} primeiro</b><div class="sm" style="margin:2px 0 0">Você abriu por dentro do Instagram/TikTok. Toque nos ••• (canto de cima) e em "Abrir no navegador". Depois siga os passos abaixo.</div></div></div>`:''}${tabs}<div id="instBody">${ANDROID?and:IOS?ios:pc}</div>
    ${IOS&&!IOS_SAFARI?'<p class="sm">Dica: no Safari é mais garantido. Se não achar a opção, abra este link no Safari.</p>':''}
    <button class="btn g" data-close>Agora não</button>`);
-  document.querySelectorAll('[data-ip]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-ip]').forEach(x=>x.classList.toggle('on',x===b));$('instBody').innerHTML=b.dataset.ip==='ios'?ios:and;bindGo()});
+  document.querySelectorAll('[data-ip]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-ip]').forEach(x=>x.classList.toggle('on',x===b));$('instBody').innerHTML=b.dataset.ip==='ios'?ios:b.dataset.ip==='pc'?pc:and;bindGo()});
   const bindGo=()=>{if($('instGo'))$('instGo').onclick=async()=>{BIP.prompt();const r=await BIP.userChoice.catch(()=>null);BIP=null;closeSheet();if(r&&r.outcome==='accepted'){S.instDone=true;save()}renderInst()}};bindGo()}
 function renderInst(){const el=$('instHome');if(!el)return;
   if(STANDALONE||S.instDone||(S.instHide&&Date.now()-S.instHide<3*864e5)){el.innerHTML='';return}
