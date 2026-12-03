@@ -152,3 +152,18 @@ create policy "marca como lida" on public.messages for update using (auth.uid() 
 grant select, insert on public.messages to authenticated;
 grant update (read_at) on public.messages to authenticated;
 grant all on public.messages to service_role;
+
+-- ===== Notificações push =====
+create table if not exists public.push_subs (
+  endpoint text primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists push_subs_user on public.push_subs (user_id);
+alter table public.push_subs enable row level security;
+drop policy if exists "gerencia seus dispositivos" on public.push_subs;
+create policy "gerencia seus dispositivos" on public.push_subs for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update, delete on public.push_subs to authenticated;
+grant all on public.push_subs to service_role;
