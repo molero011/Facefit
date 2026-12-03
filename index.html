@@ -61,6 +61,10 @@ h1{font-size:32px;font-weight:800;margin:6px 0 14px}
 .lbr{display:flex;align-items:center;gap:10px;padding:12px 10px;border-radius:12px;background:#121212;margin-bottom:8px;cursor:pointer}.lbr.me{background:#2a1408;border:1px solid #5a2408}
 .lbr .pos{width:34px;font-size:16px;color:var(--mut)}.lbr .nk{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
 .lnk{background:none;border:0;color:var(--or);font:800 15px system-ui;letter-spacing:.04em;min-height:44px}
+.jr{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:10px}.jr b{display:block;font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}.jr span{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.jbar{height:14px;border-radius:7px;background:#1e1e1e;margin:14px 0 6px;overflow:hidden;border:1px solid #2a2a2a}.jbar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#8a2a00,#ff5500,#ffb300)}
+.imc{position:relative;display:grid;grid-template-columns:18.5fr 6.4fr 5fr 10fr;gap:3px;margin:24px 0 40px}.imc div{height:10px;border-radius:5px}.imc .mk{position:absolute;top:-20px;transform:translateX(-50%);font-size:11px;font-weight:900;white-space:nowrap}.imc .mk::after{content:"";display:block;width:3px;height:16px;margin:2px auto 0;border-radius:2px;background:currentColor}
+.chk{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln);font-weight:600}.chk:last-child{border:0}.chk i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;flex:none;background:#2a2a2a;color:#777}.chk.ok i{background:var(--gr);color:#000}
 .fire{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:900;color:#ff7a1a;background:#2a1206;border:1px solid #5a2408;border-radius:10px;padding:4px 9px 4px 6px;letter-spacing:.04em}
 .fire svg{width:16px;height:16px;filter:drop-shadow(0 0 4px #ff5500)}
 .avfire{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:#1a0a02;display:grid;place-items:center;border:2px solid #000}.avfire svg{width:14px;height:14px}
@@ -257,6 +261,7 @@ details summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mut);
   <div class="tabs" id="moreTabs"><button class="on" data-p="perfil">Perfil</button><button data-p="loja">Loja</button><button data-p="corpo">Corpo</button><button data-p="guia">Guia</button></div>
 
   <div class="pn" id="p-corpo">
+    <div class="card" id="bodyGoal"></div>
     <div class="card" id="bodyNums"></div>
     <div class="card" id="bodyToday"></div>
     <div class="card"><div class="lbl">O que você comeu hoje</div>
@@ -289,7 +294,7 @@ details summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mut);
       <label for="eGoal">Objetivo</label><select id="eGoal"><option value="auto">Ficar shape (o app decide)</option><option value="secar">Secar</option><option value="ganhar">Ganhar massa</option><option value="manter">Manter</option></select>
       <button class="btn" id="eSave">Salvar perfil</button></div>
     <div class="card"><div class="lbl">Backup</div><p class="sm">Seus dados ficam só neste iPhone. Copie o código e guarde nas Notas de vez em quando.</p>
-      <button class="btn g" id="bkBtn">Backup / restaurar</button></div>
+      <button class="btn g" id="bkBtn">Backup / restaurar</button><button class="btn" id="rstBtn" style="background:none;color:var(--rd)">Zerar tudo e começar do zero</button></div>
   </div>
 </div></section>
 
@@ -403,9 +408,9 @@ function finalXP(base){const before=S.acts.filter(a=>a.day===TODAY()).reduce((a,
 /* ================= corpo ================= */
 function calcBody(){const B=S.body;if(!B)return null;const hm=B.h/100,imc=B.w/(hm*hm),shape=Math.round((B.sex==='m'?23:21.5)*hm*hm*10)/10;
   const tmb=10*B.w+6.25*B.h-5*B.age+(B.sex==='m'?5:-161);const wk=Date.now()-7*864e5;const dTr=new Set(S.acts.filter(a=>a.t>wk).map(a=>a.day)).size;
-  const get=tmb*(dTr>=5?1.725:dTr>=3?1.55:dTr>=1?1.375:1.2);let goal=B.goal;if(goal==='auto')goal=B.w-shape>2?'secar':shape-B.w>2?'ganhar':'manter';
+  const get=tmb*(dTr>=5?1.725:dTr>=3?1.55:dTr>=1?1.375:1.2);const minOk=Math.round(18.5*hm*hm*10)/10,target=B.target?Math.max(minOk,B.target):shape;let goal=B.goal;if(goal==='auto')goal=B.w-target>1.5?'secar':target-B.w>1.5?'ganhar':'manter';
   const meta=goal==='secar'?Math.max(get-400,tmb):goal==='ganhar'?get+300:get;const hTr=minOf(S.acts.filter(a=>a.day===TODAY()))/60;
-  return{imc,iMin:Math.round(18.5*hm*hm),iMax:Math.round(24.9*hm*hm),shape,tmb:Math.round(tmb),get:Math.round(get),meta:Math.round(meta/10)*10,goal,agua:Math.round((35*B.w+500*hTr)/50)*50,prot:Math.round(1.6*B.w)}}
+  return{target,minOk,hm,imc,iMin:Math.round(18.5*hm*hm),iMax:Math.round(24.9*hm*hm),shape,tmb:Math.round(tmb),get:Math.round(get),meta:Math.round(meta/10)*10,goal,agua:Math.round((35*B.w+500*hTr)/50)*50,prot:Math.round(1.6*B.w)}}
 const foodTot=p=>(S.food[p]||[]).reduce((t,f)=>({k:t.k+f.k,p:t.p+f.p}),{k:0,p:0});
 const GOALN={secar:'Secar (déficit leve)',ganhar:'Ganhar massa (superávit leve)',manter:'Manter o peso'};
 
@@ -635,7 +640,7 @@ function renderHome(T){$('eloCard').innerHTML=eloCardHTML(T);$('eloCard').style.
   const last=S.acts[S.acts.length-1];$('lastAct').innerHTML=last?actCard(last):`<div class="card" style="text-align:center"><div class="lbl">Nenhum treino ainda</div><p class="sm">Bora pra primeira partida.</p><button class="btn" onclick="document.querySelector('[data-v=play]').click()">Treinar agora</button></div>`;
   const td=TODAY();$('homeMis').innerHTML=dailyOf(td).map(m=>misRow(m,periodActs('d',td),'d|'+td+'|'+m[0],td)).join('');
   const C=calcBody(),F=foodTot(td),wa=S.water[td]||0;
-  $('homeBody').innerHTML=C?`<div class="lbl">Seu corpo hoje</div>${mbar('Calorias comidas',F.k,C.meta,'kcal','var(--or)')}${mbar('Água',wa,C.agua,'ml','#3fc3ff')}${mbar('Proteína',Math.round(F.p),C.prot,'g','#8a7dff')}
+  $('homeBody').innerHTML=C?`${journeyHTML(C,1)}<div class="lbl" style="margin-top:16px">Seu corpo hoje</div>${mbar('Calorias comidas',F.k,C.meta,'kcal','var(--or)')}${mbar('Água',wa,C.agua,'ml','#3fc3ff')}${mbar('Proteína',Math.round(F.p),C.prot,'g','#8a7dff')}
    <div class="r3"><button class="btn" data-food="1">+ Comida</button><button class="btn g" data-water="250">+250 ml</button><button class="btn g" data-water="500">+500 ml</button></div>`:`<div class="lbl">Seu corpo</div><p class="sm">Complete o perfil pra ver calorias e água.</p>`}
 const mbar=(l,v,max,u,c)=>`<div class="mbar"><div class="row"><div>${l}</div><span>${fmt(v)} / ${fmt(max)} ${u}</span></div><div class="tr"><i style="width:${max?Math.min(100,v/max*100):0}%;background:${c}"></i></div></div>`;
 
@@ -691,7 +696,27 @@ function renderMis(T){const td=TODAY(),wk=weekOf(td),nd=new Set(S.acts.map(a=>a.
   $('daily').innerHTML=dailyOf(td).map(m=>misRow(m,periodActs('d',td),'d|'+td+'|'+m[0],td)).join('');
   $('weekly').innerHTML=WEEKLY.map(m=>misRow(m,periodActs('w',wk),'w|'+wk+'|'+m[0],wk)).join('')}
 
+function journeyHTML(C,compact){const B=S.body,start=S.weights.length?S.weights[0].kg:B.w,now=B.w,tg=C.target,tot=Math.abs(tg-start)||1,done=Math.min(1,Math.max(0,1-Math.abs(tg-now)/tot)),left=Math.abs(tg-now);
+  const ganhar=tg>now,rate=ganhar?.35:.6,wk=Math.ceil(left/rate),eta=new Date(Date.now()+wk*7*864e5).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const head=left<.5?'<b style="color:var(--gr)">Meta alcançada! Agora é manter.</b>':`Faltam <b style="color:var(--ink)">${dec(left)} kg</b> pra ${ganhar?'ganhar':'perder'} · no ritmo saudável (~${dec(rate,2)} kg/semana) dá uns <b style="color:var(--ink)">${wk} semanas</b>, lá por ${eta}.`;
+  if(compact)return `<div class="lbl">Meta do corpo</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><b class="num" style="font-size:24px">${dec(now)} kg</b><span class="sm">→</span><b class="num" style="font-size:24px;color:var(--or)">${dec(tg)} kg</b></div><div class="jbar"><i style="width:${done*100}%"></i></div><p class="sm" style="margin:0">${head}</p>`;
+  const P=v=>Math.min(100,Math.max(0,(v/C.hm/C.hm-13)/(40-13)*100));
+  const ws=S.weights.slice(-20);let chart='';if(ws.length>1){const w=320,h=110,vals=ws.map(x=>x.kg).concat(tg),mn=Math.min(...vals)-1,mx=Math.max(...vals)+1,X=i=>8+i/(ws.length-1)*(w-16),Y=v=>h-10-(v-mn)/(mx-mn)*(h-20);
+    chart=`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:110px;margin-top:6px"><line x1="0" x2="${w}" y1="${Y(tg)}" y2="${Y(tg)}" stroke="#ff5500" stroke-dasharray="6 5" stroke-width="2"/><text x="${w-4}" y="${Y(tg)-6}" text-anchor="end" fill="#ff7a1a" font-size="11" font-weight="800" font-family="system-ui">meta ${dec(tg)}</text><path d="M${ws.map((x,i)=>X(i).toFixed(1)+' '+Y(x.kg).toFixed(1)).join('L')}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>${ws.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.kg)}" r="3.5" fill="#fff"/>`).join('')}</svg>`}
+  const td=TODAY(),F=foodTot(td),wa=S.water[td]||0,tr=S.acts.some(a=>a.day===td),pw=S.weights.some(x=>weekOf(x.day)===weekOf(td));
+  const ck=[[Math.abs(F.k-C.meta)<=C.meta*.12,`Comer perto de ${fmt(C.meta)} kcal (${fmt(F.k)} até agora)`],[F.p>=C.prot,`Bater ${C.prot} g de proteína (${fmt(F.p)} g)`],[wa>=C.agua,`Beber ${dec(C.agua/1000)} L de água (${dec(wa/1000)} L)`],[tr,'Treinar hoje'],[pw,'Se pesar essa semana']];
+  return `<div class="lbl">Sua jornada</div><h2 style="font-size:24px;font-weight:900;margin:6px 0 0">${ganhar?'Ganhar massa':left<.5?'Manter o shape':'Secar'} até ${dec(tg)} kg</h2>
+   <div class="jr"><div><span>Começou</span><b>${dec(start)}</b></div><div style="text-align:center"><span>Agora</span><b style="color:#fff">${dec(now)}</b></div><div style="text-align:right"><span>Meta</span><b style="color:var(--or)">${dec(tg)}</b></div></div>
+   <div class="jbar"><i style="width:${done*100}%"></i></div><p class="sm" style="margin:0">${Math.round(done*100)}% do caminho · ${head}</p>
+   <div class="imc"><div style="background:#3fc3ff"></div><div style="background:#32d74b"></div><div style="background:#ffc800"></div><div style="background:#ff3b30"></div><span class="mk" style="left:${P(now)}%;color:#fff">você</span><span class="mk" style="left:${P(tg)}%;color:#ff7a1a;top:16px" >meta</span></div>
+   <p class="sm" style="margin:0 0 8px">IMC ${dec(C.imc)} · ${C.imc<18.5?'<b style="color:#3fc3ff">abaixo do peso saudável</b>':C.imc<25?'<b style="color:var(--gr)">peso saudável</b>':C.imc<30?'<b style="color:#ffc800">sobrepeso</b>':'<b style="color:var(--rd)">obesidade</b>'}${C.imc<17?'. Se estiver difícil ganhar peso, vale passar num médico ou nutricionista.':''}</p>
+   ${chart}
+   <div class="lbl" style="margin-top:14px">Corpo hoje · ${ck.filter(c=>c[0]).length}/${ck.length}</div>${ck.map(c=>`<div class="chk${c[0]?' ok':''}"><i>${c[0]?'✓':''}</i>${c[1]}</div>`).join('')}
+   <label for="tgIn">Minha meta de peso (kg)</label><div class="r2" style="grid-template-columns:1fr auto"><input id="tgIn" type="number" inputmode="decimal" step="0.5" placeholder="${dec(C.shape)} (sugerido)" value="${B.target||''}"><button class="btn g" id="tgOk" style="margin:0;padding:0 16px">Salvar</button></div>
+   <p class="sm">Sugestão do app: <b style="color:var(--ink)">${dec(C.shape)} kg</b> (peso shape pra sua altura). Mínimo aceito: ${dec(C.minOk)} kg, pra meta continuar saudável.</p>`}
 function renderCorpo(){const C=calcBody(),td=TODAY();
+  $('bodyGoal').innerHTML=C?journeyHTML(C):'<div class="lbl">Sua jornada</div><p class="sm">Complete o perfil (idade, altura e peso) pra montar sua meta.</p>';
+  if($('tgOk'))$('tgOk').onclick=()=>{const v=num($('tgIn').value);if(!v){S.body.target=null}else{if(v<C.minOk){toast(`Meta muito baixa pra sua altura. O mínimo saudável é ${dec(C.minOk)} kg.`);return}S.body.target=Math.round(v*10)/10}S.bestDist=Math.abs(S.body.w-calcBody().target);S.lastAward=TODAY();save();render();toast('Meta salva!')};
   $('bodyNums').innerHTML=!C?'<div class="lbl">Seus números</div><p class="sm">Complete o perfil.</p>':
    `<div class="lbl">Seus números</div><div class="grid" style="margin-top:10px"><div class="st"><b>${dec(C.imc)}</b><span>IMC</span></div><div class="st"><b>${C.iMin}–${C.iMax}</b><span>peso saudável (kg)</span></div><div class="st"><b>${dec(C.shape)}</b><span>peso shape (kg)</span></div>
    <div class="st"><b>${fmt(C.meta)}</b><span>kcal/dia pra comer</span></div><div class="st"><b>${C.prot} g</b><span>proteína/dia</span></div><div class="st"><b>${dec(C.agua/1000)} L</b><span>água hoje</span></div></div>
@@ -857,7 +882,7 @@ function showAct(id){const a=S.acts.find(x=>String(x.id)===String(id));if(!a)ret
     window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(m);
     const ll=a.path.map(p=>[p[0],p[1]]);const pl=window.L.polyline(ll,{color:'#ff5500',weight:5}).addTo(m);window.L.circleMarker(ll[0],{radius:7,color:'#000',fillColor:'#32d74b',fillOpacity:1}).addTo(m);window.L.circleMarker(ll[ll.length-1],{radius:7,color:'#ff5500',fillColor:'#fff',fillOpacity:1}).addTo(m);m.fitBounds(pl.getBounds(),{padding:[24,24]})}).catch(()=>{})}
 document.body.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&!e.target.closest('#sheet'))showAct(a.dataset.act);
-  const w=e.target.closest('[data-water]');if(w){const td=TODAY();S.water[td]=Math.max(0,(S.water[td]||0)+(+w.dataset.water));recheckClaims();after()}});
+  const w=e.target.closest('[data-water]');if(w){const td=TODAY();const nw=Math.max(0,(S.water[td]||0)+(+w.dataset.water));if(nw>6000){toast('Já tem 6 litros registrados hoje. Mais que isso não conta, e beber água demais também faz mal.');return}S.water[td]=nw;recheckClaims();after()}});
 
 /* ================= corpo / comida ================= */
 function after(){const got=checkMissions();save();render();if(got.length)sheet(got.map(m=>`<div class="lk">Missão concluída</div><h2 style="margin:8px 0">${m[1]}</h2><div class="num" style="font-size:40px;font-weight:900;color:var(--gr)">+${m[3]} XP</div>`).join('')+'<button class="btn" data-close>Boa</button>')}
@@ -894,9 +919,9 @@ function foodSheet(tab){tab=tab||'pick';
 document.body.addEventListener('click',e=>{if(e.target.closest('[data-food]'))foodSheet()});
 $('foodList').addEventListener('click',e=>{const i=e.target.dataset.fd;if(i==null)return;S.food[TODAY()].splice(+i,1);recheckClaims();save();render()});
 $('wAdd').onclick=()=>{const kg=num($('wIn').value);if(!(kg>=30&&kg<=250))return;if(!S.body)return toast('Complete o perfil primeiro.');
-  const td=TODAY(),C=calcBody();S.body.w=kg;let ex=S.weights.find(x=>x.day===td),msg='';const dist=Math.abs(kg-C.shape);
+  const td=TODAY(),C=calcBody();S.body.w=kg;let ex=S.weights.find(x=>x.day===td),msg='';const dist=Math.abs(kg-C.target);
   if(!ex){const days=S.lastAward?Math.round((parseDay(td)-parseDay(S.lastAward))/864e5):99;let xp=0;
-    if(S.bestDist!=null&&dist>=S.bestDist)msg=`Pesagem salva. XP de peso vem quando você chega mais perto do peso shape (${dec(C.shape)} kg). Continua!`;
+    if(S.bestDist!=null&&dist>=S.bestDist)msg=`Pesagem salva. XP de peso vem quando você chega mais perto do peso shape (${dec(C.target)} kg). Continua!`;
     if(S.bestDist!=null&&dist<S.bestDist){if(days>=6){const g=Math.min(S.bestDist-dist,1);xp=Math.round(g*60);S.bestDist-=g;S.lastAward=td;msg=`+${xp} XP por chegar mais perto do peso shape!`}else msg=`Você chegou mais perto do shape. O XP de peso libera 1 vez por semana (faltam ${6-days} dias).`}
     S.weights.push({day:td,kg,xp})}else{ex.kg=kg;msg='Pesagem de hoje atualizada. O XP de peso conta 1 pesagem por dia e só quando você chega mais perto do peso shape (até 1 kg por semana).'}
   const old=S.weights.filter(x=>parseDay(td)-parseDay(x.day)>=6*864e5).pop();if(old&&(old.kg-kg)/((parseDay(td)-parseDay(old.day))/(7*864e5))>1.2)msg+=' Atenção: você está perdendo mais de 1 kg por semana, o que costuma ser rápido demais. Come direito e se cuida.';
@@ -910,7 +935,7 @@ $('p-loja').addEventListener('click',e=>{const pv=e.target.closest('[data-pv]');
 
 /* ================= perfil ================= */
 function readBody(pre){const b={sex:$(pre+'Sex').value,age:Math.round(num($(pre+'Age').value)),h:Math.round(num($(pre+'H').value)),w:num($(pre+'W').value),goal:$(pre+'Goal').value};return b.age>=12&&b.age<=90&&b.h>=120&&b.h<=230&&b.w>=30&&b.w<=250?b:null}
-function setBody(b){const first=!S.body;S.body=b;const C=calcBody();if(S.bestDist==null){S.bestDist=Math.abs(b.w-C.shape);S.lastAward=TODAY()}if(first||!S.weights.length)S.weights.push({day:TODAY(),kg:b.w,xp:0})}
+function setBody(b){const first=!S.body;S.body=b;const C=calcBody();if(S.bestDist==null){S.bestDist=Math.abs(b.w-C.target);S.lastAward=TODAY()}if(first||!S.weights.length)S.weights.push({day:TODAY(),kg:b.w,xp:0})}
 $('eSave').onclick=()=>{const b=readBody('e');if(!b)return toast('Confere idade, altura e peso.');S.name=$('eName').value.trim().slice(0,18)||S.name;setBody(b);document.activeElement.blur();after();toast('Perfil salvo.')};
 function setPhoto(f){if(!f)return;thumb(f,320,d=>{if(d){S.photo=d;S.photoS=null;save();render();toast('Foto atualizada.');const o=$('oAva');if(o){o.style.backgroundImage=`url(${d})`;const pl=$('oPlus');if(pl)pl.textContent=''}}})}
 $('ePh').addEventListener('change',e=>setPhoto(e.target.files[0]));
@@ -934,6 +959,10 @@ function testPanel(){const t=S.test;sheet(`<div class="lk" style="color:#ffd700"
   $('tGo').onclick=()=>{const l=Math.min(100,Math.max(1,Math.round(num($('tLv').value))));if(!l)return;S.test.xp=0;const base=eloAt(TODAY());S.test.xp=Math.max(0,cum(l)-base+Math.round(need(Math.min(l,99))*.4));save();render();closeSheet();go('home')};
   $('tOff').onclick=()=>{Object.assign(S,JSON.parse(S.test.snap));S.test=null;save();render();closeSheet();toast('Modo teste desligado. Tudo do teste foi desfeito.')}}
 
+$('rstBtn').onclick=()=>{sheet(`<h2>Zerar tudo?</h2><p class="sm">Apaga treinos, ELO, level, FacePoints, itens, comida e pesagens. ${S.sb?'Seus treinos online também são apagados e você volta pro ranking com 0. ':''}Não dá pra desfazer.</p><label for="rstC">Digite ZERAR pra confirmar</label><input id="rstC" autocapitalize="characters"><button class="btn r" id="rstOk">Zerar tudo</button><button class="btn g" data-close>Cancelar</button>`);
+  $('rstOk').onclick=async()=>{if($('rstC').value.trim().toUpperCase()!=='ZERAR'){$('rstOk').textContent='Digite ZERAR';return}$('rstOk').textContent='Zerando…';const keep={sb:S.sb,name:S.name,photo:S.photo};
+    if(S.sb&&navigator.onLine){try{await sb('/rest/v1/activities?user_id=eq.'+S.sb.uid,{method:'DELETE'})}catch(e){}}
+    S=Object.assign(DEF(),{sb:keep.sb,name:keep.name,photo:keep.photo});save(true);if(S.sb)try{await pushProfile()}catch(e){}location.reload()}};
 /* ================= onboarding ================= */
 let ob=0;
 function drawOnb(){const el=$('onb'),dots=`<div class="dots">${[0,1,2].map(i=>`<i class="${i<=ob?'on':''}"></i>`).join('')}</div>`;
