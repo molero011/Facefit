@@ -97,3 +97,11 @@ create policy "atualiza o seu save" on public.saves for update using (auth.uid()
 
 -- bandeira do país no ranking
 alter table public.profiles add column if not exists country text;
+
+-- permissões (projetos novos do Supabase não liberam as tabelas sozinhos)
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.activities to anon;
+grant select, insert, update, delete on public.profiles, public.activities, public.friends, public.saves to authenticated;
+grant select, insert, update on public.ai_usage to authenticated;
+grant execute on function public.use_ai() to authenticated;
+grant execute on function public.delete_me() to authenticated;
