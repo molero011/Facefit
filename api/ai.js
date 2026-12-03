@@ -30,7 +30,8 @@ module.exports = async (req, res) => {
   } catch (e) { return res.status(500).json({ error: 'fail' }); }
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-  const { mode, image, text } = body || {};
+  const { mode, image, text, lang } = body || {};
+  const LANGNOTE = lang === 'en' ? '\n\nIMPORTANT: write every "nome" and "obs" in natural American English (e.g. "White rice", "Grilled chicken breast"). Use typical US portions when there is no other reference. Keep the JSON keys exactly as shown.' : '';
   if (!PROMPTS[mode]) return res.status(400).json({ error: 'mode' });
   if (!image && !text) return res.status(400).json({ error: 'empty' });
   if (image && image.length > 3_000_000) return res.status(413).json({ error: 'big' });
@@ -41,9 +42,9 @@ module.exports = async (req, res) => {
     if (!m) return res.status(400).json({ error: 'image' });
     content.push({ type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } });
   }
-  content.push({ type: 'text', text: PROMPTS[mode] + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, 400)}` : '') });
+  content.push({ type: 'text', text: PROMPTS[mode] + LANGNOTE + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, 400)}` : '') });
 
-  const prompt = PROMPTS[mode] + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, 400)}` : '');
+  const prompt = PROMPTS[mode] + LANGNOTE + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, 400)}` : '');
   const parse = out => { const s = out.indexOf('{'), e = out.lastIndexOf('}'); return JSON.parse(out.slice(s, e + 1)); };
   if (gkey) {
     // Google Gemini (tem plano grátis no Google AI Studio)
