@@ -1,5 +1,8 @@
 // FaceFit: leitura de foto por IA (comida e painel de esteira).
 // Precisa da variável ANTHROPIC_API_KEY na Vercel (Settings > Environment Variables).
+const SB = 'https://bdszxaogniwbfeotkqmh.supabase.co';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJkc3p4YW9nbml3YmZlb3RrcW1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzE4MTQsImV4cCI6MjExMTg0NzgxNH0.JblDy3LoGkqzETRbg3ztEtz93V71lz4tZCQ1B6_RJvw';
+const DAILY = 25; // fotos por pessoa por dia
 const PROMPTS = {
   food: `Você é nutricionista esportivo brasileiro. Analise a foto do prato e/ou a descrição do usuário.
 Identifique cada alimento e estime a porção em gramas (porções caseiras brasileiras), as calorias e a proteína.
@@ -16,6 +19,15 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   const key = process.env.ANTHROPIC_API_KEY, gkey = process.env.GEMINI_API_KEY;
   if (!key && !gkey) return res.status(503).json({ error: 'nokey' });
+  // só quem tem conta usa a IA, com limite diário por pessoa
+  const auth = req.headers.authorization || '';
+  if (!auth.startsWith('Bearer ')) return res.status(401).json({ error: 'login' });
+  try {
+    const u = await fetch(SB + '/rest/v1/rpc/use_ai', { method: 'POST', headers: { apikey: ANON, Authorization: auth, 'content-type': 'application/json' }, body: '{}' });
+    if (!u.ok) return res.status(401).json({ error: 'login' });
+    const n = await u.json();
+    if (n > DAILY) return res.status(429).json({ error: 'limit' });
+  } catch (e) { return res.status(500).json({ error: 'fail' }); }
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const { mode, image, text } = body || {};
@@ -45,7 +57,7 @@ module.exports = async (req, res) => {
         body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 800 } })
       });
       const j = await r.json();
-      if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ error: r.status === 429 ? 'limit' : 'ai', detail: j && j.error && j.error.message });
+      if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ error: r.status === 429 ? 'glimit' : 'ai', detail: j && j.error && j.error.message });
       const out = ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
       return res.status(200).json(parse(out));
     } catch (e) { return res.status(500).json({ error: 'fail' }); }

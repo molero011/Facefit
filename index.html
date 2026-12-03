@@ -50,14 +50,17 @@ h1{font-size:32px;font-weight:800;margin:6px 0 14px}
 .avw{position:relative;flex:none}.avi{width:100%;height:100%;border-radius:50%;background:#2a2a2a center/cover;display:grid;place-items:center;font-weight:900;color:#888;border:2px solid rgba(255,255,255,.12)}
 .avw .frm{position:absolute;left:-28%;top:-28%;width:156%;height:156%;pointer-events:none;overflow:visible}
 .pcard{position:relative;width:min(300px,84vw);aspect-ratio:300/420;border-radius:22px;overflow:hidden;border:2px solid #2c2c2c;box-shadow:0 18px 40px rgba(0,0,0,.6)}
-.pcard .cbg{position:absolute;inset:0;width:100%;height:100%}.pcin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:22%;gap:10px;text-align:center}
-.pcn{font-size:24px;font-weight:900;display:flex;align-items:center;gap:6px;text-shadow:0 2px 10px #000,0 0 2px #000;margin-top:38px}
+.pcard .cbg{position:absolute;inset:0;width:100%;height:100%}.pcin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding-top:4%;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55) 75%,rgba(0,0,0,.85))}
+.pcn{font-size:24px;font-weight:900;display:flex;align-items:center;gap:6px;text-shadow:0 2px 10px #000,0 0 2px #000;margin-top:30px}
 .pcl{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.12);border-radius:30px;padding:4px 14px 4px 4px;font-size:18px;font-variant-numeric:tabular-nums}
 .minicard,.fprev{cursor:pointer}.minicard{width:64px;height:90px;border-radius:9px;overflow:hidden;position:relative;flex:none;border:1px solid #333}.minicard .cbg{position:absolute;inset:0;width:100%;height:100%}
 .fprev{width:64px;height:64px;display:grid;place-items:center;flex:none}
 @keyframes spin{to{transform:rotate(360deg)}}.spin{animation:spin 14s linear infinite}.spinr{animation:spin 22s linear infinite reverse}
 @keyframes flk{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.78}}.flk{animation:flk .9s ease-in-out infinite}.flk2{animation:flk .65s ease-in-out infinite reverse}
 @keyframes zap{0%,100%{opacity:1}20%{opacity:.12}24%{opacity:1}55%{opacity:.4}58%{opacity:1}}.zap{animation:zap 1.1s steps(1) infinite}.zap2{animation:zap 1.5s steps(1) infinite .3s}.zap3{animation:zap .9s steps(1) infinite .6s}
+.lbr{display:flex;align-items:center;gap:10px;padding:12px 10px;border-radius:12px;background:#121212;margin-bottom:8px;cursor:pointer}.lbr.me{background:#2a1408;border:1px solid #5a2408}
+.lbr .pos{width:34px;font-size:16px;color:var(--mut)}.lbr .nk{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
+.lnk{background:none;border:0;color:var(--or);font:800 15px system-ui;letter-spacing:.04em;min-height:44px}
 .fire{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:900;color:#ff7a1a;background:#2a1206;border:1px solid #5a2408;border-radius:10px;padding:4px 9px 4px 6px;letter-spacing:.04em}
 .fire svg{width:16px;height:16px;filter:drop-shadow(0 0 4px #ff5500)}
 .avfire{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:#1a0a02;display:grid;place-items:center;border:2px solid #000}.avfire svg{width:14px;height:14px}
@@ -126,6 +129,7 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 .nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(10,10,10,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--ln);padding:6px 6px env(safe-area-inset-bottom);z-index:9}
 .nav button{background:none;border:0;color:#8a8a8a;font:600 12px system-ui;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 8px;min-height:64px;position:relative}
 .nav .ib{width:58px;height:38px;border-radius:12px;display:grid;place-items:center}.nav svg{width:25px;height:25px}
+.navava{width:26px;height:26px;border-radius:50%;background:#333 center/cover;display:grid;place-items:center;font:900 12px system-ui;color:#999;border:2px solid transparent}.nav button.on .navava{border-color:#fff}
 .nav button.on{color:#fff}.nav button.on .ib{background:#1f1f1f}.nav button.on::before{content:"";position:absolute;top:-7px;width:30px;height:4px;border-radius:2px;background:#fff}
 .view{display:none}.view.on{display:block}
 /* overlays */
@@ -161,7 +165,8 @@ details summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mut);
   <div class="card" id="eloCard"></div>
   <div id="lockHome"></div>
   <div id="lastAct"></div>
-  <div class="card"><div class="lbl">Missões de hoje</div><div id="homeMis"></div></div>
+  <div class="card" id="homeRank"></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl">Missões de hoje</div><button class="lnk" onclick="document.dispatchEvent(new CustomEvent('gomis'))">VER TODAS</button></div><div id="homeMis"></div></div>
   <div class="card" id="homeBody"></div>
 </div></section>
 
@@ -226,6 +231,14 @@ details summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mut);
   <div class="pn" id="p-tma"><div id="maps"></div></div>
 </div></section>
 
+<section class="view" id="v-rank"><div class="wrap">
+  <h1>Ranking</h1>
+  <div id="rankAcc"></div>
+  <div class="seg" id="rankTabs" style="margin-bottom:12px"><button class="on" data-t="f">Amigos</button><button data-t="g">Geral</button></div>
+  <div class="card" id="addF"><div class="lbl">Adicionar amigo</div><div class="r2" style="grid-template-columns:1fr auto"><input id="fNick" placeholder="Nick do amigo" autocapitalize="off"><button class="btn" id="fGo" style="margin:0;padding:0 18px">Add</button></div><p class="sm" id="fMsg" style="margin-bottom:0"></p></div>
+  <div id="lbList"></div>
+</div></section>
+
 <!-- MISSÕES -->
 <section class="view" id="v-mis"><div class="wrap">
   <h1>Missões</h1>
@@ -240,10 +253,10 @@ details summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mut);
 
 <!-- MAIS -->
 <section class="view" id="v-more"><div class="wrap">
-  <h1>Mais</h1>
-  <div class="tabs" id="moreTabs"><button class="on" data-p="corpo">Corpo</button><button data-p="loja">Loja</button><button data-p="perfil">Perfil</button><button data-p="guia">Guia</button></div>
+  <h1>Perfil</h1>
+  <div class="tabs" id="moreTabs"><button class="on" data-p="perfil">Perfil</button><button data-p="loja">Loja</button><button data-p="corpo">Corpo</button><button data-p="guia">Guia</button></div>
 
-  <div class="pn on" id="p-corpo">
+  <div class="pn" id="p-corpo">
     <div class="card" id="bodyNums"></div>
     <div class="card" id="bodyToday"></div>
     <div class="card"><div class="lbl">O que você comeu hoje</div>
@@ -266,7 +279,7 @@ details summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mut);
   </div>
 
 <div class="pn" id="p-guia"><div class="card"><div class="lbl">Como o FaceFit funciona</div><p class="sm" style="margin:6px 0 0">Toque num tópico pra abrir.</p></div><details class="card" style="padding:0 16px"><summary style="color:var(--ink);font-size:17px;padding:16px 0">ELO e level</summary><p class="sm" style="font-size:15px;line-height:1.55;margin:0 0 16px">Todo treino dá XP, e o XP soma no seu ELO. O ELO define o level, do 1 ao 100. No começo você sobe rápido; perto do 100, cada level pede muito mais. O número verde ou vermelho do lado do ELO é quanto você ganhou ou perdeu hoje.</p></details><details class="card" style="padding:0 16px"><summary style="color:var(--ink);font-size:17px;padding:16px 0">Cores dos levels</summary><p class="sm" style="font-size:15px;line-height:1.55;margin:0 0 16px">1–25 verde (Iniciante) · 26–50 amarelo (Intermediário) · 51–75 vermelho (Avançado) · 76–100 muito vermelho (Elite). O 100 é CHALLENGER. O arco em volta do número enche conforme você se aproxima do 100.</p></details><details class="card" style="padding:0 16px"><summary style="color:var(--ink);font-size:17px;padding:16px 0">MD3 (classificatória)</summary><p class="sm" style="font-size:15px;line-height:1.55;margin:0 0 16px">Seus 3 primeiros dias de treino são de classificação. O app tira a média de XP desses dias e o seu melhor pace e te coloca entre o Level 1 e o 9. Treino forte na MD3 = level inicial maior.</p></details><details class="card" style="padding:0 16px"><summary style="color:var(--ink);font-size:17px;padding:16px 0">Rating</summary><p class="sm" style="font-size:15px;line-height:1.55;margin:0 0 16px">É a nota de cada treino comparada com você mesmo. 1.00 = sua média. Acima de 1.10 (verde) foi melhor que o normal; abaixo de 0.90 (vermelho) foi pior. Os 2 primeiros treinos de cada tipo valem 1.00 (calibração). Na corrida conta distância e pace; na academia e nos exercícios, volume e se você completou as séries. Série rápida demais tira 15%.</p></details><details class="card" style="padding:0 16px"><summary style="color:var(--ink);font-size:17px;padding:16px 0">W e L (vitória e derrota)</summary><p class="sm" style="font-size:15px;line-height:1.55;margin:0 0 16px">Academia e exercícios: W se completou todas as séries planejadas sem cair no aviso de "rápido demais". Parou no meio = L. Corrida, esteira e ar livre: W com rating 0.90 ou mais. W/L não tira ELO: mostra se você cumpriu o que se propôs.</p></details><details class="card" style="padding:0 16px"><summary style="color:var(--ink);font-size:17px;padding:16px 0">ON FIRE</summary><p class="sm" style="font-size:15px;line-height:1.55;margin:0 0 16px">3 dias seguidos treinando e cumprindo pelo menos 1 missão diária = foguinho no perfil e +10% de XP enquanto durar.</p></details><details class="card" style="padding:0 16px"><summary style="color:var(--ink);font-size:17px;padding:16px 0">Sequência e inatividade</summary><p class="sm" style="font-size:15px;line-height:1.55;margin:0 0 16px">Cada dia seguido treinando dá +3% de XP (até +30%). A partir do 2º dia sem treinar, você perde 10 de ELO por dia. O Congelador da loja protege 1 dia.</p></details><details class="card" style="padding:0 16px"><summary style="color:var(--ink);font-size:17px;padding:16px 0">Cansaço diário</summary><p class="sm" style="font-size:15px;line-height:1.55;margin:0 0 16px">Até 150 de XP base por dia vale 100%; de 150 a 300 vale 50%; acima disso, 10%. Treinar todo dia rende mais que matar tudo num dia só.</p></details><details class="card" style="padding:0 16px"><summary style="color:var(--ink);font-size:17px;padding:16px 0">Missões</summary><p class="sm" style="font-size:15px;line-height:1.55;margin:0 0 16px">3 diárias (mudam à meia-noite), 2 fixas de água e proteína e 4 semanais. A cada 10 levels tem uma missão obrigatória que trava o level até você cumprir; o XP fica guardado.</p></details><details class="card" style="padding:0 16px"><summary style="color:var(--ink);font-size:17px;padding:16px 0">FacePoints e loja</summary><p class="sm" style="font-size:15px;line-height:1.55;margin:0 0 16px">1 FacePoint a cada 10 XP e +20 por level. Gaste em cards de perfil, molduras, títulos, cor do nick, Congelador, XP em dobro e troca de missões. O XP nunca é gasto.</p></details><details class="card" style="padding:0 16px"><summary style="color:var(--ink);font-size:17px;padding:16px 0">Anti-trapaça</summary><p class="sm" style="font-size:15px;line-height:1.55;margin:0 0 16px">Corrida: GPS ignora trechos acima de 22 km/h e os km não são editáveis. Séries têm tempo mínimo e descanso mínimo de 20 s. Esteira e ar livre usam o cronômetro do app. Corrida sem GPS vale metade.</p></details><details class="card" style="padding:0 16px"><summary style="color:var(--ink);font-size:17px;padding:16px 0">Comida e IA</summary><p class="sm" style="font-size:15px;line-height:1.55;margin:0 0 16px">No + Comida você escolhe da lista ou manda foto/descrição pra IA. A IA dá uma estimativa: você ajusta as gramas, desmarca o que não comeu e só então salva. Precisa de internet.</p></details></div>
-  <div class="pn" id="p-perfil">
+  <div class="pn on" id="p-perfil">
     <div id="pCardWrap" style="display:flex;flex-direction:column;align-items:center;margin:8px 0 18px"></div>
     <div class="card"><div class="lbl">Seus dados</div>
       <label for="eName">Nick</label><input id="eName" maxlength="18">
@@ -284,8 +297,8 @@ details summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mut);
   <button data-v="home" class="on"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg></span>Home</button>
   <button data-v="play"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4.5v15L19.5 12z"/></svg></span>Treinar</button>
   <button data-v="track"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 15 4-5 3 3 5-6"/></svg></span>Stats</button>
-  <button data-v="mis"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v4M8 20h8M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span>Missões</button>
-  <button data-v="more"><span class="ib"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>Mais</button>
+  <button data-v="rank"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v4M8 20h8M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span>Ranking</button>
+  <button data-v="more"><span class="ib"><span class="navava" id="navAva"></span></span>Perfil</button>
 </nav>
 
 <div class="ov" id="live"></div>
@@ -328,7 +341,7 @@ const KEY='facefit_v1';
 const DEF=()=>({onb:false,name:'',photo:'',body:null,acts:[],claimed:{},place:null,spent:0,ban:'b0',tit:'t0',owned:['b0','t0'],freezes:0,frozen:[],boost:0,food:{},water:{},weights:[],bestDist:null,lastAward:null,prs:{},live:null,frame:'f0',nc:'n0',card:'c0',reroll:{},test:null});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign(DEF(),S||{});['f0','n0','c0'].forEach(k=>{if(!S.owned.includes(k))S.owned.push(k)});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){sheet(`<h2>Memória cheia</h2><p class="sm">Apague alguns treinos antigos com foto pra liberar espaço.</p><button class="btn" data-close>Ok</button>`);return false}}
+function save(q){try{localStorage.setItem(KEY,JSON.stringify(S));if(!q&&window.__sync)window.__sync();return true}catch(e){sheet(`<h2>Memória cheia</h2><p class="sm">Apague alguns treinos antigos com foto pra liberar espaço.</p><button class="btn" data-close>Ok</button>`);return false}}
 const W=()=>S.body?S.body.w:70;
 
 /* ================= regras ================= */
@@ -454,7 +467,7 @@ const FRAMEART={
 };
 const FRAMES=[['f0','Nenhuma',0,1,null],['f9','Coroa do Monarca',1200,2,'crown'],['f10','Gelo Eterno',1500,2,'ice'],['f11','Rosas de Sangue',2500,3,'rose'],['f12','Surto Elétrico',3200,3,'volt'],['f13','Chama Amaldiçoada',4200,4,'curse'],['f14','Anel de Fogo',4500,4,'fire'],['f15','Aura Dourada',6000,4,'aura'],['f16','Olho do Vazio',7000,4,'voidf'],['f17','Louros do Campeão',9000,4,'laurel']];
 const frameSVG=id=>{const f=FRAMES.find(x=>x[0]===id);return f&&f[4]?`<svg class="frm" viewBox="0 0 200 200" aria-hidden="true">${FRAMEART[f[4]]()}</svg>`:''};
-const avaHTML=(size,id)=>`<div class="avw" style="width:${size}px;height:${size}px"><div class="avi" style="${S.photo?`background-image:url(${S.photo})`:''};font-size:${Math.round(size*.4)}px">${S.photo?'':esc((S.name||'?')[0].toUpperCase())}</div>${frameSVG(id==null?S.frame:id)}</div>`;
+const avaHTML=(size,id,ph,nm)=>{if(ph===undefined)ph=S.photo;if(nm===undefined)nm=S.name;return `<div class="avw" style="width:${size}px;height:${size}px"><div class="avi" style="${ph?`background-image:url(${ph})`:''};font-size:${Math.round(size*.4)}px">${ph?'':esc((nm||'?')[0].toUpperCase())}</div>${frameSVG(id==null?S.frame:id)}</div>`};
 
 /* cards: 300x420 */
 function starsSVG(n,seed,col){const r=rng(seed);let s='';for(let i=0;i<n;i++)s+=`<circle cx="${(r()*300).toFixed(0)}" cy="${(r()*420).toFixed(0)}" r="${(r()*1.3+.2).toFixed(1)}" fill="${col||'#fff'}" opacity="${(r()*.8+.2).toFixed(2)}"/>`;return s}
@@ -486,15 +499,84 @@ const CARDART={
   return `<rect width="300" height="420" fill="#000"/>${t}`}
 };
 const CARDS=[['c0','Padrão',0,1,null],['c1','Fumaça',600,1,'smoke'],['c2','Vazio Estelar',900,2,'voidc'],['c3','Traço de Mangá',1200,2,'manga'],['c4','Código Fantasma',1400,2,'matrix'],['c5','Lua de Sangue',2200,3,'bloodmoon'],['c6','Tempestade',2600,3,'storm'],['c7','Ronin',3000,3,'ronin'],['c8','Selo Arcano',4000,4,'arcane'],['c9','Eclipse',5000,4,'eclipse'],['c10','Inferno',6000,4,'inferno'],['c11','Império Dourado',8000,4,'gold']];
-const cardBG=id=>{const c=CARDS.find(x=>x[0]===id);return c&&c[4]?`<svg class="cbg" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${CARDART[c[4]]()}</svg>`:'<div class="cbg" style="background:linear-gradient(160deg,#2a2a2a,#0b0b0b)"></div>'};
+const cardBG=id=>{const c=CARDS.find(x=>x[0]===id);if(c&&c[5])return `<img class="cbg" src="${c[5]}" alt="" style="object-fit:cover" loading="lazy">`;return c&&c[4]?`<svg class="cbg" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${CARDART[c[4]]()}</svg>`:'<div class="cbg" style="background:linear-gradient(160deg,#2a2a2a,#0b0b0b)"></div>'};
 function profileCard(card,frame,T){T=T||st();return `<div class="pcard">${cardBG(card==null?S.card:card)}<div class="pcin">${avaHTML(128,frame)}
   <div class="pcn" style="color:${(NCOL.find(n=>n[0]===S.nc)||NCOL[0])[3]}">${esc(S.name||'Jogador')} <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 1l3 2.5 4-.3.8 3.9 3.2 2.4-1.7 3.6 1.7 3.6-3.2 2.4-.8 3.9-4-.3L12 23l-3-2.5-4 .3-.8-3.9L1 14.5 2.7 11 1 7.4l3.2-2.4.8-3.9 4 .3z" fill="#e8e8e8"/><path d="M7.5 12l3 3 6-6" stroke="#111" stroke-width="2.4" fill="none"/></svg></div>
   <div class="ttl">${esc((TITS.find(t=>t[0]===S.tit)||TITS[0])[1])}</div>
   <div class="pcl">${T.placed?gauge(T.l,T.frac,34):gauge(1,0,34,1)}<b>${T.placed?fmt(T.elo):'MD3'}</b>${onFire()?`<span style="width:18px;height:18px;display:inline-block">${FLAME}</span>`:''}</div></div></div>`}
 
 if(!FRAMES.some(f=>f[0]===S.frame))S.frame='f0';
+/* ================= online: conta, ranking, amigos ================= */
+const SB='https://bdszxaogniwbfeotkqmh.supabase.co';
+const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJkc3p4YW9nbml3YmZlb3RrcW1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzE4MTQsImV4cCI6MjExMTg0NzgxNH0.JblDy3LoGkqzETRbg3ztEtz93V71lz4tZCQ1B6_RJvw';
+const PSEL='id,nick,photo,card,frame,tit,nc,elo,lvl,placed,km,workouts,wins,best_rating,fire,streak';
+function setSession(j){S.sb={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),uid:j.user.id,email:j.user.email};save()}
+async function sbRaw(path,opt,token){const r=await fetch(SB+path,Object.assign({},opt,{headers:Object.assign({apikey:ANON,'content-type':'application/json',Authorization:'Bearer '+(token||ANON)},(opt||{}).headers||{})}));
+  const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
+  if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('erro '+r.status));e.status=r.status;e.code=j&&j.code;throw e}return j}
+async function fresh(){if(!S.sb)return null;if(Date.now()/1000<S.sb.exp-90)return S.sb.at;
+  try{const j=await sbRaw('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:S.sb.rt})});setSession(j);return S.sb.at}catch(e){if(e.status===400||e.status===401){S.sb=null;save()}return null}}
+async function sb(path,opt){const t=await fresh();return sbRaw(path,opt,t)}
+const authMsg=e=>/already registered|already exists/i.test(e.message)?'Esse e-mail já tem conta. Use Entrar.':/invalid login|invalid credentials/i.test(e.message)?'E-mail ou senha errados.':/password/i.test(e.message)?'A senha precisa ter pelo menos 6 caracteres.':!navigator.onLine?'Sem internet agora.':'Não deu: '+e.message;
+async function signUp(email,pw){const j=await sbRaw('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password:pw})});if(!j.access_token)throw new Error('Confirme sua conta pelo e-mail e depois toque em Entrar.');setSession(j);return claimNick()}
+async function signIn(email,pw){const j=await sbRaw('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:pw})});setSession(j);
+  try{const p=await sb('/rest/v1/profiles?select=nick&id=eq.'+S.sb.uid);if(p&&p[0]){S.name=p[0].nick;save()}else await claimNick()}catch(e){}}
+async function claimNick(){try{await pushProfile(true)}catch(e){if(e.code==='23505'){S.nickTaken=true;save();throw new Error('O nick "'+S.name+'" já existe. Troque o nick em Mais → Perfil e salve.')}throw e}}
+function smallPhoto(cb){if(!S.photo)return cb(null);if(S.photoS)return cb(S.photoS);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(img,0,0,128,128);S.photoS=c.toDataURL('image/jpeg',.75);cb(S.photoS)};img.onerror=()=>cb(null);img.src=S.photo}
+async function pushProfile(strict){if(!S.sb||S.test)return;const T=st();const ph=await new Promise(r=>smallPhoto(r));
+  const body={id:S.sb.uid,nick:(S.name||'Jogador').slice(0,18),photo:ph,card:S.card,frame:S.frame,tit:S.tit,nc:S.nc,elo:T.elo,lvl:T.l,placed:T.placed,km:+sumK(S.acts).toFixed(2),workouts:S.acts.length,wins:S.acts.filter(a=>a.win).length,best_rating:Math.max(0,...S.acts.map(a=>a.rating||0)),fire:onFire(),streak:streak(),updated_at:new Date().toISOString()};
+  try{await sb('/rest/v1/profiles?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)});S.nickTaken=false}catch(e){if(e.code==='23505'){S.nickTaken=true;save()}if(strict)throw e}}
+const slimPath=p=>{if(!p||p.length<2)return null;const k=Math.ceil(p.length/150);return p.filter((_,i)=>i%k===0||i===p.length-1).map(q=>[q[0],q[1]])};
+async function pushActs(){if(!S.sb||S.test)return;const A=S.acts.filter(a=>!a.sy);if(!A.length)return;
+  const rows=A.map(a=>({user_id:S.sb.uid,id:a.id,t:new Date(a.t).toISOString(),type:a.type,label:a.label,xp:a.xp,rating:a.rating==null?null:a.rating,win:a.win==null?null:a.win,km:a.km||null,min:a.min?+a.min.toFixed(2):null,kcal:a.kcal||null,info:a.info||null,path:slimPath(a.path)}));
+  await sb('/rest/v1/activities?on_conflict=user_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});A.forEach(a=>a.sy=1);save(true)}
+let syncT=null,syncing=false;
+function syncSoon(){if(!S.sb)return;clearTimeout(syncT);syncT=setTimeout(syncNow,1500)}
+async function syncNow(){if(!S.sb||syncing||!navigator.onLine)return;syncing=true;try{for(const id of (S.delQ||[]).slice()){await sb('/rest/v1/activities?user_id=eq.'+S.sb.uid+'&id=eq.'+id,{method:'DELETE'});S.delQ=S.delQ.filter(x=>x!==id)}await pushActs();await pushProfile()}catch(e){}syncing=false;save(true)}
+window.addEventListener('online',syncNow);window.__sync=syncSoon;
+$('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LB.tab=b.dataset.t;LB.rows=null;drawBoard();loadBoard()});$('fGo').onclick=addFriend;
+
+let LB={tab:'f',rows:null};
+async function loadBoard(){if(!navigator.onLine){LB.rows=(S.lbCache||{})[LB.tab]||null;LB.off=true;drawBoard();return}LB.off=false;
+  try{let rows;if(LB.tab==='g')rows=await sb('/rest/v1/profiles?select='+PSEL+'&order=elo.desc&limit=100');
+    else{if(!S.sb){rows=[]}else{const f=await sb('/rest/v1/friends?select=friend_id&user_id=eq.'+S.sb.uid);const ids=f.map(x=>x.friend_id).concat(S.sb.uid);rows=await sb('/rest/v1/profiles?select='+PSEL+'&id=in.('+ids.join(',')+')&order=elo.desc')}}
+    LB.rows=rows;S.lbCache=Object.assign(S.lbCache||{},{[LB.tab]:rows});save(true)}catch(e){LB.rows=(S.lbCache||{})[LB.tab]||[];LB.err=e.message}drawBoard();renderHomeBoard()}
+const pFrac=p=>{const l=p.lvl||1;if(l>=100)return 1;const lo=cum(l),hi=cum(l+1);return Math.max(0,Math.min(1,((p.elo||0)-lo)/(hi-lo)))};
+function boardRow(p,i){const me=S.sb&&p.id===S.sb.uid;return `<div class="lbr${me?' me':''}" data-pl="${esc(p.id)}"><b class="pos">#${i+1}</b>${avaHTML(44,p.frame,p.photo,p.nick)}<div style="flex:1;min-width:0"><div class="nk" style="color:${(NCOL.find(n=>n[0]===p.nc)||NCOL[0])[3]}">${esc(p.nick)}${p.fire?`<span style="width:16px;height:16px;display:inline-block;margin-left:4px">${FLAME}</span>`:''}</div><div class="sm">${esc((TITS.find(t=>t[0]===p.tit)||TITS[0])[1])} · ${p.workouts||0} treinos</div></div>${p.placed?gauge(p.lvl||1,pFrac(p),36):gauge(1,0,36,1)}<b class="num" style="min-width:58px;text-align:right">${fmt(p.elo||0)}</b></div>`}
+function drawBoard(){const el=$('lbList');if(!el)return;Q('#rankTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===LB.tab));
+  $('rankAcc').innerHTML=accHTML();bindAcc();
+  $('addF').style.display=S.sb&&LB.tab==='f'?'':'none';
+  if(LB.rows==null){el.innerHTML='<p class="sm">Carregando…</p>';return}
+  el.innerHTML=(LB.off?'<p class="sm" style="color:#ffb300">Sem internet: mostrando o último ranking salvo.</p>':'')+(LB.rows.length?LB.rows.map(boardRow).join(''):`<p class="sm">${LB.tab==='f'?(S.sb?'Adicione amigos pelo nick ali em cima.':'Entre na sua conta pra ver seus amigos.'):'Ninguém no ranking ainda.'}</p>`)}
+function renderHomeBoard(){const el=$('homeRank');if(!el)return;const rows=((S.lbCache||{}).f||[]).slice(0,5);
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:22px;font-weight:800">Ranking de amigos</h2><button class="lnk" onclick="document.dispatchEvent(new CustomEvent('gorank'))">VER TUDO</button></div>`+
+   (!S.sb?`<p class="sm">Crie sua conta pra competir com seus amigos e aparecer no ranking geral.</p><button class="btn" onclick="document.dispatchEvent(new CustomEvent('gorank'))">Criar conta / entrar</button>`:rows.length?`<div style="margin-top:8px">${rows.map(boardRow).join('')}</div>`:`<p class="sm">Adicione amigos pelo nick na aba Ranking.</p>`)}
+document.addEventListener('gorank',()=>go('rank'));document.addEventListener('gomis',()=>go('mis'));
+function accHTML(){if(S.sb)return `<div class="card"><div class="lbl">Conta online</div><p style="margin:8px 0 0"><b>${esc(S.name)}</b> <span class="sm">· ${esc(S.sb.email)}</span></p>${S.nickTaken?'<p class="sm" style="color:#ffb300">Esse nick já é de outra pessoa. Troque em Mais → Perfil.</p>':''}${S.test?'<p class="sm" style="color:#ffd700">Modo teste ligado: seu ELO não sobe pro ranking até desligar.</p>':''}<button class="btn g" id="accOut" style="margin-top:10px">Sair da conta</button></div>`;
+  return `<div class="card"><div class="lbl">Conta online</div><p class="sm" style="margin:6px 0 0">Crie a conta pra aparecer no ranking, adicionar amigos e usar a IA de comida. Seus treinos continuam funcionando offline e sobem sozinhos quando tiver internet.</p>
+   <label for="accE">E-mail</label><input id="accE" type="email" autocomplete="email" inputmode="email"><label for="accP">Senha (mín. 6)</label><input id="accP" type="password" autocomplete="current-password">
+   <div class="r2"><button class="btn" id="accUp">Criar conta</button><button class="btn g" id="accIn">Entrar</button></div><p class="sm" id="accMsg"></p></div>`}
+function bindAcc(){const run=async fn=>{const e=$('accE').value.trim(),p=$('accP').value;if(!e||p.length<6){$('accMsg').textContent='Coloca e-mail e senha (mín. 6).';return}$('accMsg').textContent='Aguarde…';
+    try{await fn(e,p);$('accMsg').textContent='';await syncNow();toast('Conta conectada, '+S.name+'! Seu perfil já está no ranking.');loadBoard();render()}catch(x){$('accMsg').textContent=x.message.startsWith('O nick')||x.message.startsWith('Confirme')?x.message:authMsg(x);render()}};
+  if($('accUp'))$('accUp').onclick=()=>run(signUp);if($('accIn'))$('accIn').onclick=()=>run(signIn);
+  if($('accOut'))$('accOut').onclick=()=>{S.sb=null;S.lbCache=null;save();LB.rows=null;loadBoard();render()}}
+async function addFriend(){const n=$('fNick').value.trim();if(!n)return;$('fMsg').textContent='Procurando…';
+  try{const r=await sb('/rest/v1/profiles?select=id,nick&nick=ilike.'+encodeURIComponent(n.replace(/[%_*]/g,'')));if(!r.length){$('fMsg').textContent='Ninguém com esse nick.';return}if(r[0].id===S.sb.uid){$('fMsg').textContent='Esse é você.';return}
+    await sb('/rest/v1/friends',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({user_id:S.sb.uid,friend_id:r[0].id})});$('fMsg').textContent=r[0].nick+' adicionado!';$('fNick').value='';loadBoard()}catch(e){$('fMsg').textContent=!navigator.onLine?'Sem internet.':'Não deu: '+e.message}}
+function playerCard(p){return `<div class="pcard">${cardBG(p.card||'c0')}<div class="pcin">${avaHTML(128,p.frame||'f0',p.photo,p.nick)}
+  <div class="pcn" style="color:${(NCOL.find(n=>n[0]===p.nc)||NCOL[0])[3]}">${esc(p.nick||'Jogador')}</div><div class="ttl">${esc((TITS.find(t=>t[0]===p.tit)||TITS[0])[1])}</div>
+  <div class="pcl">${p.placed?gauge(p.lvl||1,pFrac(p),34):gauge(1,0,34,1)}<b>${p.placed?fmt(p.elo||0):'MD3'}</b>${p.fire?`<span style="width:18px;height:18px;display:inline-block">${FLAME}</span>`:''}</div></div></div>`}
+async function showPlayer(id){const p=(LB.rows||[]).concat((S.lbCache||{}).f||[],(S.lbCache||{}).g||[]).find(x=>x.id===id);if(!p)return;const me=S.sb&&id===S.sb.uid;
+  sheet(`<div style="display:flex;justify-content:center">${playerCard(p)}</div><div class="grid" style="margin-top:14px"><div class="st"><b>${p.lvl||1}</b><span>level</span></div><div class="st"><b>${fmt(p.elo||0)}</b><span>ELO</span></div><div class="st"><b>${dec(+p.km||0)}</b><span>km</span></div><div class="st"><b>${p.workouts||0}</b><span>treinos</span></div><div class="st"><b>${p.workouts?Math.round((p.wins||0)/p.workouts*100):0}%</b><span>vitórias</span></div><div class="st"><b>${p.best_rating?(+p.best_rating).toFixed(2):'--'}</b><span>melhor rating</span></div></div>
+   <div class="lbl" style="margin-top:16px;text-align:left">Últimos treinos</div><div id="plActs" class="list" style="text-align:left"><p class="sm">Carregando…</p></div>
+   ${S.sb&&!me&&LB.tab==='f'?'<button class="btn" style="background:none;color:var(--rd)" id="rmF">Remover amigo</button>':''}<button class="btn g" data-close>Fechar</button>`);
+  if($('rmF'))$('rmF').onclick=async()=>{try{await sb('/rest/v1/friends?user_id=eq.'+S.sb.uid+'&friend_id=eq.'+id,{method:'DELETE'});closeSheet();loadBoard()}catch(e){toast('Não deu agora.')}};
+  try{const A=await sb('/rest/v1/activities?select=t,type,label,xp,rating,win,km,min,kcal,info,path&user_id=eq.'+id+'&order=t.desc&limit=10');const el=$('plActs');if(!el)return;
+    el.innerHTML=A.length?A.map(a=>{const c=a.win===false?'#ff3b30':'#32d74b';return `<div class="it" style="border-left:4px solid ${c};padding-left:10px">${a.path&&a.path.length>1?`<div class="thumb" style="overflow:hidden">${routeSVG(a.path.map(q=>[q[0],q[1],0]),42,42,1)}</div>`:`<div class="ic">${ICON[a.type]||'FIT'}</div>`}<div style="flex:1;min-width:0"><div style="font-weight:700">${esc(a.label)}</div><div class="sm">${new Date(a.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})} · ${esc(a.info||'')}</div></div><div style="text-align:right"><div class="x" style="color:var(--gr)">+${a.xp}</div>${a.rating!=null?`<div class="sm" style="color:${rCol(+a.rating)}">${(+a.rating).toFixed(2)}</div>`:''}</div></div>`}).join(''):'<p class="sm">Nenhum treino ainda.</p>'}catch(e){const el=$('plActs');if(el)el.innerHTML='<p class="sm">Sem internet pra carregar os treinos.</p>'}}
+document.body.addEventListener('click',e=>{const r=e.target.closest('[data-pl]');if(r)showPlayer(r.dataset.pl)});
+
 /* ================= navegação ================= */
-function go(v){Q('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));Q('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));scrollTo(0,0);render()}
+function go(v){if(v==='rank')setTimeout(loadBoard,0);Q('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));Q('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));scrollTo(0,0);render()}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 function tabs(id){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Q('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));const box=$(id).parentNode;box.querySelectorAll(':scope > .pn').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p))})}
 tabs('playTabs');tabs('trkTabs');tabs('moreTabs');tabs('shopTabs');
@@ -504,7 +586,7 @@ $('mod').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.tar
 const toast=m=>sheet(`<p style="font-size:17px">${esc(m)}</p><button class="btn" data-close>Ok</button>`);
 
 /* ================= render ================= */
-function render(){const T=st();const af=$('hAva').querySelector('.avfire');if(af)af.remove();if(onFire())$('hAva').insertAdjacentHTML('beforeend','<span class="avfire">'+FLAME+'</span>');$('testB').style.display=S.test?'':'none';
+function render(){const T=st();{const n=$('navAva');n.style.backgroundImage=S.photo?`url(${S.photo})`:'';n.textContent=S.photo?'':(S.name||'?')[0].toUpperCase()}const af=$('hAva').querySelector('.avfire');if(af)af.remove();if(onFire())$('hAva').insertAdjacentHTML('beforeend','<span class="avfire">'+FLAME+'</span>');$('testB').style.display=S.test?'':'none';
   const ph=S.photo?`url(${S.photo})`:'';{const a=$('hAva');a.style.backgroundImage=ph;a.firstChild&&a.firstChild.nodeType===3&&a.removeChild(a.firstChild);if(!S.photo)a.insertAdjacentText('afterbegin',(S.name||'?')[0].toUpperCase())}
   $('fpTop').textContent=fmt(coins());$('fpBig').textContent=fmt(coins());
   renderHome(T);renderTrack();renderMis(T);renderCorpo();renderShop();renderPerfil(T)}
@@ -749,7 +831,7 @@ function showAct(id){const a=S.acts.find(x=>String(x.id)===String(id));if(!a)ret
   h+=`<p class="sm">${esc(a.info||'')}${a.ver===false?' · não verificada':''}</p>`;
   if(hasP){const sp=splits(a.path);if(sp.length)h+=`<div class="list splits" style="text-align:left">${sp.map((m,i)=>`<div class="it"><div class="ic">${i+1} km</div><div style="flex:1"><div class="mbar" style="margin:0"><div class="tr"><i style="width:${Math.min(100,4/m*100)}%;background:var(--or)"></i></div></div></div><div class="x">${paceStr(m)}</div></div>`).join('')}</div>`}
   h+=`<button class="btn g" data-close>Fechar</button><button class="btn" style="background:none;color:var(--rd)" id="dDel">Apagar treino</button>`;sheet(h);
-  $('dDel').onclick=()=>sheet(`<h2>Apagar treino?</h2><p class="sm">O XP dele sai do seu ELO.</p><button class="btn r" id="dOk">Apagar</button><button class="btn g" data-close>Cancelar</button>`)||($('dOk').onclick=()=>{S.acts=S.acts.filter(x=>x.id!==a.id);recheckClaims();if(S.place&&new Set(S.acts.map(x=>x.day)).size<3)S.place=null;save();closeSheet();render()});
+  $('dDel').onclick=()=>sheet(`<h2>Apagar treino?</h2><p class="sm">O XP dele sai do seu ELO.</p><button class="btn r" id="dOk">Apagar</button><button class="btn g" data-close>Cancelar</button>`)||($('dOk').onclick=()=>{if(a.sy)(S.delQ=S.delQ||[]).push(a.id);S.acts=S.acts.filter(x=>x.id!==a.id);recheckClaims();if(S.place&&new Set(S.acts.map(x=>x.day)).size<3)S.place=null;save();closeSheet();render()});
   if(hasP&&navigator.onLine)loadLeaflet().then(()=>{const el=$('dMap');if(!el||!window.L)return;el.innerHTML='';const m=window.L.map(el,{zoomControl:false,attributionControl:true});
     window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(m);
     const ll=a.path.map(p=>[p[0],p[1]]);const pl=window.L.polyline(ll,{color:'#ff5500',weight:5}).addTo(m);window.L.circleMarker(ll[0],{radius:7,color:'#000',fillColor:'#32d74b',fillOpacity:1}).addTo(m);window.L.circleMarker(ll[ll.length-1],{radius:7,color:'#ff5500',fillColor:'#fff',fillOpacity:1}).addTo(m);m.fitBounds(pl.getBounds(),{padding:[24,24]})}).catch(()=>{})}
@@ -761,10 +843,10 @@ function after(){const got=checkMissions();save();render();if(got.length)sheet(g
 function thumb(f,z,cb){if(!f)return cb(null);const fail=()=>{toast('Não consegui abrir essa foto. Tente outra (JPG ou PNG) ou abra o FaceFit pelo ícone da Tela de Início.');cb(null)};
   const draw=src=>{const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas'),w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,s=Math.min(w,h);c.width=c.height=z;c.getContext('2d').drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,z,z);cb(c.toDataURL('image/jpeg',.8))}catch(e){fail()}};img.onerror=fail;img.src=src};
   try{const r=new FileReader();r.onload=()=>draw(r.result);r.onerror=()=>{try{draw(URL.createObjectURL(f))}catch(e){fail()}};r.readAsDataURL(f)}catch(e){fail()}}
-async function ai(mode,image,text){if(!navigator.onLine)throw new Error('offline');const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode,image,text})});
+async function ai(mode,image,text){if(!navigator.onLine)throw new Error('offline');const tk=await fresh();if(!tk)throw new Error('login');const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({mode,image,text})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'erro');return j}
 function shrink(f,max,cb){if(!f)return cb(null);const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};img.onerror=()=>cb(null);img.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(f)}
-const aiErr=e=>e.message==='offline'?'Sem internet agora. A leitura por IA precisa de internet. Use a aba Escolher.':e.message==='limit'?'A IA atingiu o limite grátis por agora. Tente daqui a pouco ou use a aba Escolher.':e.message==='nokey'?'A IA ainda não foi ligada no servidor (falta a chave). Use a aba Escolher por enquanto.':'A IA não conseguiu ler. Tente outra foto ou escreva o que comeu.';
+const aiErr=e=>e.message==='offline'?'Sem internet agora. A leitura por IA precisa de internet. Use a aba Escolher.':e.message==='login'?'Pra usar a IA, crie sua conta grátis na aba Ranking (no Home, em Ranking de amigos).':e.message==='limit'?'Você usou todas as análises de IA de hoje. Amanhã libera de novo; até lá, use a aba Escolher.':e.message==='glimit'?'A IA atingiu o limite grátis por agora. Tente daqui a pouco ou use a aba Escolher.':e.message==='nokey'?'A IA ainda não foi ligada no servidor (falta a chave). Use a aba Escolher por enquanto.':'A IA não conseguiu ler. Tente outra foto ou escreva o que comeu.';
 function pushFood(o){const td=TODAY();(S.food[td]=S.food[td]||[]).push(o)}
 function foodSheet(tab){tab=tab||'pick';
   const tabs=`<div class="seg" style="margin-bottom:12px"><button class="${tab==='pick'?'on':''}" data-ft="pick">Escolher</button><button class="${tab==='ai'?'on':''}" data-ft="ai">Foto / descrição (IA)</button></div>`;
@@ -808,7 +890,7 @@ $('p-loja').addEventListener('click',e=>{const pv=e.target.closest('[data-pv]');
 function readBody(pre){const b={sex:$(pre+'Sex').value,age:Math.round(num($(pre+'Age').value)),h:Math.round(num($(pre+'H').value)),w:num($(pre+'W').value),goal:$(pre+'Goal').value};return b.age>=12&&b.age<=90&&b.h>=120&&b.h<=230&&b.w>=30&&b.w<=250?b:null}
 function setBody(b){const first=!S.body;S.body=b;const C=calcBody();if(S.bestDist==null){S.bestDist=Math.abs(b.w-C.shape);S.lastAward=TODAY()}if(first||!S.weights.length)S.weights.push({day:TODAY(),kg:b.w,xp:0})}
 $('eSave').onclick=()=>{const b=readBody('e');if(!b)return toast('Confere idade, altura e peso.');S.name=$('eName').value.trim().slice(0,18)||S.name;setBody(b);document.activeElement.blur();after();toast('Perfil salvo.')};
-function setPhoto(f){if(!f)return;thumb(f,320,d=>{if(d){S.photo=d;save();render();toast('Foto atualizada.');const o=$('oAva');if(o){o.style.backgroundImage=`url(${d})`;const pl=$('oPlus');if(pl)pl.textContent=''}}})}
+function setPhoto(f){if(!f)return;thumb(f,320,d=>{if(d){S.photo=d;S.photoS=null;save();render();toast('Foto atualizada.');const o=$('oAva');if(o){o.style.backgroundImage=`url(${d})`;const pl=$('oPlus');if(pl)pl.textContent=''}}})}
 $('ePh').addEventListener('change',e=>setPhoto(e.target.files[0]));
 $('bkBtn').onclick=()=>{sheet(`<h2>Backup</h2><p class="sm">Copie o código e guarde nas Notas. Pra restaurar, cole aqui e toque em Restaurar.</p><textarea id="bkT" rows="5" style="font-size:12px">${esc(JSON.stringify(Object.assign({},S,{live:null})))}</textarea>
   <div class="r2"><button class="btn" id="bkC">Copiar</button><button class="btn g" id="bkR">Restaurar</button></div><button class="btn g" data-close>Fechar</button>`);
@@ -853,8 +935,9 @@ function drawOnb(){const el=$('onb'),dots=`<div class="dots">${[0,1,2].map(i=>`<
 
 /* ================= início ================= */
 if(!S.onb){$('onb').classList.add('on');drawOnb()}
-render();
+render();renderHomeBoard();
 if(S.live)openLive(S.live);
+if(S.sb&&navigator.onLine){syncNow().then(()=>{LB.tab='f';loadBoard()})}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

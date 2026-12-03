@@ -1,0 +1,72 @@
+-- FaceFit: cole tudo no Supabase > SQL Editor > New query > Run
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  nick text not null,
+  photo text,
+  card text default 'c0', frame text default 'f0', tit text default 't0', nc text default 'n0',
+  elo int default 0, lvl int default 1, placed boolean default false,
+  km numeric default 0, workouts int default 0, wins int default 0, best_rating numeric default 0,
+  fire boolean default false, streak int default 0,
+  updated_at timestamptz default now()
+);
+create unique index if not exists profiles_nick_idx on public.profiles (lower(nick));
+alter table public.profiles enable row level security;
+drop policy if exists "perfis visiveis" on public.profiles;
+drop policy if exists "cria o seu" on public.profiles;
+drop policy if exists "edita o seu" on public.profiles;
+create policy "perfis visiveis" on public.profiles for select using (true);
+create policy "cria o seu" on public.profiles for insert with check (auth.uid() = id);
+create policy "edita o seu" on public.profiles for update using (auth.uid() = id);
+
+create table if not exists public.activities (
+  user_id uuid references auth.users on delete cascade,
+  id bigint,
+  t timestamptz, type text, label text, xp int, rating numeric, win boolean,
+  km numeric, min numeric, kcal int, info text, path jsonb,
+  primary key (user_id, id)
+);
+alter table public.activities enable row level security;
+drop policy if exists "atividades visiveis" on public.activities;
+drop policy if exists "insere as suas" on public.activities;
+drop policy if exists "edita as suas" on public.activities;
+drop policy if exists "apaga as suas" on public.activities;
+create policy "atividades visiveis" on public.activities for select using (true);
+create policy "insere as suas" on public.activities for insert with check (auth.uid() = user_id);
+create policy "edita as suas" on public.activities for update using (auth.uid() = user_id);
+create policy "apaga as suas" on public.activities for delete using (auth.uid() = user_id);
+
+create table if not exists public.friends (
+  user_id uuid references auth.users on delete cascade,
+  friend_id uuid references auth.users on delete cascade,
+  created_at timestamptz default now(),
+  primary key (user_id, friend_id)
+);
+alter table public.friends enable row level security;
+drop policy if exists "ve os seus amigos" on public.friends;
+drop policy if exists "adiciona amigo" on public.friends;
+drop policy if exists "remove amigo" on public.friends;
+create policy "ve os seus amigos" on public.friends for select using (auth.uid() = user_id);
+create policy "adiciona amigo" on public.friends for insert with check (auth.uid() = user_id);
+create policy "remove amigo" on public.friends for delete using (auth.uid() = user_id);
+
+create table if not exists public.ai_usage (
+  user_id uuid references auth.users on delete cascade,
+  day date,
+  n int default 0,
+  primary key (user_id, day)
+);
+alter table public.ai_usage enable row level security;
+
+create or replace function public.use_ai() returns int
+language plpgsql security definer set search_path = public as $$
+declare c int;
+begin
+  if auth.uid() is null then raise exception 'login'; end if;
+  insert into ai_usage (user_id, day, n) values (auth.uid(), current_date, 1)
+  on conflict (user_id, day) do update set n = ai_usage.n + 1
+  returning n into c;
+  return c;
+end $$;
+revoke all on function public.use_ai() from public, anon;
+grant execute on function public.use_ai() to authenticated;
