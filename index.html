@@ -1359,8 +1359,8 @@ function flow(){
   if(!S.onb){$('onb').classList.add('on');drawOnb()}}
 if(S.sb&&!S.owner){S.owner=S.sb.uid;save()}
 if(!S.gDone){S.gDone=gatesDone();save()}
-(function(){const m=location.hash.match(/^#steam=(\w+)/);if(!m)return;history.replaceState(null,'',location.pathname);const v=m[1];
-  setTimeout(()=>{if(v==='ok'){loadMySteam().then(()=>{toast('Steam conectada! Ela aparece no seu perfil.');go('more')})}else toast(v==='off'?'A conexão com a Steam ainda não foi ligada no servidor.':v==='expirou'?'Demorou demais. Tenta conectar de novo.':'Não deu pra conectar a Steam. Tenta de novo.')},500)})();
+(function(){const m=location.hash.match(/^#steam=([\w-]+)/);if(!m)return;history.replaceState(null,'',location.pathname);const v=m[1];
+  setTimeout(()=>{if(v==='ok'){loadMySteam().then(()=>{toast('Steam conectada! Ela aparece no seu perfil.');go('more')})}else toast(v==='off'?'A conexão com a Steam ainda não foi ligada no servidor.':v==='expirou'?'Demorou demais. Tenta conectar de novo.':'Não deu pra conectar a Steam. Tenta de novo. (código: '+v+')')},500)})();
 const RET=oauthReturn();
 if(RET==='signup'&&!STANDALONE&&IOS){$('gate').classList.add('on');$('gate').innerHTML='<div style="text-align:center"><div style="font-size:54px">✅</div><h2>E-mail confirmado!</h2><p class="sm">Agora volte pro app FaceFit na sua tela de início e toque em <b>Já confirmei</b>.</p></div>'}
 else if(RET&&S.sb){gateDone()}

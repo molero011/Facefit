@@ -53,18 +53,18 @@ module.exports = async (req, res) => {
     if (action === 'cb') {
       const q = req.query;
       const [payload, sig] = String(q.state || '').split('.');
-      if (!payload || sign(payload, svc) !== sig) return back('erro');
+      if (!payload || sign(payload, svc) !== sig) return back('erro-assinatura');
       const st = JSON.parse(Buffer.from(payload.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString());
       if (Date.now() > st.e) return back('expirou');
-      if (!String(q['openid.return_to'] || '').startsWith(origin(req) + '/api/steam')) return back('erro');
+      if (!String(q['openid.return_to'] || '').startsWith(origin(req) + '/api/steam')) return back('erro-retorno');
       // confirma com a própria Steam que o login é verdadeiro
       const p = new URLSearchParams();
       for (const k of Object.keys(q)) if (k.startsWith('openid.')) p.set(k, q[k]);
       p.set('openid.mode', 'check_authentication');
       const v = await (await fetch(OPENID, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: p.toString() })).text();
-      if (!/is_valid\s*:\s*true/.test(v)) return back('erro');
+      if (!/is_valid\s*:\s*true/.test(v)) return back('erro-steam');
       const m = String(q['openid.claimed_id'] || '').match(/^https:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/);
-      if (!m) return back('erro');
+      if (!m) return back('erro-id');
       const sid = m[1];
       let name = null, avatar = null, url = 'https://steamcommunity.com/profiles/' + sid;
       if (process.env.STEAM_API_KEY) {
@@ -74,7 +74,7 @@ module.exports = async (req, res) => {
           if (pl) { name = pl.personaname || null; avatar = pl.avatarmedium || null; url = pl.profileurl || url; }
         } catch (e) {}
       }
-      await patchProfile(st.u, { steam_id: sid, steam_name: name, steam_avatar: avatar, steam_url: url }, svc);
+      try { await patchProfile(st.u, { steam_id: sid, steam_name: name, steam_avatar: avatar, steam_url: url }, svc); } catch (e) { console.error(e.message); return back('erro-banco-' + ((String(e.message).match(/db (\d+)/) || [])[1] || 'x')); }
       return back('ok');
     }
 
@@ -87,6 +87,6 @@ module.exports = async (req, res) => {
     }
     return res.status(400).json({ error: 'action' });
   } catch (e) {
-    return action === 'cb' ? back('erro') : res.status(500).json({ error: 'fail' });
+    console.error(e && e.message); return action === 'cb' ? back('erro-geral') : res.status(500).json({ error: 'fail' });
   }
 };
