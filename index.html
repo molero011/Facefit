@@ -320,6 +320,10 @@ html.light .zlogo{border-color:#000;color:#fff;background:repeating-linear-gradi
 .zabout{margin-top:14px;padding:16px;border-radius:14px;background:repeating-linear-gradient(115deg,#121212 0 18px,#171717 18px 36px);border:1px solid var(--ln)}.zabout p{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}
 .betabox{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding:14px;border-radius:14px;border:1px solid #3a1a00;background:#1a0c00}.betabox span{font-size:13px;color:var(--mut)}html.light .betabox{background:#fff4ec;border-color:#ffd2b5}
 #lgv{overflow:hidden;z-index:60}
+.zimg{display:block;width:170px;height:46px;background:url(zebratto-w.png) center/contain no-repeat;opacity:.92}.zimg.big{width:230px;height:62px;margin:0 0 10px;opacity:1}html.light .zimg{background-image:url(zebratto-d.png)}
+.zbt .zpw{display:flex;align-items:center;gap:10px;font-size:10px;font-weight:800;letter-spacing:.22em;color:var(--mut)}.zbt .zpw::before,.zbt .zpw::after{content:"";width:34px;height:1px;background:var(--ln)}
+.zbt small{opacity:.7}
+.zabout{background:linear-gradient(160deg,#161616,#0f0f0f)!important;border:1px solid #2a2a2a}html.light .zabout{background:#f6f6f7!important;border-color:#e2e2e5}
 @media(min-width:1024px){.nav .navx{display:flex}}
 @media(min-width:1024px){.tmmodes{grid-template-columns:1fr 1fr;gap:0 16px}}
 @media(min-width:1024px){.plrow{margin:0 0 16px;padding:2px 0 4px;flex-wrap:wrap}.plc{flex:0 0 170px}.exgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
@@ -589,7 +593,7 @@ html.light .zlogo{border-color:#000;color:#fff;background:repeating-linear-gradi
   <div class="sgrp">Zona de perigo</div>
   <button class="srow" id="rstBtn" style="color:var(--rd)">Zerar meu progresso<span>›</span></button>
   <div id="delAccWrap"></div>
-  <div class="zbt"><span>Powered by</span><b class="zlogo">ZEBRATTO</b><small>Um produto da Zebratto Marketing</small></div>
+  <div class="zbt"><span class="zpw">Powered by</span><span class="zimg" role="img" aria-label="Zebratto Marketing"></span><small>Um produto da Zebratto Marketing</small></div>
 </div></div>
 <div class="stt" id="lgv"><div class="bar"><button class="back" id="lgX" aria-label="Voltar">‹</button><h2 id="lgT">Termos</h2></div><iframe id="lgF" title="Documento" style="flex:1;width:100%;border:0;background:#0a0a0a"></iframe></div>
 <div class="intro" id="intro"></div>
@@ -1730,7 +1734,7 @@ function gateAuth(){const g=$('gate');g.classList.add('on');let mode='up',pend=n
     <label class="cons"><input type="checkbox" id="gH"><span>Autorizo o uso dos meus dados de saúde (peso, altura, alimentação e treinos) para o FaceFit calcular minhas metas. Eles ficam privados.</span></label>`}
     <button class="btn big" id="gGo">${mode==='in'?'Entrar':'Criar conta'}</button>
     <p class="sm" id="gMsg" style="text-align:center;min-height:18px;color:${GATE_MSG?'#ffb300':'var(--mut)'}">${esc(GATE_MSG)}</p>
-    <button id="gSw" style="background:none;border:0;color:var(--or);font:800 14px system-ui;padding:8px">${mode==='in'?'Não tenho conta: criar agora':'Já tenho conta: entrar'}</button><div class="zbt" style="margin-top:18px"><span>Powered by</span><b class="zlogo">ZEBRATTO</b><small>FaceFit beta</small></div>`;GATE_MSG='';
+    <button id="gSw" style="background:none;border:0;color:var(--or);font:800 14px system-ui;padding:8px">${mode==='in'?'Não tenho conta: criar agora':'Já tenho conta: entrar'}</button><div class="zbt" style="margin-top:18px"><span class="zpw">Powered by</span><span class="zimg" role="img" aria-label="Zebratto Marketing"></span><small>FaceFit beta</small></div>`;GATE_MSG='';
     if($('gG'))$('gG').onclick=()=>oauth('google');if($('gA'))$('gA').onclick=()=>oauth('apple');
     $('gSw').onclick=()=>{mode=mode==='in'?'up':'in';draw()};
     $('gGo').onclick=async()=>{const u=$('gE').value.trim(),p=$('gP').value;
@@ -2161,7 +2165,7 @@ $('sHealth').onclick=()=>sheet(healthHTML()+'<button class="btn g" data-close>Fe
 $('sAbout').onclick=()=>sheet(`<div style="text-align:left"><div style="display:flex;align-items:center;gap:12px"><img src="icon-180.png" width="56" height="56" style="border-radius:14px" alt=""><div><h2 style="margin:0">FaceFit <i class="beta" style="vertical-align:middle">BETA</i></h2><span class="sm" style="margin:0">Versão 0.9</span></div></div>
   <p class="sm" style="font-size:14px;line-height:1.55;margin-top:14px">O FaceFit transforma treino em jogo: cada corrida, série ou treino em casa vira uma partida, com XP, ELO, level, rating, missões, seasons e ranking com os amigos. Feito por quem joga, pra quem joga.</p>
   <div class="betabox"><b>🧪 Você está no beta</b><span>O app ainda está em testes e de graça. Pode ter bugs, e algumas coisas ainda vão mudar. Sua opinião decide o que vem a seguir.</span><button class="btn" id="abBug" style="margin:10px 0 0">Mandar sugestão ou reportar bug</button></div>
-  <div class="zabout"><div class="zlogo big">ZEBRATTO</div><p>O FaceFit é um produto da <b>Zebratto Marketing</b>, agência de marketing digital que cria sites, produtos e apps para marcas e para a própria casa. Do Paraná para o mundo.</p></div>
+  <div class="zabout"><span class="zimg big" role="img" aria-label="Zebratto Marketing"></span><p>O FaceFit é um produto da <b>Zebratto Marketing</b>, agência de marketing digital que cria sites, produtos e apps para marcas e para a própria casa. Do Paraná para o mundo.</p></div>
   <p class="sm" style="margin:10px 0 0">Contato: <a href="mailto:contato@facefit.top" style="color:var(--or)">contato@facefit.top</a></p>
   <div class="r2" style="margin-top:10px"><button class="btn g" data-legal="termos" style="margin:0">Termos</button><button class="btn g" data-legal="privacidade" style="margin:0">Privacidade</button></div>
   <p class="sm" style="font-size:11px;margin:12px 0 0">O FaceFit não tem ligação com a FACEIT, Valve, Steam ou Counter-Strike. As marcas citadas pertencem aos seus donos.</p></div><button class="btn g" data-close>Fechar</button>`)||($('abBug').onclick=bugReport);
