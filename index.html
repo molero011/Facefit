@@ -1067,6 +1067,7 @@ html.light #eloCard{clip-path:none;border-radius:20px;background:#fff!important}
   <button class="srow" data-legal="privacidade">Política de privacidade (LGPD)<span>›</span></button>
   <button class="srow" id="sHealth">Aviso de saúde<span>›</span></button>
   <div class="srow" style="cursor:default">Versão<span>FaceFit 0.9 · beta</span></div>
+  <div id="admWrap"></div>
   <div class="sgrp">Zona de perigo</div>
   <button class="srow" id="rstBtn" style="color:var(--rd)">Zerar meu progresso<span>›</span></button>
   <div id="delAccWrap"></div>
@@ -2215,9 +2216,40 @@ if(S.test){try{const sn=JSON.parse(S.test.snap||'{}');if(!('place' in sn))delete
 $('rstBtn').onclick=()=>{sheet(`<h2>Zerar tudo?</h2><p class="sm">Apaga treinos, pontos, nível, FitPoints, itens, comida e pesagens. ${S.sb?'Seus treinos online também são apagados e você volta pro ranking com 0. ':''}Não dá pra desfazer.</p><label for="rstC">Digite ZERAR pra confirmar</label><input id="rstC" autocapitalize="characters"><button class="btn r" id="rstOk">Zerar tudo</button><button class="btn g" data-close>Cancelar</button>`);
   $('rstOk').onclick=async()=>{if($('rstC').value.trim().toUpperCase()!=='ZERAR'){$('rstOk').textContent='Digite ZERAR';return}$('rstOk').textContent='Zerando…';const keep={sb:S.sb,name:S.name,photo:S.photo};
     if(S.sb&&navigator.onLine){try{await sb('/rest/v1/activities?user_id=eq.'+S.sb.uid,{method:'DELETE'})}catch(e){}}
-    S=Object.assign(DEF(),{sb:keep.sb,name:keep.name,photo:keep.photo});save(true);if(S.sb)try{await pushProfile()}catch(e){}location.reload()}};
+    S=Object.assign(DEF(),{sb:keep.sb,name:keep.name,photo:keep.photo,owner:keep.sb&&keep.sb.uid,introSeen:true,onb:true,lang:LANG,terms:{v:TERMS_V,t:Date.now()}});save(true);if(S.sb){try{await pushProfile()}catch(e){}try{await pushSave(true)}catch(e){}}location.reload()}};
+
+/* ===== painel admin: o servidor decide quem é admin; o botão só aparece se ele confirmar ===== */
+async function admApi(body){const tk=await fresh();if(!tk)throw new Error('login');const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'erro');return j}
+let ADM=false;
+async function admCheck(){if(!S.sb||!navigator.onLine)return;try{const j=await admApi({action:'me'});ADM=!!j.admin}catch(e){ADM=false}admRow()}
+function admRow(){const w=$('admWrap');if(!w)return;w.innerHTML=ADM?'<div class="sgrp">Admin</div><button class="srow" id="admBtn">Painel admin<span>›</span></button>':'';if($('admBtn'))$('admBtn').onclick=()=>admSheet()}
+function admSheet(q){sheet(`<div style="text-align:left"><h2 style="margin:2px 0 4px">Painel admin</h2><p class="sm" style="margin:0 0 12px">Dê Premium, FitPoints ou zere contas. Só vocês dois veem isso.</p>
+  <div class="fsrch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="admQ" type="search" placeholder="Buscar jogador pelo nick" autocomplete="off" value="${esc(q||'')}"></div>
+  <button class="btn g" id="admMe" style="margin-top:4px">Minha conta (${esc(S.name||'eu')})</button>
+  <div id="admL" class="flist" style="margin-top:10px;max-height:none"></div><button class="btn g" data-close>Fechar</button></div>`);
+  let t=null;const go=async()=>{const v=$('admQ').value.trim();if(v.length<2){$('admL').innerHTML='';return}$('admL').innerHTML='<div class="nload"><i></i>Buscando…</div>';
+    try{const j=await admApi({action:'search',q:v});$('admL').innerHTML=j.users.length?j.users.map(u=>`<button type="button" class="fli" data-adu="${esc(u.id)}" data-adn="${esc(u.nick||'')}"><span><b>${esc(u.nick||'sem nick')}</b><small>Nível ${u.lvl||1} · ${fmt(u.elo||0)} pts${u.fp_extra?' · '+fmt(u.fp_extra)+' FP dados':''}</small></span><em>${pIsPrem(u)?'<span style="color:var(--g2)">Premium</span>':'Grátis'}</em></button>`).join(''):'<p class="sm" style="text-align:center;margin:12px 0">Ninguém com esse nick.</p>'}catch(e){$('admL').innerHTML=`<p class="sm" style="color:var(--rd);margin:12px">${e.message==='forbidden'?'Sem permissão.':'Não deu: '+esc(e.message)}</p>`}};
+  $('admQ').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(go,350)});if(q)go();
+  $('admL').addEventListener('click',e=>{const b=e.target.closest('[data-adu]');if(b)admUser(b.dataset.adu,b.dataset.adn,$('admQ').value)});
+  $('admMe').onclick=()=>admUser(S.sb.uid,S.name||'eu','')}
+function admUser(uid,nick,q){const me=uid===S.sb.uid;sheet(`<div style="text-align:left"><h2 style="margin:2px 0 2px">${esc(nick)}${me?' (você)':''}</h2><p class="sm" style="margin:0 0 6px">O que você quer fazer com essa conta?</p>
+  <div class="rsec">Dar Premium</div><div class="rwb" style="grid-template-columns:1fr 1fr"><button class="btn g" data-apd="7">Teste · 7 dias</button><button class="btn g" data-apd="30">30 dias</button><button class="btn g" data-apd="365">1 ano</button><button class="btn pgold" data-apd="forever">Ilimitado</button></div>
+  <button class="btn g" id="admUnp" style="color:var(--rd)">Tirar Premium</button>
+  <div class="rsec">FitPoints</div><div class="r2" style="grid-template-columns:1fr auto;align-items:center"><input id="admFp" type="number" inputmode="numeric" placeholder="Ex.: 1000 (ou -500 pra tirar)"><button class="btn" id="admFpGo" style="margin:0;width:auto;padding:0 18px">Dar</button></div>
+  <div class="rsec">Zerar</div><p class="sm" style="margin:0 0 4px">Apaga Premium, FitPoints comprados ou dados, cosméticos, treinos, comida e backup da nuvem. A conta e o nick continuam.</p><button class="btn r" id="admWipe">Zerar conta por completo</button>
+  <p class="sm" id="admMsg" style="margin:10px 0 0;text-align:center"></p><button class="btn g" id="admBack">Voltar</button></div>`);
+  const msg=(t,ok)=>{$('admMsg').innerHTML=`<b style="color:${ok?'var(--gr)':'var(--rd)'}">${t}</b>`};
+  const after2=async()=>{if(me){try{await payLoad()}catch(e){}try{await loadMySteam()}catch(e){}try{render()}catch(e){}}};
+  const run=async(btn,body,ok)=>{const t0=btn.textContent;btn.disabled=true;btn.textContent='…';try{const j=await admApi(Object.assign({uid},body));msg(typeof ok==='function'?ok(j):ok,1);await after2()}catch(e){msg(e.message==='forbidden'?'Sem permissão.':'Não deu: '+e.message)}btn.disabled=false;btn.textContent=t0};
+  $('sheet').querySelectorAll('[data-apd]').forEach(b=>b.onclick=()=>run(b,{action:'premium',days:b.dataset.apd},j=>'Premium até '+(b.dataset.apd==='forever'?'sempre':dateBR(j.until))+'. Aparece quando a pessoa abrir o app.'));
+  $('admUnp').onclick=()=>run($('admUnp'),{action:'unpremium'},'Premium removido.');
+  $('admFpGo').onclick=()=>{const v=Math.round(num($('admFp').value));if(!v)return msg('Coloca quantos FitPoints.');run($('admFpGo'),{action:'fp',fp:v},(v>0?'+':'')+fmt(v)+' FitPoints. Aparecem quando a pessoa abrir o app.')};
+  $('admWipe').onclick=()=>{if($('admWipe').dataset.c!=='1'){$('admWipe').dataset.c='1';$('admWipe').textContent='Toque de novo pra confirmar';return}
+    run($('admWipe'),{action:'wipe'},'Conta zerada no servidor.').then(()=>{if(me){const keep={sb:S.sb,name:S.name,photo:S.photo};S=Object.assign(DEF(),{sb:keep.sb,name:keep.name,photo:keep.photo,owner:keep.sb.uid,introSeen:true,onb:true,lang:LANG,terms:{v:TERMS_V,t:Date.now()},notifAsked:Date.now()});save(true);setTimeout(()=>location.reload(),900)}})};
+  $('admBack').onclick=()=>admSheet(q)}
+setTimeout(admCheck,2500);
 /* ================= configurações ================= */
-function openSet(){$('stt').classList.add('on');drawPhTh();document.body.style.overflow='hidden';$('rankAcc').innerHTML=accHTML();bindAcc();
+function openSet(){$('stt').classList.add('on');try{admRow()}catch(e){}drawPhTh();document.body.style.overflow='hidden';$('rankAcc').innerHTML=accHTML();bindAcc();
   $('delAccWrap').innerHTML=S.sb?'<button class="srow" id="delAcc" style="color:var(--rd)">Apagar minha conta<span>›</span></button>':'';
   if($('delAcc'))$('delAcc').onclick=()=>{sheet(`<h2>Apagar conta?</h2><p class="sm">Some do ranking e apaga seus treinos, progresso e amigos, online e neste celular.</p><label for="dC">Digite APAGAR</label><input id="dC" autocapitalize="characters"><button class="btn r" id="dOk2">Apagar conta</button><button class="btn g" data-close>Cancelar</button>`);
     $('dOk2').onclick=async()=>{if($('dC').value.trim().toUpperCase()!=='APAGAR'){$('dOk2').textContent='Digite APAGAR';return}$('dOk2').textContent='Apagando…';
