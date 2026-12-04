@@ -2190,7 +2190,7 @@ setTimeout(()=>{if(S.sb&&(!S.terms||S.terms.v!==TERMS_V)&&!$('gate').classList.c
 
 /* ===== PRESENÇA: online / treinando / visto por último ===== */
 const PRES={off:false,last:0};
-function presOf(p){if(!p||!p.last_seen)return null;const ago=Date.now()-new Date(p.last_seen).getTime();if(p.act&&ago<4*60e3)return{k:'tr',ago};if(ago<3*60e3)return{k:'on',ago};return{k:'off',ago}}
+function presOf(p){if(!p||!p.last_seen)return null;const ago=Math.max(0,Date.now()-new Date(p.last_seen).getTime());if(p.act==='off')return{k:'off',ago};if(p.act&&ago<3*60e3)return{k:'tr',ago};if(ago<2*60e3)return{k:'on',ago};return{k:'off',ago}}
 function agoTxt(ms){const m=Math.floor(ms/60e3);if(m<60)return m+' min';const h=Math.floor(m/60);if(h<24)return h+' h';const d=Math.floor(h/24);return d+(d===1?' dia':' dias')}
 const ACTN={run:'Corrida',tm:'Esteira',out:'Ar livre',set:'Treino'};
 function presTxt(p){const x=presOf(p);if(!x)return '';if(x.k==='tr')return `<span class="pst tr">● Treinando agora${p.act_label?' · '+esc(p.act_label):''}</span>`;if(x.k==='on')return '<span class="pst on">● Online</span>';return `<span class="pst">Visto há ${agoTxt(x.ago)}</span>`}
@@ -2198,15 +2198,17 @@ function presDot(p){const x=presOf(p);return x&&x.k!=='off'?`<i class="pdot ${x.
 function presChip(p){const x=presOf(p);if(!x)return '';return `<span class="pvchip">${x.k==='tr'?'<b style="color:#ff7a1a">● Treinando agora</b>'+(p.act_label?' · '+esc(p.act_label):''):x.k==='on'?'<b style="color:var(--gr)">● Online</b>':'Visto há '+agoTxt(x.ago)}</span>`}
 const presRank=p=>{const x=presOf(p);return !x?0:x.k==='tr'?3:x.k==='on'?2:1-Math.min(.99,x.ago/1e10)};
 async function presFetch(ids){ids=[...new Set(ids)].filter(Boolean);if(!ids.length||!S.sb)return;try{const r=await sb('/rest/v1/profiles?select=id,last_seen,act,act_label&id=in.('+ids.join(',')+')');r.forEach(x=>{NS.prof[x.id]=Object.assign(NS.prof[x.id]||{id:x.id,photo:null},x)})}catch(e){}}
-async function presPing(force){if(!S.sb||PRES.off||!navigator.onLine)return;if(document.hidden&&!force)return;if(!force&&Date.now()-PRES.last<55e3)return;PRES.last=Date.now();
+async function presPing(force){if(!S.sb||PRES.off||!navigator.onLine)return;if(document.hidden&&!force)return;if(!force&&Date.now()-PRES.last<45e3)return;PRES.last=Date.now();
   const act=LV?(LV.k==='set'?'set':LV.k):null,lab=LV?(LV.k==='set'||LV.k==='out'?(LV.name||''):ACTN[LV.k]||''):null;
   try{await sb('/rest/v1/profiles?id=eq.'+S.sb.uid,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({last_seen:new Date().toISOString(),act,act_label:lab?String(lab).slice(0,40):null})})}catch(e){if(/last_seen|act|column|42501|PGRST204/.test((e.message||'')+(e.code||'')))PRES.off=true}}
-setInterval(()=>presPing(),20e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)presPing(true)});setTimeout(()=>presPing(true),2500);
+setInterval(()=>presPing(),15e3);
+async function presOff(){if(!S.sb||PRES.off||LV)return;try{const t=await fresh();fetch(SB+'/rest/v1/profiles?id=eq.'+S.sb.uid,{method:'PATCH',keepalive:true,headers:{apikey:ANON,'content-type':'application/json',Authorization:'Bearer '+t,Prefer:'return=minimal'},body:JSON.stringify({last_seen:new Date().toISOString(),act:'off',act_label:null})}).catch(()=>{});PRES.last=0}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)presOff();else presPing(true)});addEventListener('pagehide',presOff);setTimeout(()=>presPing(true),2500);
 async function renderTrainNow(){const el=$('trainNow');if(!el||!S.sb)return;const ids=[...NS.mutual];if(!ids.length){el.innerHTML='';return}await presFetch(ids);
   const L=ids.map(id=>NS.prof[id]).filter(p=>p&&presOf(p)&&presOf(p).k==='tr');
   el.innerHTML=L.length?`<div class="card tnow"><div class="hd"><div class="lbl" style="color:#ff7a1a">🔥 Treinando agora</div><span class="sm" style="margin:0">${L.length} ${L.length===1?'amigo':'amigos'}</span></div>${L.map(p=>`<div class="frr" data-pl2="${esc(p.id)}" style="cursor:pointer"><div class="avw">${avaHTML(40,p.frame,p.photo,p.nick)}<i class="pdot tr"></i></div><div style="flex:1;min-width:0"><b>${esc(p.nick||'Amigo')}</b><div class="sm" style="margin:0">${esc(p.act_label||ACTN[p.act]||'Treinando')} · há ${agoTxt(Date.now()-new Date(p.last_seen).getTime()).replace(/^0 min$/,'agora')}</div></div><div class="acts"><button data-chat="${esc(p.id)}" aria-label="Mensagem">💬</button></div></div>`).join('')}</div>`:'';
   bindSoc(el,renderTrainNow)}
-setInterval(()=>{if(!document.hidden&&$('v-play')&&$('v-play').classList.contains('on'))renderTrainNow()},30e3);
+setInterval(()=>{if(document.hidden)return;if($('v-play')&&$('v-play').classList.contains('on'))renderTrainNow();if($('v-rank')&&$('v-rank').classList.contains('on')&&LB.rows&&LB.rows.length){const ids=LB.rows.map(r=>r.id);sb('/rest/v1/profiles?select=id,last_seen,act,act_label&id=in.('+ids.join(',')+')').then(r=>{r.forEach(x=>{const o=LB.rows.find(y=>y.id===x.id);if(o)Object.assign(o,x)});drawBoard()}).catch(()=>{})}},20e3);
 const CH={id:null,last:0,t:null,day:''};
 async function openChat(id){if(!S.sb)return;CH.id=id;CH.last=0;CH.day='';const[p]=await profs([id]);
   $('chH').innerHTML=`<div data-pl2="${esc(id)}" style="display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer">${avaHTML(34,p.frame,p.photo,p.nick)}<b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.nick||'Jogador')}</b></div>`;
