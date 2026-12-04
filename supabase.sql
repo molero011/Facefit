@@ -218,3 +218,23 @@ grant all on public.party_res to service_role;
 -- premium_until e trial_used só podem ser alterados pelo servidor (service_role); o app só lê.
 alter table public.profiles add column if not exists premium_until timestamptz;
 alter table public.profiles add column if not exists trial_used boolean not null default false;
+
+-- ===================== Pagamentos (Cakto) =====================
+-- Só o servidor (webhook /api/cakto com service_role) escreve aqui. Cada um só lê as próprias compras.
+create table if not exists public.payments (
+  id text primary key,            -- id do pedido na Cakto (evita liberar 2x)
+  uid uuid references auth.users(id) on delete set null,
+  event text, item text, offer text, sub_id text,
+  amount numeric default 0, email text,
+  fp int not null default 0, days int not null default 0,
+  status text not null default 'paid',  -- paid | pending (sem usuário) | refunded
+  created_at timestamptz not null default now()
+);
+create index if not exists payments_uid on public.payments(uid);
+create index if not exists payments_sub on public.payments(sub_id);
+alter table public.payments enable row level security;
+drop policy if exists "payments own" on public.payments;
+create policy "payments own" on public.payments for select to authenticated using (uid = auth.uid());
+revoke all on public.payments from anon, authenticated;
+grant select (id, uid, item, fp, days, status, created_at) on public.payments to authenticated;
+grant all on public.payments to service_role;
