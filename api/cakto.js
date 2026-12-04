@@ -32,6 +32,20 @@ function offers() {
   }
   return out;
 }
+// Acha o item pelo código da oferta, pelo link do checkout ou, em último caso, pelo nome do produto/oferta.
+function findItem(d) {
+  const inv = {};
+  for (const [k, v] of Object.entries(offers())) { inv[v.toLowerCase()] = k; inv[v.split('_')[0].toLowerCase()] = k; }
+  const seg = u => String(u || '').split('?')[0].replace(/\/+$/, '').split('/').pop().toLowerCase();
+  const cands = [d.offer && d.offer.id, d.offer && d.offer.checkoutUrl, d.checkoutUrl, d.product && d.product.short_id, d.product && d.product.id].filter(Boolean).map(seg);
+  for (const c of cands) { if (inv[c]) return inv[c]; if (inv[c.split('_')[0]]) return inv[c.split('_')[0]]; }
+  const name = [d.offer && d.offer.name, d.product && d.product.name].filter(Boolean).join(' ').toLowerCase().replace(/\./g, '');
+  if (/7000/.test(name)) return 'fp_l';
+  if (/2500/.test(name)) return 'fp_m';
+  if (/1000/.test(name)) return 'fp_s';
+  if (/premium/.test(name)) return /anual/.test(name) ? 'prem_y' : 'prem_m';
+  return null;
+}
 const svcKey = () => process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || '';
 async function db(path, opt = {}) {
   const k = svcKey();
@@ -65,8 +79,7 @@ module.exports = async (req, res) => {
   const ev = b.event, d = b.data || {};
   if (!GRANT.has(ev) && !REVOKE.has(ev)) return res.status(200).json({ ok: true, ignored: ev });
   const oid = (d.offer && d.offer.id) || '';
-  const inv = Object.fromEntries(Object.entries(offers()).map(([k, v]) => [v, k]));
-  const item = inv[oid] || (d.checkoutUrl && inv[String(d.checkoutUrl).split('?')[0].split('/').pop()]);
+  const item = findItem(d);
   const orderId = String(d.id || '');
   if (!orderId) return res.status(200).json({ ok: true, ignored: 'no id' });
   const cb = String(d.callback || (d.subscription && d.subscription.callback) || '');
