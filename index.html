@@ -455,6 +455,10 @@ h1{font:780 30px/1.05 var(--fd);font-stretch:120%;letter-spacing:-.035em;margin:
 
 /* ---------- ícones (emoji -> SVG) ---------- */
 .ei{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.17em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.esil{display:inline-block;filter:brightness(0) invert(.92);line-height:1;font-style:normal}
+html.light .esil{filter:brightness(0);opacity:.8}
+.sm .esil,.mut .esil,small .esil,.lbl .esil{opacity:.65}
+.btn .esil,.snapc .esil,.on>.esil,.on .esil,.dcam .esil{filter:brightness(0) invert(1);opacity:1}
 .ei.gold{color:var(--g2)}.ei.ok{color:var(--gr)}.ei.hot{color:var(--or)}.ei.no{color:var(--rd)}
 
 /* ---------- topo ---------- */
@@ -582,6 +586,31 @@ html.light .sheet{background:#fff}html.light .sheet::before{background:rgba(0,0,
 .rkend b{font:700 17px/1 var(--fd);font-stretch:104%;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--or)}
 /* nav mais opaca pra não vazar texto */
 .nav{background:rgba(16,16,18,.94)}
+/* foto da comida: impossível não entender */
+.snapc{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px 14px 14px;margin:0 0 16px;border:0;border-radius:20px;background:var(--or);color:#fff;text-align:left;cursor:pointer;font-family:var(--ff)}
+.snapc:active{transform:scale(.98)}
+.snapi{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}.snapi svg{width:30px;height:30px}
+.snapc div{flex:1;min-width:0}.snapc b{display:block;font:750 19px var(--fd);font-stretch:108%;letter-spacing:-.02em}.snapc small{display:block;font-size:13.5px;opacity:.88;margin-top:2px}
+.snapgo{width:22px;height:22px;flex:none;opacity:.9}
+.dbtns{display:flex;gap:8px;flex:none}
+.dcam,.dplus{width:46px;height:46px;border-radius:14px;border:0;display:grid;place-items:center;cursor:pointer;padding:0}
+.dcam{background:var(--or);color:#fff}.dcam svg{width:24px;height:24px}
+.dplus{background:var(--c3);color:var(--ink);font:500 26px/1 var(--ff)}
+.dcam:active,.dplus:active{transform:scale(.92)}
+.camz{display:block;position:relative;min-height:210px;margin:4px 0 10px;border-radius:20px;border:2px dashed rgba(255,90,31,.6);background:rgba(255,90,31,.07) center/cover no-repeat;cursor:pointer;overflow:hidden;transition:transform .15s}
+.camz:active{transform:scale(.98)}
+.camin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px}
+.camic{width:76px;height:76px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;margin-bottom:6px;box-shadow:0 0 0 9px rgba(255,90,31,.16);animation:camP 2s ease-in-out infinite}
+.camic svg{width:36px;height:36px}
+@keyframes camP{50%{box-shadow:0 0 0 15px rgba(255,90,31,.06)}}
+.camin b{font:750 19px var(--fd);font-stretch:106%;color:var(--ink)}.camin small{font-size:13.5px;color:var(--mut)}
+.camz.has{border-style:solid;border-color:transparent}
+.camz.has .camic{display:none}.camz.has .camin{justify-content:flex-end;background:linear-gradient(transparent 40%,rgba(0,0,0,.78))}.camz.has .camin b,.camz.has .camin small{color:#fff}
+.camz.busy .camin b::after{content:"";display:inline-block;width:14px;height:14px;margin-left:8px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;vertical-align:-1px;animation:spin .8s linear infinite}
+.camz.nudge{animation:camN .5s}@keyframes camN{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.camgal{display:block;text-align:center;padding:11px;border-radius:14px;background:var(--c2);color:var(--ink);font:600 15px var(--ff);cursor:pointer;margin:0 0 6px}
+.camor{display:flex;align-items:center;gap:10px;margin:16px 0 8px;color:var(--mut);font-size:13px}.camor::before,.camor::after{content:"";flex:1;height:1px;background:var(--sep)}
+@media(prefers-reduced-motion:reduce){.camic{animation:none}}
 /* ---------- Premium: champanhe, sem emoji, sem amarelo neon ---------- */
 .pcta{position:relative;gap:12px;padding:12px 14px 12px 12px;min-height:64px;border-radius:16px;border:1px solid var(--gline);background:linear-gradient(100deg,rgba(226,184,92,.13),rgba(226,184,92,0) 60%),var(--c1)}
 .pcta.on{border-color:var(--g2)}
@@ -806,6 +835,7 @@ html.light .phero{background:radial-gradient(90% 80% at 100% 0%,rgba(226,184,92,
 <!-- DIETA -->
 <section class="view" id="v-diet"><div class="wrap">
   <h1>Dieta</h1>
+  <button class="snapc" data-food="auto" data-snap="1"><span class="snapi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11.5H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span><div><b>Fotografar comida</b><small>Tira foto do prato e a IA calcula as calorias</small></div><svg class="snapgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="hcols">
    <div class="hcol">
     <div class="card dietc" id="dietTop"></div>
@@ -1913,8 +1943,8 @@ async function ai(mode,image,text){if(!navigator.onLine)throw new Error('offline
 function shrink(f,max,cb){if(!f)return cb(null);const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};img.onerror=()=>cb(null);img.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(f)}
 const aiErr=e=>e.message==='offline'?'Sem internet agora. A leitura por IA precisa de internet. Use a aba Escolher.':e.message==='login'?'Pra usar a IA, crie sua conta grátis na aba Ranking (no Home, em Ranking de amigos).':e.message==='free'?'No plano grátis é 1 leitura de IA por dia. Com o Premium é ilimitado. Até amanhã, use a aba Escolher.':e.message==='premium'?'Esse recurso é do FaceFit Premium.':e.message==='limit'?'Você usou todas as análises de IA de hoje. Amanhã libera de novo; até lá, use a aba Escolher.':e.message==='glimit'?'A IA atingiu o limite grátis por agora. Tente daqui a pouco ou use a aba Escolher.':e.message==='nokey'?'A IA ainda não foi ligada no servidor (falta a chave). Use a aba Escolher por enquanto.':'A IA não conseguiu ler. Tente outra foto ou escreva o que comeu.';
 function pushFood(o){const td=TODAY();if(!o.m)o.m=FM.meal||mealNow();(S.food[td]=S.food[td]||[]).push(o)}
-function foodSheet(tab){tab=tab||'pick';
-  const tabs=`<div class="seg" style="margin-bottom:12px"><button class="${tab==='pick'?'on':''}" data-ft="pick">Escolher</button><button class="${tab==='ai'?'on':''}" data-ft="ai">Foto / descrição (IA)</button></div>`;
+function foodSheet(tab){tab=tab||'ai';
+  const tabs=`<div class="seg" style="margin-bottom:12px"><button class="${tab==='ai'?'on':''}" data-ft="ai">Foto com IA</button><button class="${tab==='pick'?'on':''}" data-ft="pick">Escolher da lista</button></div>`;
   if(tab==='pick'){sheet(`<h2 style="margin-bottom:12px">Adicionar comida</h2>${mealChips()}${tabs}<div style="text-align:left"><label for="fSel">Comida</label><select id="fSel">${FOODS.map((f,i)=>`<option value="${i}">${f[0]} · ${f[1]}</option>`).join('')}</select>
     <div class="r2"><div><label for="fQ">Quantidade</label><input id="fQ" type="number" inputmode="decimal" step="0.5" min="0.5" value="1"></div><div><label for="fPh">Foto (opcional)</label><input id="fPh" type="file" accept="image/*"></div></div>
     <p class="sm" id="fPrev"></p><button class="btn" id="fAdd">Adicionar</button>
@@ -1924,18 +1954,23 @@ function foodSheet(tab){tab=tab||'pick';
     const add=o=>{const f=$('fPh').files[0];const fin=ph=>{if(ph)o.ph=ph;pushFood(o);closeSheet();after()};f?thumb(f,140,fin):fin(null)};
     $('fAdd').onclick=()=>{const{f,q}=fCalc();if(q>0)add({n:f[0],q:`${dec(q,q%1?1:0)} × ${f[1]}`,k:Math.round(f[2]*q),p:f[3]*q})};
     $('mAdd').onclick=()=>{const k=num($('mK').value);if(!$('mN').value.trim()||!(k>0))return;add({n:$('mN').value.trim(),q:'manual',k,p:num($('mP').value)})}}
-  else{sheet(`<h2 style="margin-bottom:12px">Adicionar comida</h2>${mealChips()}${tabs}<div style="text-align:left"><label for="aPh">Foto do prato</label><input id="aPh" type="file" accept="image/*">
-    <label for="aTx">Descrição (opcional, ajuda a IA)</label><div class="micw"><textarea id="aTx" rows="2" placeholder="Ex.: comi 2 ovos e um pão francês"></textarea><button type="button" class="micb" data-mic="aTx" aria-label="Falar">🎙️</button></div><p class="sm" style="margin:2px 0 0">Pode registrar só falando ou escrevendo, sem foto.</p>
-    <button class="btn" id="aGo">Analisar com IA</button><div id="aRes" class="list aires"></div></div><p class="sm">A IA estima porções e calorias pela foto e pelo texto. Confere os valores antes de salvar. Precisa de internet.</p><button class="btn g" data-close>Fechar</button>`);
-    $('aGo').onclick=()=>{const f=$('aPh').files[0],tx=$('aTx').value.trim();if(!f&&!tx){$('aGo').textContent='Manda uma foto ou escreve';return}$('aGo').disabled=true;$('aGo').textContent='Analisando…';
+  else{sheet(`<h2 style="margin-bottom:12px">Adicionar comida</h2>${mealChips()}${tabs}<div style="text-align:left">
+    <label class="camz" id="camZ" for="aPh"><input id="aPh" type="file" accept="image/*" capture="environment" hidden><div class="camin"><span class="camic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11.5H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span><b id="camT">Tirar foto do prato</b><small id="camS">Toque aqui. A IA calcula as calorias pra você.</small></div></label>
+    <label class="camgal" for="aGalF"><input id="aGalF" type="file" accept="image/*" hidden>Escolher foto da galeria</label>
+    <div class="camor"><span>ou escreva o que comeu</span></div>
+    <div class="micw"><textarea id="aTx" rows="2" placeholder="Ex.: 2 ovos e um pão francês"></textarea><button type="button" class="micb" data-mic="aTx" aria-label="Falar">🎙️</button></div>
+    <button class="btn" id="aGo">Calcular calorias</button><div id="aRes" class="list aires"></div></div><p class="sm" style="text-align:center">A IA estima as porções. Confere antes de salvar.</p><button class="btn g" data-close>Fechar</button>`);
+    let curF=null;const pickF=inp=>{const f=inp.files&&inp.files[0];if(!f)return;curF=f;const z=$('camZ');z.classList.add('has');z.style.backgroundImage=`url(${URL.createObjectURL(f)})`;$('camT').textContent='Analisando a foto…';$('camS').textContent='Toque pra trocar a foto';$('aGo').click()};
+    $('aPh').onchange=()=>pickF($('aPh'));$('aGalF').onchange=()=>pickF($('aGalF'));
+    $('aGo').onclick=()=>{const f=curF,tx=$('aTx').value.trim();if(!f&&!tx){$('camZ').classList.add('nudge');setTimeout(()=>$('camZ')&&$('camZ').classList.remove('nudge'),700);$('aGo').textContent='Tira uma foto ou escreve o que comeu';return}$('aGo').disabled=true;$('aGo').textContent='Analisando…';$('camZ').classList.add('busy');
       shrink(f,900,async img=>{try{const j=await ai('food',img,tx);const it=(j.itens||[]).filter(x=>x&&x.nome);if(!it.length)throw new Error('vazio');
         thumb(f,140,ph=>{$('aRes').innerHTML=`<p style="font-weight:800;color:#ffb300;margin:12px 0 4px">Estimativa da IA · confira antes de salvar</p><p class="sm" style="margin:0 0 6px">Ajuste as gramas (as kcal acompanham) e desmarque o que não comeu.</p>`+it.map((x,i)=>`<div class="it"><input type="checkbox" checked data-ai="${i}" style="width:22px;min-height:22px;flex:none"><div style="flex:1"><div style="font-weight:700">${esc(x.nome)}</div><div class="sm"><span data-kc="${i}">${fmt(x.kcal||0)}</span> kcal · <span data-pr="${i}">${fmt(x.prot||0)}</span> g prot</div></div><input type="number" inputmode="numeric" value="${Math.round(x.gramas||100)}" data-g="${i}"><span class="sm">g</span></div>`).join('')+(j.obs?`<p class="sm">${esc(j.obs)}</p>`:'')+'<button class="btn gr" id="aSave">Confirmar e salvar</button>';
           const g0=it.map(x=>Math.max(1,+x.gramas||100));const cur=i=>{const g=Math.max(0,num($('aRes').querySelector(`[data-g="${i}"]`).value)),f=g/g0[i];return{g,k:Math.round((+it[i].kcal||0)*f),p:(+it[i].prot||0)*f}};
           $('aRes').querySelectorAll('[data-g]').forEach(el=>el.addEventListener('input',()=>{const i=+el.dataset.g,c=cur(i);$('aRes').querySelector(`[data-kc="${i}"]`).textContent=fmt(c.k);$('aRes').querySelector(`[data-pr="${i}"]`).textContent=fmt(c.p)}));
-          $('aSave').onclick=()=>{it.forEach((x,i)=>{if(!$('aRes').querySelector(`[data-ai="${i}"]`).checked)return;const c=cur(i);pushFood({n:x.nome,q:`${fmt(c.g)} g · IA confirmado`,k:c.k,p:c.p,ph:i===0?ph:undefined})});closeSheet();after();toast('Salvo no diário. Valores confirmados por você.')};$('aGo').disabled=false;$('aGo').textContent='Analisar de novo'})}
-        catch(e){$('aGo').disabled=false;$('aGo').textContent='Analisar com IA';$('aRes').innerHTML=`<p class="sm" style="color:#ffb300">${aiErr(e)}</p>`}})}}
+          $('aSave').onclick=()=>{it.forEach((x,i)=>{if(!$('aRes').querySelector(`[data-ai="${i}"]`).checked)return;const c=cur(i);pushFood({n:x.nome,q:`${fmt(c.g)} g · IA confirmado`,k:c.k,p:c.p,ph:i===0?ph:undefined})});closeSheet();after();toast('Salvo no diário. Valores confirmados por você.')};$('aGo').disabled=false;$('aGo').textContent='Calcular de novo';$('camZ').classList.remove('busy');if(curF)$('camT').textContent='Pronto! Confere embaixo';$('aRes').scrollIntoView({behavior:'smooth',block:'start'})})}
+        catch(e){$('aGo').disabled=false;$('aGo').textContent='Calcular calorias';$('camZ').classList.remove('busy');if(curF)$('camT').textContent='Não deu pra ler essa foto';$('aRes').innerHTML=`<p class="sm" style="color:#ffb300">${aiErr(e)}</p>`}})}}
   $('sheet').querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>foodSheet(b.dataset.ft))}
-document.body.addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(b){FM.meal=MEALS.some(m=>m[0]===b.dataset.food)?b.dataset.food:mealNow();foodSheet(b.dataset.fai?'ai':undefined)}const c=e.target.closest('[data-fmeal]');if(c){FM.meal=c.dataset.fmeal;document.querySelectorAll('[data-fmeal]').forEach(x=>x.classList.toggle('on',x===c))}const st=e.target.closest('[data-gostats]');if(st)go('track')});
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(b){FM.meal=MEALS.some(m=>m[0]===b.dataset.food)?b.dataset.food:mealNow();foodSheet(b.dataset.fpick?'pick':'ai');if(b.dataset.snap&&$('aPh'))$('aPh').click()}const c=e.target.closest('[data-fmeal]');if(c){FM.meal=c.dataset.fmeal;document.querySelectorAll('[data-fmeal]').forEach(x=>x.classList.toggle('on',x===c))}const st=e.target.closest('[data-gostats]');if(st)go('track')});
 $('foodList').addEventListener('click',e=>{const i=e.target.dataset.fd;if(i==null)return;S.food[TODAY()].splice(+i,1);recheckClaims();save();render()});
 $('wAdd').onclick=()=>{const kg=Math.round(inKg(num($('wIn').value))*10)/10;if(!(kg>=30&&kg<=250))return;if(!S.body)return toast('Complete o perfil primeiro.');
   const td=TODAY(),C=calcBody();S.body.w=kg;let ex=S.weights.find(x=>x.day===td),msg='';const dist=Math.abs(kg-C.target);
@@ -2515,7 +2550,7 @@ function dietTopHTML(big){const C=calcBody(),td=TODAY();if(!C)return `<div class
 function renderDiet(){if($('homeToday'))$('homeToday').innerHTML=dietTopHTML();if(!$('v-diet'))return;$('dietTop').innerHTML=dietTopHTML(1);
   const td=TODAY(),L=(S.food[td]||[]).map((f,i)=>Object.assign({i},f));
   $('dietMeals').innerHTML=MEALS.map(m=>{const it=L.filter(f=>mealOf(f)===m[0]),k=it.reduce((t,f)=>t+f.k,0),p=it.reduce((t,f)=>t+f.p,0);
-    return `<div class="card dmc"><div class="hd"><div class="dmh"><span>${m[2]}</span><div><b>${m[1]}</b><small>${it.length?fmt(k)+' kcal · '+Math.round(p)+' g prot':'nada registrado'}</small></div></div><button class="dadd" data-food="${m[0]}">+ Adicionar</button></div>
+    return `<div class="card dmc"><div class="hd"><div class="dmh"><span>${m[2]}</span><div><b>${m[1]}</b><small>${it.length?fmt(k)+' kcal · '+Math.round(p)+' g prot':'nada registrado'}</small></div></div><div class="dbtns"><button class="dcam" data-food="${m[0]}" data-snap="1" aria-label="Tirar foto do ${m[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11.5H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><button class="dplus" data-food="${m[0]}" data-fpick="1" aria-label="Adicionar da lista">+</button></div></div>
      ${it.length?`<div class="list">${it.map(f=>{const q=String(f.q||''),ai=/IA/.test(q),qq=q.replace(/\s*·?\s*IA[^·]*/,'').trim();return `<div class="it fit">${foodIc(f.n)}<div style="flex:1;min-width:0"><div class="fnm">${esc(f.n)}</div><div class="fmeta"><span>${esc(qq)}</span><span class="fpr">${Math.round(f.p)}g prot</span>${ai?'<span class="fai">IA</span>':''}</div></div><div class="fk"><b>${fmt(f.k)}</b><small>kcal</small></div><button class="del" data-fdel="${f.i}" aria-label="Apagar">×</button></div>`}).join('')}</div>`:''}</div>`}).join('');
   const C=calcBody(),days=[...Array(7)].map((_,i)=>addDays(td,i-6)),mx=Math.max(C?C.meta*1.3:2000,...days.map(d=>foodTot(d).k));
   $('dietWeek').innerHTML=`<div class="lbl">Calorias por dia${C?` · meta ${fmt(C.meta)}`:''}</div><div class="dwk">${C?`<i class="dwl" style="bottom:${C.meta/mx*100}%"></i>`:''}${days.map(d=>{const k=foodTot(d).k,w=S.water[d]||0,ok=C&&k&&Math.abs(k-C.meta)<=C.meta*.12;return `<div class="dwb"><div class="dwc"><i style="height:${k/mx*100}%;background:${!k?'var(--c3)':ok?'var(--gr)':k>(C?C.meta*1.12:1e9)?'var(--rd)':'var(--or)'}"></i></div><small>${new Date(d+'T12:00:00').toLocaleDateString(LOC,{weekday:'short'}).replace('.','').slice(0,3)}</small><span class="dwd${C&&w>=C.agua?' ok':''}">💧</span></div>`}).join('')}</div>
@@ -2869,6 +2904,12 @@ const P={
 '🏷':['','<path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.3"/>'],
 '📊':['','<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>'],
 '📈':['','<path d="M4 4v16h16"/><path d="m7 15 4-5 3 3 5-6"/>'],
+'☕':['','<path d="M4.5 9.5h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM16.5 11h1.5a2.5 2.5 0 0 1 0 5h-1.8M8 3.5c-.6.9.6 1.6 0 2.5M12 3.5c-.6.9.6 1.6 0 2.5"/>'],
+'🍛':['','<path d="M3 12.5h18a9 9 0 0 1-18 0ZM7 9.5c0-1.5 1.5-2.5 3-2 1-1.8 3.5-1.8 4.5 0 1.5-.5 3 .5 3 2"/>'],
+'🥪':['','<path d="M3.5 13.5 12 6l8.5 7.5zM3.5 13.5v2.5h17v-2.5M5 16v2.5h14V16M7.5 13.5l1 1 1-1 1 1 1-1 1 1 1-1 1 1 1-1"/>'],
+'🍽':['','<circle cx="12" cy="13" r="6"/><circle cx="12" cy="13" r="3"/><path d="M3 4v5a1.5 1.5 0 0 0 3 0V4M4.5 9v11M19.5 4c-1.5 1-2 3-2 5.5h2V20"/>'],
+'🥤':['','<path d="M6 7.5h12l-1.4 13H7.4zM5 7.5h14M12 7.5l2-4.5h3"/>'],
+'➕':['','<path d="M12 5v14M5 12h14"/>'],
 '⚡':['hot','<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/>'],
 '⭐':['gold','<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>'],
 '⚖':['','<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a3 3 0 0 0 5 0zM19 7l-2.5 6a3 3 0 0 0 5 0z"/>'],
@@ -2892,10 +2933,12 @@ const P={
 const keys=Object.keys(P).sort((a,b)=>b.length-a.length);
 const RE=new RegExp('('+keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?','gu');
 const SKIP=/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|SELECT|TITLE|svg|text|tspan|CANVAS)$/;
+/* qualquer outro emoji (comida, refeições...) vira silhueta */
+const ANY=/(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)/gu,NOPE=/^[©®™‼⁉↔↕↩↪▪▫◻◼◽◾☑✔✖➕➖➗➰➿〰〽]/u;
 const svg=k=>{const[c,d]=P[k];return '<svg class="ei'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'};
-function fix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentNode;if(!p||SKIP.test(p.nodeName)||p.closest&&p.closest('[contenteditable],.noei,.cbg'))return 2;RE.lastIndex=0;return RE.test(n.nodeValue)?1:2}});const L=[];while(w.nextNode())L.push(w.currentNode);
- for(const n of L){const p=n.parentNode;if(p.nodeName==='OPTION'){n.nodeValue=n.nodeValue.replace(RE,'').trim();continue}
-  const t=n.nodeValue.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');RE.lastIndex=0;const s=document.createElement('span');s.innerHTML=t.replace(RE,(m,k)=>svg(k));
+function fix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentNode;if(!p||SKIP.test(p.nodeName)||p.closest&&p.closest('[contenteditable],.noei,.cbg,.esil'))return 2;RE.lastIndex=0;if(RE.test(n.nodeValue))return 1;ANY.lastIndex=0;const v=n.nodeValue;let m;while((m=ANY.exec(v)))if(!NOPE.test(m[1]))return 1;return 2}});const L=[];while(w.nextNode())L.push(w.currentNode);
+ for(const n of L){const p=n.parentNode;if(p.nodeName==='OPTION'){n.nodeValue=n.nodeValue.replace(RE,'').replace(ANY,m=>NOPE.test(m)?m:'').replace(/^\s*·\s*/,'').trim();continue}
+  const t=n.nodeValue.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');RE.lastIndex=0;const s=document.createElement('span');s.innerHTML=t.replace(RE,(m,k)=>svg(k)).replace(/(<svg[^]*?<\/svg>)|(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)/gu,(m,sv,e)=>sv||(NOPE.test(e)?e:'<span class="esil" aria-hidden="true">'+e+'</span>'));
   /* o ícone ocupando a caixa inteira (ex.: emoji grande sozinho) herda o tamanho da fonte */
   while(s.firstChild)p.insertBefore(s.firstChild,n);p.removeChild(n)}}
 let Q=new Set(),q=false;const run=()=>{q=false;const L=[...Q];Q.clear();for(const r of L){try{if(r.isConnected)fix(r)}catch(e){}}};
