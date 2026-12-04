@@ -710,6 +710,8 @@ input[type=checkbox]:checked{background:var(--or);border-color:var(--or)}
 input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
 html.light input[type=checkbox]{border-color:#c7c7cc;background:#fff}
 textarea{resize:none}
+.metarow{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:13px 14px;border:0;border-radius:14px;background:var(--c2);color:var(--ink);text-align:left;cursor:pointer;font-family:var(--ff)}.metarow span{flex:1;min-width:0}.metarow b{display:block;font:600 15px var(--ff)}.metarow small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}.metarow svg{color:var(--mut);flex:none}
+.cmtag{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:600;color:var(--mut);background:var(--c2);border-radius:6px;padding:2px 7px;vertical-align:1px}
 .nload{display:flex;align-items:center;gap:10px;padding:18px 14px;border-radius:14px;background:var(--c2);color:var(--mut);font-size:14px;margin:10px 0}.nload i{width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--or);border-radius:50%;animation:spin .8s linear infinite;flex:none}
 #nRes{margin-top:4px}.nadj{margin:12px 0 0}.nadj summary{font-size:14px;color:var(--or);font-weight:600;min-height:0;padding:6px 0}.nadj .micw{margin-top:8px}
 html.light #eloCard{clip-path:none;border-radius:20px;background:#fff!important}html.light #eloCard::before{display:none}html.light #eloCard::after{inset:0;border-radius:20px;clip-path:none}
@@ -981,7 +983,7 @@ html.light #eloCard{clip-path:none;border-radius:20px;background:#fff!important}
     <div class="r2"><div><label for="eH">Altura (cm)</label><input id="eH" type="number" inputmode="numeric"></div><div><label for="eW">Peso (kg)</label><input id="eW" type="number" inputmode="decimal" step="0.1"></div></div>
     <label for="eCty">País (bandeira no ranking)</label><select id="eCty"></select>
     <label for="eGoal">Objetivo</label><select id="eGoal"><option value="auto">Ficar no shape</option><option value="secar">Secar</option><option value="ganhar">Ganhar massa</option><option value="manter">Manter o peso</option></select>
-    <button class="btn" id="eSave">Salvar</button></div>
+    <button class="btn" id="eSave">Salvar</button><button type="button" class="metarow" id="eMeta" onclick="metaSheet()"></button></div>
   <div class="sgrp">App</div>
   <div class="card"><div class="lbl">Idioma</div><div class="seg" style="margin-top:8px"><button data-lang="pt">🇧🇷 Português</button><button data-lang="en">🇺🇸 English</button></div>
     <div class="lbl" style="margin-top:16px">Unidades</div><div class="seg" style="margin-top:8px"><button data-units="met">Métrico (kg, km)</button><button data-units="imp">Imperial (lb, mi)</button></div>
@@ -1277,11 +1279,26 @@ const dayRating=d=>{const A=S.acts.filter(a=>a.day===d&&a.rating!=null);return A
 function finalXP(base){const before=S.acts.filter(a=>a.day===TODAY()).reduce((a,x)=>a+x.base,0);return Math.round(fatigue(before,base)*(1+Math.min(streak(),10)*.03)*(onFire()?1.1:1))}
 
 /* ================= corpo ================= */
-function calcBody(){const B=S.body;if(!B)return null;const hm=B.h/100,imc=B.w/(hm*hm),shape=Math.round((B.sex==='m'?23:21.5)*hm*hm*10)/10;
+function calcBodyAuto(){const B=S.body;if(!B)return null;const hm=B.h/100,imc=B.w/(hm*hm),shape=Math.round((B.sex==='m'?23:21.5)*hm*hm*10)/10;
   const tmb=10*B.w+6.25*B.h-5*B.age+(B.sex==='m'?5:-161);const wk=Date.now()-7*864e5;const dTr=new Set(S.acts.filter(a=>a.t>wk).map(a=>a.day)).size;
   const get=tmb*(dTr>=5?1.725:dTr>=3?1.55:dTr>=1?1.375:1.2);const minOk=Math.round(18.5*hm*hm*10)/10,iMx=Math.round(24.9*hm*hm*10)/10,g0=B.goal||'auto';let target=g0==='secar'?(B.w-shape>1.5?shape:Math.max(minOk,B.w-3)):g0==='ganhar'?(shape-B.w>1.5?shape:B.w+4):g0==='manter'?B.w:shape;target=Math.round(target*2)/2;let goal=B.w-target>1.5?'secar':target-B.w>1.5?'ganhar':'manter';
   const meta=goal==='secar'?Math.max(get-400,tmb):goal==='ganhar'?get+300:get;const hTr=minOf(S.acts.filter(a=>a.day===TODAY()))/60;
   return{target,minOk,hm,imc,iMin:Math.round(18.5*hm*hm),iMax:Math.round(24.9*hm*hm),shape,tmb:Math.round(tmb),get:Math.round(get),meta:Math.round(meta/10)*10,goal,agua:Math.round((35*B.w+500*hTr)/50)*50,prot:Math.round(1.6*B.w)}}
+/* metas do nutricionista: escondidas em Configurações, com trava pra não farmar XP nem virar dieta extrema */
+const metaLim=()=>{const w=S.body?S.body.w:70;return{k:[1200,5000],p:[Math.round(.8*w),Math.round(3.3*w)],a:[1,6]}};
+function calcBody(){const C=calcBodyAuto();if(!C||!S.cmeta)return C;const L=metaLim(),cl=(v,r)=>Math.min(r[1],Math.max(r[0],v)),m=S.cmeta;
+  return Object.assign({},C,{meta:Math.round(cl(m.k,L.k)/10)*10,prot:Math.round(cl(m.p,L.p)),agua:m.a?Math.round(cl(m.a/1000,L.a)*1000/50)*50:C.agua,custom:true})}
+function metaSheet(){const A=calcBodyAuto();if(!A)return toast('Complete idade, altura e peso primeiro.');const C=calcBody(),L=metaLim();
+  sheet(`<div style="text-align:left"><h2 style="margin:2px 0 6px">Metas do seu nutricionista</h2><p class="sm" style="margin:0 0 6px">Se você já tem metas passadas por um profissional, coloque aqui. O FaceFit passa a usar esses números no lugar do cálculo automático.</p>
+   <label for="mK2">Calorias por dia (kcal)</label><input id="mK2" type="number" inputmode="numeric" value="${C.meta}">
+   <label for="mP2">Proteína por dia (g)</label><input id="mP2" type="number" inputmode="numeric" value="${C.prot}">
+   <label for="mA2">Água por dia (litros)</label><input id="mA2" type="number" inputmode="decimal" step="0.1" value="${(C.agua/1000).toFixed(1)}">
+   <p class="sm" style="margin:10px 0 0">Aceita de ${fmt(L.k[0])} a ${fmt(L.k[1])} kcal, de ${L.p[0]} a ${L.p[1]} g de proteína e de ${L.a[0]} a ${L.a[1]} L de água. O cálculo automático daria ${fmt(A.meta)} kcal, ${A.prot} g e ${dec(A.agua/1000)} L.</p><p class="sm" id="mMsg" style="color:var(--rd);margin:6px 0 0"></p>
+   <button class="btn" id="mSave">Salvar metas</button>${S.cmeta?'<button class="btn g" id="mAuto">Voltar pro automático</button>':''}<button class="btn g" data-close>Cancelar</button></div>`);
+  $('mSave').onclick=()=>{const k=num($('mK2').value),p=num($('mP2').value),a=num(String($('mA2').value).replace(',','.')),bad=[];if(!(k>=L.k[0]&&k<=L.k[1]))bad.push('calorias');if(!(p>=L.p[0]&&p<=L.p[1]))bad.push('proteína');if(!(a>=L.a[0]&&a<=L.a[1]))bad.push('água');
+    if(bad.length){$('mMsg').textContent='Confere: '+bad.join(', ')+' fora do limite.';return}S.cmeta={k:Math.round(k),p:Math.round(p),a:Math.round(a*1000)};save();closeSheet();after();renderMetaRow();toast('Metas salvas. A dieta agora usa os números do seu nutricionista.')};
+  if($('mAuto'))$('mAuto').onclick=()=>{S.cmeta=null;save();closeSheet();after();renderMetaRow();toast('Voltou pro cálculo automático.')}}
+function renderMetaRow(){const el=$('eMeta');if(el)el.innerHTML=`<span><b>Já tenho metas do meu nutricionista</b><small>${S.cmeta?'Usando: '+fmt(S.cmeta.k)+' kcal · '+S.cmeta.p+' g de proteína':'Opcional. Hoje: cálculo automático'}</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>`}
 const foodTot=p=>(S.food[p]||[]).reduce((t,f)=>({k:t.k+f.k,p:t.p+f.p}),{k:0,p:0});
 const GOALN={secar:'Secar (déficit leve)',ganhar:'Ganhar massa (superávit leve)',manter:'Manter o peso'};
 
@@ -2069,6 +2086,7 @@ function readBody(pre){const b={sex:$(pre+'Sex').value,age:Math.round(num($(pre+
 if(S.weights&&S.weights[0]&&!('init' in S.weights[0])&&!S.weights[0].xp){S.weights[0].init=true;try{recheckClaims()}catch(e){}}
 function setBody(b){const first=!S.body;S.body=b;const C=calcBody();if(S.bestDist==null){S.bestDist=Math.abs(b.w-C.target);S.lastAward=TODAY()}if(first||!S.weights.length)S.weights.push({day:TODAY(),kg:b.w,xp:0,init:true})}
 $('eCty').innerHTML=CTRY.map(c=>`<option value="${c[0]}">${flag(c[0])} ${c[1]}</option>`).join('');
+setTimeout(()=>{try{renderMetaRow()}catch(e){}},0);
 $('eSave').onclick=()=>{S.country=$('eCty').value;const b=readBody('e');if(!b)return toast('Confere idade, altura e peso.');S.name=$('eName').value.trim().slice(0,18)||S.name;setBody(b);document.activeElement.blur();after();toast('Perfil salvo.')};
 function loadImg(f,cb){const fail=()=>toast('Não consegui abrir essa foto. Tente outra (JPG ou PNG) ou abra o FaceFit pelo ícone da Tela de Início.');
   const go=src=>{const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1600/Math.max(w,h));if(k<1){const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const i2=new Image();i2.onload=()=>cb(i2);i2.src=c.toDataURL('image/jpeg',.92)}else cb(im)};im.onerror=fail;im.src=src};
@@ -2617,7 +2635,7 @@ function dietTopHTML(big){const C=calcBody(),td=TODAY();if(!C)return `<div class
   const xpLeft=FIXED.filter(m=>!S.claimed['d|'+td+'|'+m[0]]).reduce((t,m)=>t+m[3],0);
   const wv=IMP?Math.round(wa*.033814)+' oz':dec(wa/1000)+' L',wm=IMP?Math.round(C.agua*.033814)+' oz':dec(C.agua/1000)+' L';
   const meals=MEALS.map(m=>{const it=L.filter(f=>mealOf(f)===m[0]),k=it.reduce((t,f)=>t+f.k,0);return `<button class="dml${it.length?' ok':''}${late&&late[0]===m[0]?' late':''}" data-food="${m[0]}"><span>${it.length?'✓':m[2]}</span><b>${m[1].replace(' da manhã','')}</b><small>${it.length?fmt(k)+' kcal':'registrar'}</small></button>`}).join('');
-  return `<div class="hd">${big?'<div class="lbl" style="color:var(--or)">Dieta de hoje</div>':'<span></span>'}${stk>1?`<span class="dstk">🔥 ${stk} dias registrando</span>`:''}</div>
+  return `<div class="hd">${big?`<div class="lbl" style="color:var(--or)">Dieta de hoje${C.custom?' <span class="cmtag">meta do seu nutricionista</span>':''}</div>`:(C.custom?'<span class="cmtag">meta do seu nutricionista</span>':'<span></span>')}${stk>1?`<span class="dstk">🔥 ${stk} dias registrando</span>`:''}</div>
    <div class="drings">${ring(F.k,C.meta,'#ff7a1a','calorias',fmt(F.k),'de '+fmt(C.meta),1)}${ring(F.p,C.prot,'#a78bfa','proteína',Math.round(F.p)+' g','de '+C.prot+' g')}${ring(wa,C.agua,'#3fc3ff','água',wv,'de '+wm)}</div>
    ${late?`<div class="dlate">Ainda falta registrar o <b>${late[1].toLowerCase()}</b></div>`:''}
    <div class="dwrow"><span class="dwi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11Z"/></svg></span><div class="dwt"><b>Água</b><small>${wv} de ${wm}</small></div><button class="dwadd" data-water="${S.bottle?S.bottle.ml:250}">+ ${S.bottle?esc(S.bottle.n||'Garrafa'):'250 ml'}</button><button class="dwmore" data-wsheet="1" aria-label="Outra quantidade de água">Outra</button></div>
