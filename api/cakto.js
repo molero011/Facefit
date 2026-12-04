@@ -1,6 +1,6 @@
 // FaceFit: pagamentos pela Cakto.
 // GET  /api/cakto          → devolve os códigos das ofertas (públicos) pro app montar o link do checkout.
-// POST /api/cakto          → webhook da Cakto: libera Premium / FacePoints e desfaz em reembolso ou chargeback.
+// POST /api/cakto          → webhook da Cakto: libera Premium / FitPoints e desfaz em reembolso ou chargeback.
 //
 // Variáveis na Vercel:
 //   CAKTO_SECRET   = a "secret" do webhook criado no painel da Cakto
