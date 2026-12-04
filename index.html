@@ -568,7 +568,8 @@ html.light .stt .bar{background:rgba(242,242,247,.82)}
 .back{color:var(--or)}
 .mod{background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .sheet{background:#1c1c1e;border:0;border-radius:14px 14px 0 0;padding-top:10px;box-shadow:none;animation:up .38s cubic-bezier(.32,.72,0,1)}
-.sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 16px}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 16px;box-shadow:0 0 0 14px transparent}
+.sheet{overscroll-behavior:contain}
 html.light .sheet{background:#fff}html.light .sheet::before{background:rgba(0,0,0,.18)}
 .slide h2{font-size:34px;font-weight:700;line-height:1.02}
 .slide p{color:#a19d99}
@@ -1555,6 +1556,15 @@ function tabs(id){$(id).addEventListener('click',e=>{const b=e.target.closest('b
 tabs('playTabs');tabs('trkTabs');tabs('moreTabs');tabs('shopTabs');
 function sheet(h){$('sheet').innerHTML=h;$('mod').classList.add('on')}
 const closeSheet=()=>$('mod').classList.remove('on');
+/* arrastar a janela pra baixo pelo "bigode" (ou do topo) fecha, igual iOS */
+(function(){const sh=$('sheet');let y0=0,t0=0,dy=0,on=false,dec=false;
+ const reset=()=>{sh.style.transition='';sh.style.transform='';$('mod').style.backgroundColor=''};
+ sh.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const r=sh.getBoundingClientRect(),ty=e.touches[0].clientY,top=ty-r.top<64,inner=e.target.closest('.flist,textarea,input,select,.scar,.slides');
+  if(!top&&(sh.scrollTop>0||inner))return;on=true;dec=top;y0=ty;t0=Date.now();dy=0;sh.style.transition='none'},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(!on)return;dy=e.touches[0].clientY-y0;if(!dec){if(Math.abs(dy)<6)return;if(dy<0||sh.scrollTop>0){on=false;reset();return}dec=true}
+  if(dy<0)dy=0;e.preventDefault();sh.style.transform=`translateY(${dy}px)`;$('mod').style.backgroundColor=`rgba(0,0,0,${Math.max(0,.45-dy/900)})`},{passive:false});
+ const end=()=>{if(!on)return;on=false;const v=dy/Math.max(1,Date.now()-t0);if(dy>110||(dy>30&&v>.6)){sh.style.transition='transform .22s ease-in';sh.style.transform='translateY(110%)';setTimeout(()=>{closeSheet();reset()},210)}else{sh.style.transition='transform .25s cubic-bezier(.32,.72,0,1)';sh.style.transform='';$('mod').style.backgroundColor='';setTimeout(reset,260)}};
+ sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end)})();
 $('mod').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target===$('mod'))closeSheet()});
 const toast=m=>sheet(`<p style="font-size:17px">${esc(m)}</p><button class="btn" data-close>Ok</button>`);
 
