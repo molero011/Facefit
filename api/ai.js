@@ -27,6 +27,29 @@ module.exports = async (req, res) => {
   // só quem tem conta usa a IA, com limite diário por pessoa
   const auth = req.headers.authorization || '';
   if (!auth.startsWith('Bearer ')) return res.status(401).json({ error: 'login' });
+  // voz -> texto (não conta no limite diário; só transcreve)
+  {
+    let b0 = req.body; if (typeof b0 === 'string') { try { b0 = JSON.parse(b0); } catch (e) { b0 = {}; } }
+    if (b0 && b0.mode === 'stt') {
+      if (!gkey) return res.status(503).json({ error: 'noaudio' });
+      const m = /^data:(audio\/(?:wav|x-wav));base64,(.+)$/.exec(b0.audio || '');
+      if (!m || b0.audio.length > 1_600_000) return res.status(400).json({ error: 'audio' });
+      try {
+        const ur = await fetch(SB + '/auth/v1/user', { headers: { apikey: ANON, Authorization: auth } });
+        if (!ur.ok) return res.status(401).json({ error: 'login' });
+        const model = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST', headers: { 'x-goog-api-key': gkey, 'content-type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: 'audio/wav', data: m[2] } }, { text: (b0.lang === 'en' ? 'Transcribe this audio in English.' : 'Transcreva este áudio em português do Brasil.') + ' Responda SOMENTE com JSON: {"texto":"..."}. Se não houver fala, {"texto":""}.' }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 300 } })
+        });
+        const j = await r.json();
+        if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ error: r.status === 429 ? 'glimit' : 'ai' });
+        const out = ((j.candidates || [])[0]?.content?.parts || []).map(x => x.text || '').join('');
+        const st = out.indexOf('{'), en = out.lastIndexOf('}');
+        return res.status(200).json(JSON.parse(out.slice(st, en + 1)));
+      } catch (e) { return res.status(500).json({ error: 'fail' }); }
+    }
+  }
   try {
     const u = await fetch(SB + '/rest/v1/rpc/use_ai', { method: 'POST', headers: { apikey: ANON, Authorization: auth, 'content-type': 'application/json' }, body: '{}' });
     if (!u.ok) return res.status(401).json({ error: 'login' });

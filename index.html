@@ -2310,8 +2310,23 @@ function nutriSheet(){if(!isPrem())return openPrem();const C=calcBody();if(!C)re
        document.querySelectorAll('[data-nadd]').forEach(b=>b.onclick=()=>{const o=O[+b.dataset.nadd];o.itens.forEach(x=>pushFood({n:x.nome,q:fmt(x.gramas)+' g · IA',k:Math.round(+x.kcal||0),p:+x.prot||0,m:meal}));recheckClaims();closeSheet();after();snack('🍽️ Refeição registrada!')})}
      catch(e){$('nRes').innerHTML=`<p class="sm" style="color:var(--rd)">${esc(aiErr(e))}</p>`}$('nGo').disabled=false;$('nGo').textContent='Sugerir de novo'}};draw()}
 /* Voz */
-function micDictate(id,btn){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){snack('Use o 🎙️ do teclado do celular pra ditar.');$(id)&&$(id).focus();return}
-  try{const r=new R();r.lang=LANG==='en'?'en-US':'pt-BR';r.interimResults=false;btn.classList.add('rec');r.onresult=e=>{const t=Array.from(e.results).map(x=>x[0].transcript).join(' ');const el=$(id);if(el)el.value=(el.value?el.value+' ':'')+t};r.onend=()=>btn.classList.remove('rec');r.onerror=()=>{btn.classList.remove('rec');snack('Não consegui ouvir. Tenta o 🎙️ do teclado.')};r.start()}catch(e){snack('Use o 🎙️ do teclado do celular pra ditar.')}}
+let MIC=null;
+async function micDictate(id,btn){if(MIC){MIC.stop();return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){snack('Seu navegador não libera o microfone aqui. Escreva o que comeu.');return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){snack('Microfone bloqueado. Libere no cadeado da barra de endereço (PC) ou em Ajustes (celular).');return}
+  const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC(),src=ctx.createMediaStreamSource(stream),proc=ctx.createScriptProcessor(4096,1,1),buf=[];let len=0;
+  proc.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);buf.push(new Float32Array(d));len+=d.length};src.connect(proc);proc.connect(ctx.destination);
+  btn.classList.add('rec');btn.textContent='⏹';snack('🎙️ Gravando… toque de novo pra parar');const to=setTimeout(()=>MIC&&MIC.stop(),20000);
+  MIC={stop:async()=>{clearTimeout(to);MIC=null;proc.disconnect();src.disconnect();stream.getTracks().forEach(t=>t.stop());btn.classList.remove('rec');btn.textContent='🎙️';const sr=ctx.sampleRate;ctx.close();
+    if(len<sr*.4){snack('Gravação muito curta.');return}
+    const all=new Float32Array(len);let o=0;buf.forEach(b=>{all.set(b,o);o+=b.length});const R=16000,ratio=sr/R,n=Math.floor(len/ratio),pcm=new Int16Array(n);for(let i=0;i<n;i++){const v=all[Math.floor(i*ratio)];pcm[i]=Math.max(-1,Math.min(1,v))*32767}
+    const wav=new ArrayBuffer(44+pcm.length*2),dv=new DataView(wav),ws=(p,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(p+i,t.charCodeAt(i))};ws(0,'RIFF');dv.setUint32(4,36+pcm.length*2,true);ws(8,'WAVE');ws(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,R,true);dv.setUint32(28,R*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,pcm.length*2,true);new Int16Array(wav,44).set(pcm);
+    let bin='';const u8=new Uint8Array(wav);for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));const data='data:audio/wav;base64,'+btoa(bin);
+    btn.textContent='…';btn.disabled=true;snack('✍️ Transcrevendo…');
+    try{const tk=await fresh();const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({mode:'stt',audio:data,lang:LANG})});const j=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(j.error||'erro');const t=(j.texto||'').trim();if(!t){snack('Não entendi. Tenta falar de novo, mais perto do microfone.')}else{const el=$(id);if(el){el.value=(el.value?el.value+' ':'')+t;el.dispatchEvent(new Event('input'))}snack('✅ Pronto! Confere o texto.')}}
+    catch(e){snack(e.message==='noaudio'?'A transcrição de voz ainda não foi ligada no servidor.':e.message==='login'?'Entre na sua conta pra usar a voz.':'Não deu pra transcrever agora. Escreva o que comeu.')}
+    btn.textContent='🎙️';btn.disabled=false}}}
 /* Stats Premium */
 function lineSVG(vals,col,inv){if(vals.length<2)return '<p class="sm">Precisa de pelo menos 2 registros.</p>';const w=320,h=110,mn=Math.min(...vals),mx=Math.max(...vals),rg=(mx-mn)||1,X=i=>10+i/(vals.length-1)*(w-20),Y=v=>{const k=(v-mn)/rg;return 10+(inv?k:1-k)*(h-20)};
   return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:110px"><path d="M${vals.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${col}"/>`).join('')}</svg>`}
