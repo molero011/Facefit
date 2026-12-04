@@ -710,6 +710,17 @@ input[type=checkbox]:checked{background:var(--or);border-color:var(--or)}
 input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
 html.light input[type=checkbox]{border-color:#c7c7cc;background:#fff}
 textarea{resize:none}
+.dring{cursor:pointer;border-radius:16px;transition:transform .12s}.dring:active{transform:scale(.94)}
+.rbig{display:flex;align-items:baseline;gap:10px;margin:6px 0 10px}.rbig b{font:700 56px/1 var(--fn)}.rbig span{color:var(--mut);font-size:16px}
+.rbar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.rbar i{display:block;height:100%;border-radius:4px}
+.rsec{font:600 13px var(--ff);color:var(--mut);margin:20px 0 6px}
+.rrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--sep)}.rrow:last-of-type{border-bottom:0}
+.rrow b{font:700 17px var(--fn);white-space:nowrap;min-width:72px;text-align:right}.rri{width:22px;text-align:center;color:var(--mut)}.rrn{font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .rrn{width:70px;flex:none}.rrow .fic+.rrn{width:auto}
+.rbx{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}.rbx i{display:block;height:100%;border-radius:3px}
+.rrow .fic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none}
+.rwb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rwb .btn{margin:0}
+html.light .rbar,html.light .rbx{background:rgba(0,0,0,.07)}
 .metarow{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:13px 14px;border:0;border-radius:14px;background:var(--c2);color:var(--ink);text-align:left;cursor:pointer;font-family:var(--ff)}.metarow span{flex:1;min-width:0}.metarow b{display:block;font:600 15px var(--ff)}.metarow small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}.metarow svg{color:var(--mut);flex:none}
 .cmtag{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:600;color:var(--mut);background:var(--c2);border-radius:6px;padding:2px 7px;vertical-align:1px}
 .nload{display:flex;align-items:center;gap:10px;padding:18px 14px;border-radius:14px;background:var(--c2);color:var(--mut);font-size:14px;margin:10px 0}.nload i{width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--or);border-radius:50%;animation:spin .8s linear infinite;flex:none}
@@ -1288,6 +1299,25 @@ function calcBodyAuto(){const B=S.body;if(!B)return null;const hm=B.h/100,imc=B.
 const metaLim=()=>{const w=S.body?S.body.w:70;return{k:[1200,5000],p:[Math.round(.8*w),Math.round(3.3*w)],a:[1,6]}};
 function calcBody(){const C=calcBodyAuto();if(!C||!S.cmeta)return C;const L=metaLim(),cl=(v,r)=>Math.min(r[1],Math.max(r[0],v)),m=S.cmeta;
   return Object.assign({},C,{meta:Math.round(cl(m.k,L.k)/10)*10,prot:Math.round(cl(m.p,L.p)),agua:m.a?Math.round(cl(m.a/1000,L.a)*1000/50)*50:C.agua,custom:true})}
+function ringSheet(k){const C=calcBody();if(!C)return toast('Complete idade, altura e peso primeiro.');const td=TODAY(),L=S.food[td]||[],F=foodTot(td),wa=S.water[td]||0;
+  const cfg={k:['Calorias',F.k,C.meta,'kcal','#ff7a1a',f=>f.k],p:['Proteína',F.p,C.prot,'g','#a78bfa',f=>f.p],a:['Água',wa/1000,C.agua/1000,'L','#5ac8fa',null]}[k];const[nm,v,mx,u,col,get]=cfg;
+  const show=x=>u==='L'?dec(x):fmt(Math.round(x)),pct=mx?Math.min(100,v/mx*100):0,left=mx-v;
+  const leftTxt=left>0.0001?`Faltam <b>${show(left)} ${u}</b> pra meta`:k==='k'&&v>mx*1.12?`Passou <b>${show(-left)} ${u}</b> da meta`:'<b>Meta batida!</b>';
+  let body='';
+  if(get){const per=MEALS.map(m=>[m,L.filter(f=>mealOf(f)===m[0]).reduce((t,f)=>t+get(f),0)]),top=Math.max(1,...per.map(x=>x[1]));
+    body+=`<div class="rsec">Por refeição</div>`+per.map(([m,x])=>`<div class="rrow"><span class="rri">${m[2]}</span><span class="rrn">${m[1].replace(' da manhã','')}</span><span class="rbx"><i style="width:${x/top*100}%;background:${col}"></i></span><b>${show(x)} ${u}</b></div>`).join('');
+    const tops=L.filter(f=>get(f)>0).sort((a,b)=>get(b)-get(a)).slice(0,5);
+    body+=`<div class="rsec">O que mais somou hoje</div>`+(tops.length?tops.map(f=>`<div class="rrow">${foodIc(f.n)}<span class="rrn" style="flex:1">${esc(f.n)}</span><b>${show(get(f))} ${u}</b></div>`).join(''):'<p class="sm" style="margin:4px 0 0">Nada registrado ainda hoje.</p>');
+    body+=`<button class="nutrow" data-nutri="1" style="margin-top:14px;background:var(--c2)"><span class="nuti" style="background:var(--c3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M12 3.5 13.8 10 20.5 12l-6.7 2-1.8 6.5-1.8-6.5-6.7-2 6.7-2zM19 3v4M17 5h4"/></svg></span><div><b>Nutricionista de bolso</b><small>O que comer agora pra fechar ${k==='p'?'a proteína':'as calorias'}</small></div></button>`}
+  else{body+=`<div class="rsec">Adicionar</div><div class="rwb">${[250,500,750].map(x=>`<button class="btn g" data-water="${x}" data-wre="1">+ ${x} ml</button>`).join('')}</div>${S.bottle?`<button class="btn" data-water="${S.bottle.ml}" data-wre="1">+ ${esc(S.bottle.n||'Garrafa')} · ${S.bottle.ml} ml</button>`:''}<button class="btn g" data-wsheet="1">Outra quantidade ou minha garrafa</button>${wa>0?`<button class="btn g" data-water="-250" data-wre="1" style="color:var(--mut)">Desfazer 250 ml</button>`:''}`}
+  const how=k==='k'?'Calculado pelo seu peso, altura, idade, treinos da semana e objetivo.':k==='p'?`Calculado como 1,6 g por kg do seu peso (${dec(S.body.w)} kg).`:'Calculado como 35 ml por kg do seu peso, mais um extra nos dias de treino.';
+  sheet(`<div class="rsh" style="text-align:left"><div class="lbl">${nm} de hoje${C.custom?' <span class="cmtag">meta do seu nutricionista</span>':''}</div>
+   <div class="rbig"><b style="color:${col}">${show(v)}</b><span>de ${show(mx)} ${u}</span></div>
+   <div class="rbar"><i style="width:${pct}%;background:${col}"></i></div><p class="sm" style="margin:8px 0 0;font-size:14px">${leftTxt}</p>
+   ${body}
+   <div class="rsec">Sua meta</div><p class="sm" style="margin:0 0 4px">${C.custom?'Você está usando metas definidas por você.':how}</p>
+   <button type="button" class="metarow" onclick="metaSheet()"><span><b>Já tenho metas do meu nutricionista</b><small>${C.custom?'Editar ou voltar pro automático':'Trocar o cálculo automático pelos números do seu profissional'}</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+   <button class="btn g" data-close>Fechar</button></div>`)}
 function metaSheet(){const A=calcBodyAuto();if(!A)return toast('Complete idade, altura e peso primeiro.');const C=calcBody(),L=metaLim();
   sheet(`<div style="text-align:left"><h2 style="margin:2px 0 6px">Metas do seu nutricionista</h2><p class="sm" style="margin:0 0 6px">Se você já tem metas passadas por um profissional, coloque aqui. O FaceFit passa a usar esses números no lugar do cálculo automático.</p>
    <label for="mK2">Calorias por dia (kcal)</label><input id="mK2" type="number" inputmode="numeric" value="${C.meta}">
@@ -2022,7 +2052,8 @@ function showAct(id){const a=S.acts.find(x=>String(x.id)===String(id));if(!a)ret
     const ll=a.path.map(p=>[p[0],p[1]]);const pl=window.L.polyline(ll,{color:'#ff5500',weight:5}).addTo(m);window.L.circleMarker(ll[0],{radius:7,color:'#000',fillColor:'#32d74b',fillOpacity:1}).addTo(m);window.L.circleMarker(ll[ll.length-1],{radius:7,color:'#ff5500',fillColor:'#fff',fillOpacity:1}).addTo(m);m.fitBounds(pl.getBounds(),{padding:[24,24]})}).catch(()=>{})}
 document.body.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&!e.target.closest('#sheet'))showAct(a.dataset.act);
   const ws=e.target.closest('[data-wsheet]');if(ws){waterSheet();return}
-  const w=e.target.closest('[data-water]');if(w){if(w.dataset.wclose)setTimeout(closeSheet,0);const td=TODAY();const nw=Math.max(0,(S.water[td]||0)+(+w.dataset.water));if(nw>6000){toast('Já tem 6 litros registrados hoje. Mais que isso não conta, e beber água demais também faz mal.');return}S.water[td]=nw;recheckClaims();after()}});
+  const w=e.target.closest('[data-water]');if(w){if(w.dataset.wclose)setTimeout(closeSheet,0);const td=TODAY();const nw=Math.max(0,(S.water[td]||0)+(+w.dataset.water));if(nw>6000){toast('Já tem 6 litros registrados hoje. Mais que isso não conta, e beber água demais também faz mal.');return}S.water[td]=nw;recheckClaims();after();if(w.dataset.wre&&!$('sheet').querySelector('.lk'))ringSheet('a')}
+  const rg=e.target.closest('[data-ring]');if(rg&&!e.target.closest('#sheet'))ringSheet(rg.dataset.ring)});
 
 /* ================= corpo / comida ================= */
 function after(){const got=checkMissions();save();render();if(got.length)sheet(got.map(m=>`<div class="lk">Missão concluída</div><h2 style="margin:8px 0">${m[1]}</h2><div class="num" style="font-size:40px;font-weight:900;color:var(--gr)">+${m[3]} XP</div>`).join('')+'<button class="btn" data-close>Boa</button>')}
@@ -2627,7 +2658,7 @@ function mealNow(){const h=new Date().getHours()+new Date().getMinutes()/60;retu
 const mealOf=f=>f.m||'almoco';
 function mealChips(){const cur=FM.meal||mealNow();return `<div class="mchips">${MEALS.map(m=>`<button class="mch${m[0]===cur?' on':''}" data-fmeal="${m[0]}">${m[2]} ${m[1].replace(' da manhã','')}</button>`).join('')}</div>`}
 function ring(v,max,col,lab,val,unit,over){const p=max?Math.min(1,v/max):0,r=30,C=2*Math.PI*r,ok=max&&v>=max*(over?.88:1),bad=over&&max&&v>max*1.12;const c=bad?'var(--rd)':col;
-  return `<div class="dring${ok&&!bad?' ok':''}"><svg viewBox="0 0 72 72" width="72" height="72"><circle cx="36" cy="36" r="${r}" fill="none" stroke="${col}" stroke-opacity=".18" stroke-width="8"/><circle cx="36" cy="36" r="${r}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 36 36)"/></svg><div class="drv">${ok&&!bad?'✓':Math.round(p*100)+'%'}</div><b>${val}</b><small>${lab}${unit?' · '+unit:''}</small></div>`}
+  return `<div class="dring${ok&&!bad?' ok':''}" data-ring="${lab==='calorias'?'k':lab==='proteína'?'p':'a'}" role="button" aria-label="Ver detalhes de ${lab}"><svg viewBox="0 0 72 72" width="72" height="72"><circle cx="36" cy="36" r="${r}" fill="none" stroke="${col}" stroke-opacity=".18" stroke-width="8"/><circle cx="36" cy="36" r="${r}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 36 36)"/></svg><div class="drv">${ok&&!bad?'✓':Math.round(p*100)+'%'}</div><b>${val}</b><small>${lab}${unit?' · '+unit:''}</small></div>`}
 function dietStreak(){let n=0,d=TODAY();if(!(S.food[d]||[]).length)d=addDays(d,-1);while((S.food[d]||[]).length){n++;d=addDays(d,-1)}return n}
 function dietLate(){const h=new Date().getHours()+new Date().getMinutes()/60,F=S.food[TODAY()]||[],has=k=>F.some(f=>mealOf(f)===k);if(h>=15&&h<18.5&&!has('almoco'))return MEALS[1];if(h>=21&&!has('jantar'))return MEALS[3];return null}
 function dietTopHTML(big){const C=calcBody(),td=TODAY();if(!C)return `<div class="lbl">Dieta de hoje</div><p class="sm">Complete o perfil (idade, altura e peso) pra gente calcular suas metas.</p>`;
