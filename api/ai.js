@@ -2,7 +2,8 @@
 // Precisa da variável ANTHROPIC_API_KEY na Vercel (Settings > Environment Variables).
 const SB = 'https://bdszxaogniwbfeotkqmh.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJkc3p4YW9nbml3YmZlb3RrcW1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzE4MTQsImV4cCI6MjExMTg0NzgxNH0.JblDy3LoGkqzETRbg3ztEtz93V71lz4tZCQ1B6_RJvw';
-const DAILY = 25; // fotos por pessoa por dia
+const FREE_DAILY = +(process.env.FREE_AI_DAILY || 1); // grátis: leituras de IA por dia
+const PREM_DAILY = 60; // Premium: "ilimitado" com trava anti-abuso
 const PROMPTS = {
   food: `Você é nutricionista esportivo brasileiro. Analise a foto do prato e/ou a descrição do usuário.
 Identifique cada alimento e estime a porção em gramas (porções caseiras brasileiras), as calorias e a proteína.
@@ -12,7 +13,11 @@ Responda SOMENTE com JSON válido, sem texto fora dele, no formato:
 Se não houver comida identificável, responda {"itens":[],"obs":"motivo"}.`,
   tm: `Leia o painel desta esteira na foto. Extraia: tempo total em minutos (min), distância em km (km),
 inclinação em % (inc) e calorias (kcal). Se a distância estiver em milhas, converta para km.
-Responda SOMENTE com JSON válido: {"min":30,"km":4.2,"inc":2,"kcal":310}. Use null no que não conseguir ler.`
+Responda SOMENTE com JSON válido: {"min":30,"km":4.2,"inc":2,"kcal":310}. Use null no que não conseguir ler.`,
+  nutri: `Você é um nutricionista esportivo brasileiro, prático e direto. O usuário vai informar quanto falta para bater as metas do dia (calorias e proteína), qual refeição é, e opcionalmente o que tem em casa ou o que não come.
+Sugira 3 opções de refeição simples, comuns no Brasil, que caibam no que falta (sem passar muito das calorias) e priorizem bater a proteína.
+Responda SOMENTE com JSON válido: {"opcoes":[{"titulo":"Omelete com queijo e pão","itens":[{"nome":"Ovo","gramas":150,"kcal":215,"prot":19}],"dica":"frase curta"}]}.
+Não faça recomendações médicas. Se pedirem algo perigoso (jejum extremo, menos de 1000 kcal), sugira algo equilibrado.`
 };
 
 module.exports = async (req, res) => {
@@ -26,13 +31,28 @@ module.exports = async (req, res) => {
     const u = await fetch(SB + '/rest/v1/rpc/use_ai', { method: 'POST', headers: { apikey: ANON, Authorization: auth, 'content-type': 'application/json' }, body: '{}' });
     if (!u.ok) return res.status(401).json({ error: 'login' });
     const n = await u.json();
-    if (n > DAILY) return res.status(429).json({ error: 'limit' });
+    let prem = false;
+    const svc = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+    if (svc) {
+      try {
+        const ur = await fetch(SB + '/auth/v1/user', { headers: { apikey: ANON, Authorization: auth } });
+        const uu = ur.ok ? await ur.json() : null;
+        if (uu && uu.id) {
+          const pr = await fetch(SB + '/rest/v1/profiles?select=premium_until&id=eq.' + uu.id, { headers: Object.assign({ apikey: svc }, svc.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + svc }) });
+          const pp = pr.ok ? (await pr.json())[0] : null;
+          prem = !!(pp && pp.premium_until && new Date(pp.premium_until) > new Date());
+        }
+      } catch (e) {}
+    }
+    req.__prem = prem;
+    if (n > (prem ? PREM_DAILY : FREE_DAILY)) return res.status(429).json({ error: prem ? 'limit' : 'free', free: FREE_DAILY });
   } catch (e) { return res.status(500).json({ error: 'fail' }); }
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const { mode, image, text, lang } = body || {};
   const LANGNOTE = lang === 'en' ? '\n\nIMPORTANT: write every "nome" and "obs" in natural American English (e.g. "White rice", "Grilled chicken breast"). Use typical US portions when there is no other reference. Keep the JSON keys exactly as shown.' : '';
   if (!PROMPTS[mode]) return res.status(400).json({ error: 'mode' });
+  if (mode === 'nutri' && !req.__prem) return res.status(402).json({ error: 'premium' });
   if (!image && !text) return res.status(400).json({ error: 'empty' });
   if (image && image.length > 3_000_000) return res.status(413).json({ error: 'big' });
 

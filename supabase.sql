@@ -213,3 +213,8 @@ create policy "ve resultados da party" on public.party_res for select using (exi
 create policy "manda seu resultado" on public.party_res for insert with check (auth.uid() = user_id and exists (select 1 from public.parties p where p.id = party_id and auth.uid() in (p.leader, p.guest)));
 grant select, insert on public.party_res to authenticated;
 grant all on public.party_res to service_role;
+
+-- ===== Premium =====
+-- premium_until e trial_used só podem ser alterados pelo servidor (service_role); o app só lê.
+alter table public.profiles add column if not exists premium_until timestamptz;
+alter table public.profiles add column if not exists trial_used boolean not null default false;
