@@ -710,6 +710,27 @@ input[type=checkbox]:checked{background:var(--or);border-color:var(--or)}
 input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
 html.light input[type=checkbox]{border-color:#c7c7cc;background:#fff}
 textarea{resize:none}
+.cmp{--cA:var(--or);--cB:#5ac8fa}
+.cmp .me{color:var(--cA)}.cmp .him{color:var(--cB)}
+.cmhd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:4px 0 6px}
+.cmp1{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
+.cmp1 b{font:650 15px var(--ff);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmp1 small{font-size:12px;color:var(--mut)}
+.cmp1:first-child>:first-child{box-shadow:0 0 0 3px var(--cA);border-radius:50%}.cmp1:last-child>:first-child{box-shadow:0 0 0 3px var(--cB);border-radius:50%}
+.cmsc{text-align:center}.cmsc div{font:700 46px/1 var(--fn);display:flex;align-items:center;gap:8px}.cmsc i{font-style:normal;font-size:24px;color:var(--mut)}.cmsc small{font-size:11.5px;color:var(--mut)}
+.cmlead{text-align:center;font-size:15px;margin:8px 0 12px;color:var(--mut)}.cmlead b{font-weight:650}
+.cmtip{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,90,31,.1);color:var(--or);margin-bottom:6px}
+.cmtip div{color:var(--ink)}.cmtip b{display:block;font:600 14.5px var(--ff)}.cmtip small{font-size:13px;color:var(--mut)}.cmtip svg{flex:none}
+.cmg{font:600 13px var(--ff);color:var(--mut);margin:18px 0 2px}
+.cmr{padding:10px 0;border-bottom:.5px solid var(--sep)}.cmr:last-child{border-bottom:0}
+.cmv{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:8px}
+.cmv>span:first-child,.cmv>span:last-child{font:700 22px/1 var(--fn);color:var(--ink);opacity:.55}.cmv>span:last-child{text-align:right}
+.cmv>span.win{opacity:1}
+.cml{font:500 13.5px var(--ff);color:var(--ink);text-align:center}
+.cmbar{position:relative;display:flex;height:6px;margin:8px 0 5px;border-radius:3px;overflow:hidden;background:var(--c3);gap:2px}
+.cmbar .a{background:var(--cA);border-radius:3px 0 0 3px}.cmbar .b{background:var(--cB);border-radius:0 3px 3px 0}
+.cmbar em{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--bg)}
+.cmd{text-align:center;font-size:12px;color:var(--mut)}
+
 .podium{display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:8px;margin:8px 0 18px}
 .pod{display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;min-width:0}
 .pod:active{transform:scale(.97)}
@@ -3021,11 +3042,26 @@ $('chF').onsubmit=async e=>{e.preventDefault();const v=$('chI').value.trim();if(
   catch(err){$('chI').value=v;snack(/row-level|42501|policy/.test((err.message||'')+(err.code||''))?'Vocês precisam ter se adicionado um ao outro pra conversar.':'Não deu pra enviar agora.')}};
 async function showPlayerId(id){const all=(LB.rows||[]).concat((S.lbCache||{}).f||[],(S.lbCache||{}).g||[]);if(!all.some(x=>x.id===id)){try{const r=await sb('/rest/v1/profiles?select='+PSEL+'&id=eq.'+id);if(r[0]){LB.rows=(LB.rows||[]).concat(r[0])}}catch(e){}}showPlayer(id)}
 async function compareSheet(p){const T=st();let o=p;try{const r=await sb('/rest/v1/profiles?select=id,nick,photo,frame,lvl,elo,workouts,wins,best_rating,km,streak,season,season_xp&id=eq.'+p.id);if(r[0])o=Object.assign({},p,r[0])}catch(e){}
-  const nA=S.acts.length,wA=S.acts.filter(a=>a.win).length,nB=+o.workouts||0,wB=+o.wins||0,cur=seasonId();
-  const R=[['Nível',T.l,+o.lvl||1,v=>v],['Pontos',T.elo,+o.elo||0,fmt],['XP na season',seasonStats(cur).xp,o.season===cur?+o.season_xp||0:0,fmt],['Treinos',nA,nB,v=>v],['Vitórias',wA,wB,v=>v],['Taxa de vitórias',nA?Math.round(wA/nA*100):0,nB?Math.round(wB/nB*100):0,v=>v+'%'],['Melhor rating',Math.max(0,...S.acts.map(a=>a.rating||0)),+o.best_rating||0,v=>v?v.toFixed(2):'--'],['Km corridos',+sumK(S.acts),+o.km||0,v=>dec(v)],['Sequência',streak(),+o.streak||0,v=>v+'d']];
-  let my=0,th=0;const rows=R.map(([l,a,b,f])=>{if(a>b)my++;else if(b>a)th++;const t=a+b||1;return `<div class="cmpr"><div class="v"><span class="${a>b?'w':''}">${f(a)}</span><span class="l">${l}</span><span class="${b>a?'w':''}">${f(b)}</span></div><div class="cmpb"><i style="flex:${a/t||0.0001};background:var(--or)"></i><i style="flex:${b/t||0.0001};background:#3fa9ff"></i></div></div>`}).join('');
-  const verdict=my>th?`<b style="color:var(--gr)">Você ganha em ${my} de ${R.length}.</b> Segura a liderança.`:my<th?`<b style="color:#3fa9ff">${esc(o.nick||'Ele')} ganha em ${th} de ${R.length}.</b> Bora treinar pra virar.`:'<b>Empate técnico.</b> Quem treinar hoje desempata.';
-  sheet(`<div style="text-align:left"><div class="cmph"><div>${avaHTML(56,S.frame,S.photo,S.name)}<b style="color:var(--or)">${esc(S.name||'Você')}</b></div><div class="cmpvs">VS</div><div>${avaHTML(56,o.frame,o.photo,o.nick)}<b style="color:#3fa9ff">${esc(o.nick||'Jogador')}</b></div></div>${rows}<p class="sm" style="text-align:center;margin:14px 0 6px;font-size:14px">${verdict}</p><button class="btn" data-close>Fechar</button></div>`)}
+  const nA=S.acts.length,wA=S.acts.filter(a=>a.win).length,nB=+o.workouts||0,wB=+o.wins||0,cur=seasonId(),me=esc(S.name||'Você'),him=esc(o.nick||'Jogador');
+  const G=[['Nível e pontos',[['Nível',T.l,+o.lvl||1,v=>v,v=>v+' '+(v===1?'nível':'níveis')],['Pontos',T.elo,+o.elo||0,fmt,v=>fmt(v)+' pts'],['XP na season',seasonStats(cur).xp,o.season===cur?+o.season_xp||0:0,fmt,v=>fmt(v)+' XP']]],
+   ['Treino',[['Treinos',nA,nB,v=>v,v=>v+' '+(v===1?'treino':'treinos')],['Vitórias',wA,wB,v=>v,v=>v+' '+(v===1?'vitória':'vitórias')],['Taxa de vitórias',nA?Math.round(wA/nA*100):0,nB?Math.round(wB/nB*100):0,v=>v+'%',v=>v+'%'],['Melhor rating',Math.max(0,...S.acts.map(a=>a.rating||0)),+o.best_rating||0,v=>v?(+v).toFixed(2):'--',v=>(+v).toFixed(2)]]],
+   ['Constância',[['Km corridos',+sumK(S.acts),+o.km||0,v=>dec(v),v=>dec(v)+' km'],['Sequência',streak(),+o.streak||0,v=>v+'d',v=>v+' '+(v===1?'dia':'dias')]]]];
+  let my=0,th=0,close=null;const all=G.flatMap(g=>g[1]);
+  all.forEach(([l,a,b,f,d])=>{if(a>b)my++;else if(b>a)th++;if(b>a){const gap=(b-a)/Math.max(b,1);if(!close||gap<close.gap)close={l,gap,txt:d(b-a)}}});
+  const row=([l,a,b,f,d])=>{const t=(a+b)||1,wa=a>b,wb=b>a,pa=a+b?a/t*100:50;
+    return `<div class="cmr"><div class="cmv"><span class="${wa?'win me':''}">${f(a)}</span><span class="cml">${l}</span><span class="${wb?'win him':''}">${f(b)}</span></div>
+     <div class="cmbar"><i class="a" style="width:${pa}%"></i><i class="b" style="width:${100-pa}%"></i><em></em></div>
+     <div class="cmd">${wa?`<span class="me">+${d(a-b)} pra você</span>`:wb?`<span class="him">faltam ${d(b-a)}</span>`:'<span>empatado</span>'}</div></div>`};
+  const lead=my>th?`<b class="me">Você está na frente</b>`:my<th?`<b class="him">${him} está na frente</b>`:'<b>Empate técnico</b>';
+  sheet(`<div class="cmp" style="text-align:left">
+   <div class="cmhd"><div class="cmp1">${avaHTML(58,S.frame,S.photo,S.name)}<b>${me}</b><small>Nível ${T.l}</small></div>
+    <div class="cmsc"><div><span class="me">${my}</span><i>×</i><span class="him">${th}</span></div><small>categorias</small></div>
+    <div class="cmp1">${avaHTML(58,o.frame,o.photo,o.nick)}<b>${him}</b><small>Nível ${+o.lvl||1}</small></div></div>
+   <p class="cmlead">${lead}${all.length-my-th?` · ${all.length-my-th} empate${all.length-my-th>1?'s':''}`:''}</p>
+   ${close?`<div class="cmtip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/></svg><div><b>Mais perto de virar: ${esc(close.l.toLowerCase())}</b><small>Faltam ${close.txt} pra passar ${him}.</small></div></div>`:''}
+   ${G.map(([g,R])=>`<div class="cmg">${g}</div>${R.map(row).join('')}`).join('')}
+   ${th>=my?`<button class="btn" id="cmpGo">Treinar agora</button>`:''}<button class="btn g" data-close>Fechar</button></div>`);
+  if($('cmpGo'))$('cmpGo').onclick=()=>{closeSheet();closePv();go('play')}}
 $('bellBtn').onclick=()=>openNotifs('n');$('socBtn').onclick=()=>go('soc');
 (()=>{const b=$('dlBtn');if(!b||STANDALONE)return;b.style.display='';b.onclick=()=>{if(BIP){BIP.prompt();BIP.userChoice.then(r=>{BIP=null;if(r.outcome==='accepted'){S.instDone=true;save();b.style.display='none'}renderInst()})}else instSheet()}})();
 addEventListener('appinstalled',()=>{S.instDone=true;save();if($('dlBtn'))$('dlBtn').style.display='none'});
