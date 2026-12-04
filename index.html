@@ -710,6 +710,8 @@ input[type=checkbox]:checked{background:var(--or);border-color:var(--or)}
 input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
 html.light input[type=checkbox]{border-color:#c7c7cc;background:#fff}
 textarea{resize:none}
+.nload{display:flex;align-items:center;gap:10px;padding:18px 14px;border-radius:14px;background:var(--c2);color:var(--mut);font-size:14px;margin:10px 0}.nload i{width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--or);border-radius:50%;animation:spin .8s linear infinite;flex:none}
+.nadj{margin:12px 0 0}.nadj summary{font-size:14px;color:var(--or);font-weight:600;min-height:0;padding:6px 0}.nadj .micw{margin-top:8px}
 html.light #eloCard{clip-path:none;border-radius:20px;background:#fff!important}html.light #eloCard::before{display:none}html.light #eloCard::after{inset:0;border-radius:20px;clip-path:none}
 .mchips{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px}.mch{justify-content:center;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}
 .tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:40px}
@@ -2773,17 +2775,23 @@ function coachKg(name){const L=S.acts.filter(a=>a.type==='gym'&&a.label===name).
   if(prev&&prev.win===false&&kgOf(prev)===k)return{kg:Math.max(0,Math.round((k-2.5)/2.5)*2.5),why:'travou 2 vezes, −2,5 kg pra pegar ritmo'};return{kg:k,why:'segura a carga até completar todas as séries'}}
 function gymLoadTxt(name){if(isPrem()){const c=coachKg(name);if(c)return ` · <b style="color:#e2b85c">🧠 ${dec(outKg(c.kg),1)} ${IMP?'lb':'kg'}</b> <span style="opacity:.8">(${c.why})</span>`}return ' · carga '+(S.prs[name]?dec(Math.round(S.prs[name]*.85/2.5)*2.5,1)+' kg':'você escolhe')}
 /* Nutricionista */
-function nutriSheet(){if(!isPrem())return openPrem();const C=calcBody();if(!C)return toast('Complete o perfil (peso e altura) primeiro.');const F=foodTot(TODAY()),fk=Math.max(0,C.meta-F.k),fp=Math.max(0,C.prot-Math.round(F.p));let meal=mealNow();
-  const draw=(res)=>{sheet(`<div style="text-align:left"><div class="lk" style="color:#e2b85c">🍽️ Nutricionista de bolso</div><h2 style="margin:8px 0">O que eu como agora?</h2>
-   <div class="nleft"><div><b>${fmt(fk)}</b><small>kcal que faltam</small></div><div><b>${fp} g</b><small>proteína que falta</small></div></div>
-   ${mealChips().replace(/data-fmeal/g,'data-nm')}<label for="nPref">Tem alguma coisa em casa ou algo que você não come? (opcional)</label><div class="micw"><textarea id="nPref" rows="2" placeholder="Ex.: tenho frango, arroz e ovo; não como peixe"></textarea><button type="button" class="micb" data-mic="nPref" aria-label="Falar">🎙️</button></div>
-   <button class="btn pgold" id="nGo">Sugerir refeições</button><div id="nRes">${res||''}</div><p class="sm" style="font-size:11px">Sugestões automáticas. Não substituem um nutricionista.</p><button class="btn g" data-close>Fechar</button></div>`);
-   document.querySelectorAll('[data-nm]').forEach(b=>{b.classList.toggle('on',b.dataset.nm===meal);b.onclick=()=>{meal=b.dataset.nm;document.querySelectorAll('[data-nm]').forEach(x=>x.classList.toggle('on',x===b))}});
-   $('nGo').onclick=async()=>{$('nGo').disabled=true;$('nGo').textContent='Pensando…';const ml=(MEALS.find(m=>m[0]===meal)||MEALS[1])[1];
-     try{const j=await ai('nutri',null,`Refeição: ${ml}. Faltam ${fk} kcal e ${fp} g de proteína para as metas de hoje. ${$('nPref').value.trim()}`);const O=(j.opcoes||[]).slice(0,3);
-       $('nRes').innerHTML=O.length?O.map((o,i)=>{const k=o.itens.reduce((t,x)=>t+(+x.kcal||0),0),p=o.itens.reduce((t,x)=>t+(+x.prot||0),0);return `<div class="nopt"><div class="hd"><b>${esc(o.titulo||'Opção '+(i+1))}</b><span class="sm" style="margin:0">${fmt(k)} kcal · ${Math.round(p)} g prot</span></div><div class="sm" style="margin:4px 0">${o.itens.map(x=>esc(x.nome)+' '+fmt(x.gramas)+' g').join(' · ')}</div>${o.dica?`<div class="sm" style="margin:0;color:var(--ink)">💡 ${esc(o.dica)}</div>`:''}<button class="btn g" data-nadd="${i}" style="margin:8px 0 0">Comi isso: registrar</button></div>`}).join(''):'<p class="sm">Não veio sugestão. Tenta de novo.</p>';
-       document.querySelectorAll('[data-nadd]').forEach(b=>b.onclick=()=>{const o=O[+b.dataset.nadd];o.itens.forEach(x=>pushFood({n:x.nome,q:fmt(x.gramas)+' g · IA',k:Math.round(+x.kcal||0),p:+x.prot||0,m:meal}));recheckClaims();closeSheet();after();snack('🍽️ Refeição registrada!')})}
-     catch(e){$('nRes').innerHTML=`<p class="sm" style="color:var(--rd)">${esc(aiErr(e))}</p>`}$('nGo').disabled=false;$('nGo').textContent='Sugerir de novo'}};draw()}
+function nutriSheet(){if(!isPrem())return openPrem();const C=calcBody();if(!C)return toast('Complete o perfil (peso e altura) primeiro.');const F=foodTot(TODAY()),fk=Math.max(0,C.meta-F.k),fp=Math.max(0,C.prot-Math.round(F.p));let meal=mealNow(),O=[];
+  const tgt=()=>{const k=MEALS.findIndex(m=>m[0]===meal),left=Math.max(1,MEALS.length-Math.max(0,k));return{k:Math.round(fk/left/10)*10,p:Math.round(fp/left)}};
+  const head=()=>{const t=tgt();return `<div><b>${fmt(t.k)}</b><small>kcal nessa refeição</small></div><div><b>${t.p} g</b><small>proteína nessa refeição</small></div>`};
+  sheet(`<div style="text-align:left"><h2 style="margin:2px 0 4px">Nutricionista de bolso</h2><p class="sm" style="margin:0 0 12px">Sugestões pro que falta hoje: ${fmt(fk)} kcal e ${fp} g de proteína.</p>
+   ${mealChips().replace(/data-fmeal/g,'data-nm')}<div class="nleft" id="nHead">${head()}</div>
+   <div id="nRes"></div>
+   <details class="nadj"><summary>Ajustar: o que tem em casa ou o que você não come</summary><div class="micw"><textarea id="nPref" rows="2" placeholder="Ex.: tenho frango, arroz e ovo; não como peixe"></textarea><button type="button" class="micb" data-mic="nPref" aria-label="Falar">🎙️</button></div></details>
+   <button class="btn g" id="nGo">Outras sugestões</button><p class="sm" style="font-size:11px;text-align:center">Sugestões automáticas. Não substituem um nutricionista.</p><button class="btn g" data-close>Fechar</button></div>`);
+  const run=async()=>{const t=tgt(),ml=(MEALS.find(m=>m[0]===meal)||MEALS[1])[1],pref=$('nPref').value.trim();$('nHead').innerHTML=head();$('nGo').disabled=true;
+    $('nRes').innerHTML='<div class="nload"><i></i>Pensando em opções pro seu '+esc(ml.toLowerCase())+'…</div>';
+    try{const j=await ai('nutri',null,`Refeição: ${ml}. Meta desta refeição: cerca de ${t.k} kcal e ${t.p} g de proteína (no dia ainda faltam ${fk} kcal e ${fp} g de proteína). ${pref||'A pessoa não disse o que tem em casa: sugira opções comuns, baratas e fáceis de achar no Brasil.'}`);O=(j.opcoes||[]).slice(0,3);
+      if(!$('nRes'))return;
+      $('nRes').innerHTML=O.length?O.map((o,i)=>{const k=o.itens.reduce((t,x)=>t+(+x.kcal||0),0),p=o.itens.reduce((t,x)=>t+(+x.prot||0),0);return `<div class="nopt"><div class="hd"><b>${esc(o.titulo||'Opção '+(i+1))}</b><span class="sm" style="margin:0">${fmt(k)} kcal · ${Math.round(p)} g prot</span></div><div class="sm" style="margin:4px 0">${o.itens.map(x=>esc(x.nome)+' '+fmt(x.gramas)+' g').join(' · ')}</div>${o.dica?`<div class="sm" style="margin:0;color:var(--ink)">${esc(o.dica)}</div>`:''}<button class="btn g" data-nadd="${i}" style="margin:8px 0 0">Comi isso: registrar</button></div>`}).join(''):'<p class="sm">Não veio sugestão. Toque em "Outras sugestões".</p>';
+      document.querySelectorAll('[data-nadd]').forEach(b=>b.onclick=()=>{const o=O[+b.dataset.nadd];o.itens.forEach(x=>pushFood({n:x.nome,q:fmt(x.gramas)+' g · IA',k:Math.round(+x.kcal||0),p:+x.prot||0,m:meal}));recheckClaims();closeSheet();after();snack('Refeição registrada!')})}
+    catch(e){if($('nRes'))$('nRes').innerHTML=`<p class="sm" style="color:var(--rd)">${esc(aiErr(e))}</p>`}if($('nGo'))$('nGo').disabled=false};
+  document.querySelectorAll('[data-nm]').forEach(b=>{b.classList.toggle('on',b.dataset.nm===meal);b.onclick=()=>{meal=b.dataset.nm;document.querySelectorAll('[data-nm]').forEach(x=>x.classList.toggle('on',x===b));run()}});
+  $('nGo').onclick=run;run()}
 /* Voz */
 let MIC=null;
 async function micDictate(id,btn){if(MIC){MIC.stop();return}
