@@ -297,6 +297,7 @@ html.light .ov{background:#000;color:#f4f4f4}
 .plbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--ln);background:var(--c2);color:var(--ink);font:900 16px system-ui;cursor:pointer;flex:none}.plbtn:hover{border-color:var(--or)}
 .xban{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--c2);cursor:pointer}.xban input{width:18px;height:18px;min-height:0;accent-color:var(--or)}
 .xsr{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px;align-items:center;margin:4px 0 10px;font-size:13px;font-weight:800}.xsr .stp input{font-size:17px;height:40px;min-height:40px}.xsr .stp button{width:36px}
+@media(hover:hover) and (pointer:fine){.gchips{flex-wrap:wrap;overflow:visible}.tabs,.scar,.plrow{cursor:grab}.tabs.drag,.scar.drag,.plrow.drag{cursor:grabbing;user-select:none}}
 @media(min-width:1024px){.tmmodes{grid-template-columns:1fr 1fr;gap:0 16px}}
 @media(min-width:1024px){.plrow{margin:0 0 16px;padding:2px 0 4px;flex-wrap:wrap}.plc{flex:0 0 170px}.exgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
 @media(min-width:1024px){
@@ -2076,6 +2077,12 @@ function tmPhoto(f){if(!f)return;if(!S.sb){toast('Crie sua conta pra usar a leit
       if(!(km>0)||!(min>0)){$('pmsg').textContent='Coloca a distância e o tempo.';return}if(min<3||min>240||km/(min/60)>20){$('pmsg').textContent='Esses números não batem (velocidade impossível).';return}
       const kc=num($('pc').value)||Math.round(W()*km*(1+inc*.05));S.tmHashes=(S.tmHashes||[]).concat(hs).slice(-60);
       thumb(f,200,ph=>{closeSheet();commit({type:'tm',label:`Esteira ${dec(km,2)} km`,km,min,inc,ph,base:runBase(km,min)*.85*(1+inc*.02)*.9,kcal:Math.round(kc),ver:true,info:`${dec(min,0)} min · incl ${dec(inc,0)}% · pace ${paceStr(min/km)} · por foto${j.km?' (IA)':''}`})})}})}
+
+/* rolar faixas horizontais no PC: roda do mouse e arrastar */
+(()=>{const SEL='.tabs,.scar,.plrow,.gchips';document.addEventListener('wheel',e=>{const el=e.target.closest&&e.target.closest(SEL);if(!el||el.scrollWidth<=el.clientWidth+2||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;el.scrollLeft+=e.deltaY;e.preventDefault()},{passive:false});
+  let D=null;document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const el=e.target.closest&&e.target.closest(SEL);if(!el||el.scrollWidth<=el.clientWidth+2)return;D={el,x:e.clientX,s:el.scrollLeft,m:false}});
+  document.addEventListener('pointermove',e=>{if(!D)return;const dx=e.clientX-D.x;if(Math.abs(dx)>5){D.m=true;D.el.classList.add('drag')}if(D.m)D.el.scrollLeft=D.s-dx});
+  document.addEventListener('pointerup',()=>{if(!D)return;const m=D.m,el=D.el;el.classList.remove('drag');D=null;if(m){const k=e=>{e.stopPropagation();e.preventDefault()};document.addEventListener('click',k,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',k,{capture:true}),50)}})})();
 const CH={id:null,last:0,t:null,day:''};
 async function openChat(id){if(!S.sb)return;CH.id=id;CH.last=0;CH.day='';const[p]=await profs([id]);
   $('chH').innerHTML=`<div data-pl2="${esc(id)}" style="display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer">${avaHTML(34,p.frame,p.photo,p.nick)}<b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.nick||'Jogador')}</b></div>`;
