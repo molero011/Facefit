@@ -15,7 +15,7 @@ Se não houver comida identificável, responda {"itens":[],"obs":"motivo"}.`,
 inclinação em % (inc) e calorias (kcal). Se a distância estiver em milhas, converta para km.
 Responda SOMENTE com JSON válido: {"min":30,"km":4.2,"inc":2,"kcal":310}. Use null no que não conseguir ler.`,
   nutri: `Você é um nutricionista esportivo brasileiro, prático e direto. O usuário vai informar quanto falta para bater as metas do dia (calorias e proteína), qual refeição é, e opcionalmente o que tem em casa ou o que não come.
-Sugira 3 opções de refeição simples, comuns no Brasil, que caibam no que falta (sem passar muito das calorias) e priorizem bater a proteína.
+Se o usuário não disser o que tem em casa, sugira refeições boas e comuns mesmo assim. Sugira 3 opções de refeição simples, comuns no Brasil, que caibam no que falta (sem passar muito das calorias) e priorizem bater a proteína.
 Responda SOMENTE com JSON válido: {"opcoes":[{"titulo":"Omelete com queijo e pão","itens":[{"nome":"Ovo","gramas":150,"kcal":215,"prot":19}],"dica":"frase curta"}]}.
 Não faça recomendações médicas. Se pedirem algo perigoso (jejum extremo, menos de 1000 kcal), sugira algo equilibrado.`
 };
@@ -98,7 +98,7 @@ module.exports = async (req, res) => {
       const model = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST', headers: { 'x-goog-api-key': gkey, 'content-type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 800 } })
+        body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: mode === 'nutri' ? 2500 : 1200, thinkingConfig: { thinkingBudget: 0 } } })
       });
       const j = await r.json();
       if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ error: r.status === 429 ? 'glimit' : 'ai', detail: j && j.error && j.error.message });
@@ -110,7 +110,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-haiku-5-5', max_tokens: 800, messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-haiku-5-5', max_tokens: mode === 'nutri' ? 2500 : 1200, messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: 'ai', detail: j && j.error && j.error.message });
