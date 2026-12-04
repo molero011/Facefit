@@ -300,7 +300,7 @@ html.light .ov{background:#000;color:#f4f4f4}
 @media(hover:hover) and (pointer:fine){.gchips{flex-wrap:wrap;overflow:visible}.tabs,.scar,.plrow{cursor:grab}.tabs.drag,.scar.drag,.plrow.drag{cursor:grabbing;user-select:none}}
 
 .dietc{border-color:#3a1a00;background:radial-gradient(130% 140% at 100% 0%,#22120a,#111 60%)}html.light .dietc{background:radial-gradient(130% 140% at 100% 0%,#fff1e6,#fff 60%);border-color:#ffd2b5}
-.dstk{font-size:12px;font-weight:800;color:#ff7a1a;background:#2a1408;border-radius:20px;padding:4px 9px}html.light .dstk{background:#ffe8d8}
+.dietc .hd:has(> span:empty:only-child){display:none}.dstk{font-size:12px;font-weight:800;color:#ff7a1a;background:#2a1408;border-radius:20px;padding:4px 9px}html.light .dstk{background:#ffe8d8}
 .drings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 6px}.dring{display:flex;flex-direction:column;align-items:center;position:relative}.dring svg{display:block}.drv{position:absolute;top:0;height:72px;display:grid;place-items:center;font-weight:900;font-size:14px}.dring.ok .drv{color:var(--gr);font-size:22px}.dring.ok svg{filter:drop-shadow(0 0 6px rgba(50,215,75,.35))}
 .dring b{font-size:15px;margin-top:6px}.dring small{font-size:11px;color:var(--mut);text-align:center}
 .dlate{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#2a1a00;border:1px solid #5a3a00;color:#ffc800;font-size:13px}html.light .dlate{background:#fff6d6;border-color:#f5d56b;color:#9a6b00}
@@ -2127,13 +2127,13 @@ function mealChips(){const cur=FM.meal||mealNow();return `<div class="mchips">${
 function ring(v,max,col,lab,val,unit,over){const p=max?Math.min(1,v/max):0,r=30,C=2*Math.PI*r,ok=max&&v>=max*(over?.88:1),bad=over&&max&&v>max*1.12;const c=bad?'var(--rd)':col;
   return `<div class="dring${ok&&!bad?' ok':''}"><svg viewBox="0 0 72 72" width="72" height="72"><circle cx="36" cy="36" r="${r}" fill="none" stroke="${col}" stroke-opacity=".18" stroke-width="8"/><circle cx="36" cy="36" r="${r}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 36 36)"/></svg><div class="drv">${ok&&!bad?'✓':Math.round(p*100)+'%'}</div><b>${val}</b><small>${lab}${unit?' · '+unit:''}</small></div>`}
 function dietStreak(){let n=0,d=TODAY();if(!(S.food[d]||[]).length)d=addDays(d,-1);while((S.food[d]||[]).length){n++;d=addDays(d,-1)}return n}
-function dietLate(){const h=new Date().getHours()+new Date().getMinutes()/60,F=S.food[TODAY()]||[];for(const m of [MEALS[1],MEALS[3]])if(h>=m[3][1]-(m[0]==='jantar'?2:0)&&!F.some(f=>mealOf(f)===m[0]))return m;return null}
+function dietLate(){const h=new Date().getHours()+new Date().getMinutes()/60,F=S.food[TODAY()]||[],has=k=>F.some(f=>mealOf(f)===k);if(h>=15&&h<18.5&&!has('almoco'))return MEALS[1];if(h>=21&&!has('jantar'))return MEALS[3];return null}
 function dietTopHTML(big){const C=calcBody(),td=TODAY();if(!C)return `<div class="lbl">Dieta de hoje</div><p class="sm">Complete o perfil (idade, altura e peso) pra gente calcular suas metas.</p>`;
   const F=foodTot(td),wa=S.water[td]||0,L=S.food[td]||[],stk=dietStreak(),late=dietLate();
   const xpLeft=FIXED.filter(m=>!S.claimed['d|'+td+'|'+m[0]]).reduce((t,m)=>t+m[3],0);
   const wv=IMP?Math.round(wa*.033814)+' oz':dec(wa/1000)+' L',wm=IMP?Math.round(C.agua*.033814)+' oz':dec(C.agua/1000)+' L';
   const meals=MEALS.map(m=>{const it=L.filter(f=>mealOf(f)===m[0]),k=it.reduce((t,f)=>t+f.k,0);return `<button class="dml${it.length?' ok':''}${late&&late[0]===m[0]?' late':''}" data-food="${m[0]}"><span>${it.length?'✓':m[2]}</span><b>${m[1].replace(' da manhã','')}</b><small>${it.length?fmt(k)+' kcal':'registrar'}</small></button>`}).join('');
-  return `<div class="hd"><div class="lbl" style="color:var(--or)">Dieta de hoje</div>${stk>1?`<span class="dstk">🔥 ${stk} dias registrando</span>`:''}</div>
+  return `<div class="hd">${big?'<div class="lbl" style="color:var(--or)">Dieta de hoje</div>':'<span></span>'}${stk>1?`<span class="dstk">🔥 ${stk} dias registrando</span>`:''}</div>
    <div class="drings">${ring(F.k,C.meta,'#ff7a1a','calorias',fmt(F.k),'de '+fmt(C.meta),1)}${ring(F.p,C.prot,'#a78bfa','proteína',Math.round(F.p)+' g','de '+C.prot+' g')}${ring(wa,C.agua,'#3fc3ff','água',wv,'de '+wm)}</div>
    ${late?`<div class="dlate">⏰ Ainda falta registrar o <b>${late[1].toLowerCase()}</b></div>`:''}
    <div class="dmeals">${meals}</div>
