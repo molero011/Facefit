@@ -170,6 +170,12 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 .dmcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}.dmcal s{text-decoration:none;text-align:center;font:600 11px var(--ff);color:var(--mut)}.dmcal i{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font:600 12px var(--fn,var(--ff));font-style:normal;background:var(--c2);color:var(--mut)}.dmcal i.v-1{opacity:.35}.dmcal i.v1{background:color-mix(in srgb,#f59e0b 22%,var(--c2));color:var(--ink)}.dmcal i.v2{background:color-mix(in srgb,var(--gr) 30%,var(--c2));color:var(--ink)}.dmcal i.v3{background:var(--gr);color:#04220f}
 .dmst{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.dmst div{background:var(--c2);border-radius:12px;padding:10px}.dmst b{display:block;font:700 22px var(--fn,var(--ff))}.dmst small{font-size:12px;color:var(--mut)}.dmk{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 4px 0 8px;vertical-align:0}.dmk.v3{background:var(--gr)}.dmk.v2{background:color-mix(in srgb,var(--gr) 40%,var(--c3))}.dmk.v1{background:#f59e0b}
 .pnw{text-align:left}.pnh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--ln)}.pnh span{font:800 22px var(--fd,var(--ff))}.pnh b{font:600 13px var(--fn,var(--ff));color:var(--mut);letter-spacing:.04em}.pns{margin:14px 0 0}.pnt{font:800 12.5px var(--ff);letter-spacing:.08em;color:var(--or)}.pns ul{margin:6px 0 0;padding:0 0 0 16px}.pns li{font-size:15px;line-height:1.45;margin:4px 0;color:var(--ink)}.pns li::marker{color:var(--mut)}.pnw .btn{margin-top:18px}
+html.light .howst{background:radial-gradient(120% 90% at 50% 20%,#ffffff,#eef0f3 75%);border-color:#e2e3e8}
+html.light .howst .r-body,html.light .howst .r-head{stroke:#1d1d22}html.light .howst .r-head{fill:#1d1d22;stroke:none}html.light .howst .r-far{stroke:#a9abb3}html.light .howst .r-farHi{stroke:#f3a27c}
+html.light .howst .r-eqB{stroke:#c3c5cc}html.light .howst .r-eqBFill{fill:#dfe1e6;stroke:#c9cbd2}html.light .howst .r-eqF{stroke:#7d7f88}html.light .howst .r-eqFill{fill:#f6f6f8;stroke:#7d7f88}
+html.light .howst .r-sh{opacity:.12}html.light .howst .r-hiG{stroke-opacity:.16}html.light .howst stop{stop-color:#000}
+html.light .howcue{color:#111;text-shadow:none;border-top-color:#e2e3e8}html.light .howsp{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.1);color:#333}html.light .howsp.on{background:#ff5a1f;color:#fff;border-color:#ff5a1f}
+.wkd span .rmini,.wkt .exi .rmini{display:block}
 .mmode{margin:2px 0 10px}.mmode .seg button{display:flex;align-items:center;justify-content:center;gap:7px}.mmode .seg button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mmode .seg button:disabled{opacity:.35}.mmode .seg button.on{color:var(--or)}.mmode p{margin:8px 2px 0;font-size:12.5px;display:flex;align-items:center;gap:6px}.mlk{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
 .seg{display:flex;background:var(--c2);border:1px solid var(--ln);border-radius:12px;padding:4px;gap:4px}.seg button{flex:1;background:none;border:0;color:var(--mut);font:800 14px var(--ff);border-radius:9px;min-height:42px}.seg button.on{background:var(--c3);color:var(--ink)}
 /* stats */
@@ -1127,7 +1133,7 @@ html.light #splash{--bg:#f2f2f4;--neu:#16110d;background:radial-gradient(120% 70
    ou ângulos absolutos (FK). Entre poses o alvo é interpolado em coordenadas polares a partir do ombro/quadril,
    e quando o alvo não se mexe (mão no chão, pé no chão) ele fica cravado. Os ossos nunca esticam. */
 (function(G){
-const D=Math.PI/180,B={tl:18.5,tu:18.5,nk:4,hr:8,ua:24,fa:23,th:30,sh:29,ft:9};
+const D=Math.PI/180,B={tl:18.5,tu:18.5,nk:3,hr:8,ua:24,fa:23,th:30,sh:29,ft:9};
 const dir=(a,l)=>[Math.cos(a*D)*l,Math.sin(a*D)*l],add=(p,v)=>[p[0]+v[0],p[1]+v[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
 const lerp=(a,b,t)=>a+(b-a)*t,lp=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
 const ang=v=>Math.atan2(v[1],v[0])/D,len=v=>Math.hypot(v[0],v[1]);
@@ -1167,13 +1173,14 @@ function build(X){if(X._R)return X._R;const R=X.keys.map(k=>resolve(k,X));let tt
 function at(X,time){const{R,seg,T}=build(X);let t=((time%T)+T)%T;for(const s of seg){if(t<s.t0+s.h+s.d){const A=R[s.i],Bk=R[(s.i+1)%R.length];
   if(t<s.t0+s.h)return{J:pose(X,A,A,0),i:s.i,u:0,hold:1};const u=(t-s.t0-s.h)/s.d;return{J:pose(X,A,Bk,ease[s.e](u)),i:s.i,u,hold:0}}}return{J:pose(X,R[0],R[0],0),i:0,u:0}}
 const f=n=>n.toFixed(1),M=p=>`M${f(p[0])} ${f(p[1])}`,Lt=p=>`L${f(p[0])} ${f(p[1])}`;
-function segs(J){const o={tl:'',tu:''},tr=J,c=[2*tr.mid[0]-(tr.h[0]+tr.neck[0])/2,2*tr.mid[1]-(tr.h[1]+tr.neck[1])/2];
-  o.torso=`${M(tr.h)}Q${f(tr.mid[0])} ${f(tr.mid[1])} ${f(tr.neck[0])} ${f(tr.neck[1])}`;
+function segs(J){const o={},tr=J;
+  o.abs=M(tr.h)+Lt(tr.mid);o.chest=M(tr.mid)+Lt(tr.neck)+Lt(lp(tr.neck,tr.head,.6));
+  if(len(sub(tr.sN,tr.sF))>1)o.chest+=M(tr.sN)+Lt(tr.sF);if(len(sub(tr.hN,tr.hF))>1)o.pelvis=M(tr.hN)+Lt(tr.hF);
   for(const n of['aN','aF','lN','lF']){const l=J[n];o[n+'1']=M(l.r)+Lt(l.m);o[n+'2']=M(l.m)+Lt(l.e)+(n[0]==='l'?Lt(add(l.e,dir(l.f,B.ft))):'')}
   return o}
 /* grupos de desenho: atrás(eqB) · lado de lá(far) · corpo · destaque · cabeça · equipamento da frente */
-const NAMES={uaN:'aN1',faN:'aN2',uaF:'aF1',faF:'aF2',thN:'lN1',shN:'lN2',thF:'lF1',shF:'lF2',torso:'torso'};
-function frame(X,time){const{J,i,u,hold}=at(X,time),S=segs(J),hi=new Set((X.hi||[]).map(n=>NAMES[n])),g={eqB:'',far:'',farHi:'',body:'',hi:'',eqF:'',eqFill:'',eqBFill:''};
+const NAMES={uaN:['aN1'],faN:['aN2'],uaF:['aF1'],faF:['aF2'],thN:['lN1'],shN:['lN2'],thF:['lF1'],shF:['lF2'],torso:['abs','chest'],chest:['chest'],abs:['abs']};
+function frame(X,time){const{J,i,u,hold}=at(X,time),S=segs(J),hi=new Set((X.hi||[]).flatMap(n=>NAMES[n]||[])),g={eqB:'',far:'',farHi:'',body:'',hi:'',eqF:'',eqFill:'',eqBFill:''};
   const far=X.front?[]:['aF1','aF2','lF1','lF2'];
   for(const k in S){if(!S[k])continue;const isFar=far.includes(k),h=hi.has(k);g[isFar?(h?'farHi':'far'):(h?'hi':'body')]+=S[k]}
   const k=X.keys[i];(X.props||[]).forEach(p=>{const r=p(J,time,{i,u,hold,k});if(r)for(const q in r)g[q]=(g[q]||'')+r[q]});
@@ -1185,11 +1192,11 @@ function svgShell(id,w,h){return`<svg viewBox="0 -20 240 190" ${w?`width="${w}" 
  <ellipse class="r-sh" cx="120" cy="${GROUND+1}" rx="34" ry="3.2" fill="#000" opacity=".55"/>
  <path class="r-eqBFill" fill="#1f1f24" stroke="#34343c" stroke-width="2" stroke-linejoin="round"/>
  <path class="r-eqB" fill="none" stroke="#3b3b44" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
- <path class="r-far" fill="none" stroke="#5c5c66" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
- <path class="r-farHi" fill="none" stroke="#9a4a22" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
- <path class="r-hiG" fill="none" stroke="#ff5a1f" stroke-opacity=".22" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+ <path class="r-far" fill="none" stroke="#6a6a75" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+ <path class="r-farHi" fill="none" stroke="#ff5a1f" stroke-opacity=".45" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+ <path class="r-hiG" fill="none" stroke="#ff5a1f" stroke-opacity=".14" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
  <path class="r-body" fill="none" stroke="#f2f2f4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
- <path class="r-hi" fill="none" stroke="#ff6a2b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+ <path class="r-hi" fill="none" stroke="#ff5a1f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
  <circle class="r-head" r="${B.hr}" fill="#f2f2f4"/>
  <path class="r-eqFill" fill="#26262c" stroke="#a7a7b2" stroke-width="2.2" stroke-linejoin="round"/>
  <path class="r-eqF" fill="none" stroke="#a7a7b2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1197,7 +1204,7 @@ function svgShell(id,w,h){return`<svg viewBox="0 -20 240 190" ${w?`width="${w}" 
 function paint(svg,F){const q=c=>svg.querySelector('.r-'+c);for(const c of['eqB','far','farHi','body','hi','eqF','eqFill','eqBFill'])q(c).setAttribute('d',F.g[c]||'');
   q('hiG').setAttribute('d',F.g.hi||'');const hd=F.J.head;q('head').setAttribute('cx',hd[0].toFixed(1));q('head').setAttribute('cy',hd[1].toFixed(1));
   const sh=q('sh'),gx=(F.J.lN.e[0]+F.J.lF.e[0]+F.J.h[0]+F.J.neck[0])/4,lift=Math.max(0,GROUND-6-Math.max(F.J.lN.e[1],F.J.lF.e[1],F.J.h[1]+(F.J.mid[1]>F.J.h[1]?0:0)));
-  sh.setAttribute('cx',gx.toFixed(1));sh.setAttribute('opacity',(.55*Math.max(.25,1-lift/30)).toFixed(2));sh.setAttribute('rx',(34*Math.max(.6,1-lift/60)).toFixed(1))}
+  sh.setAttribute('cx',gx.toFixed(1));sh.setAttribute('opacity',(.55*Math.max(.25,1-lift/30)).toFixed(2));const span=Math.abs(F.J.head[0]-(F.J.lN.e[0]+F.J.lF.e[0])/2);sh.setAttribute('rx',(Math.min(50,Math.max(22,span*.45))*Math.max(.6,1-lift/60)).toFixed(1))}
 G.RIGBUILD=build;G.RIG={B,GROUND,frame,build,svgShell,paint,at,dir,add,sub,len,ang,lp}
 })(typeof window!=='undefined'?window:globalThis);
 
@@ -1222,7 +1229,7 @@ const P={
 G.EXP=P;G.EXH={circ,line,rect,poly};
 const EX={};
 /* ───────── AGACHAMENTO (sem peso) ───────── */
-const STAND={h:[118,88],t:[-90,-90],aN:[94,92],aF:[86,90],lN:{k:[121,147]},lF:{k:[116,147]}};
+const STAND={h:[118,88],t:[-90,-90],aN:[100,96],aF:[96,94],lN:{k:[123,147]},lF:{k:[115,147]}};
 const st=o=>Object.assign({},STAND,o);
 EX.squat={hi:['thN','thF'],gc:147,
  keys:[
@@ -1245,7 +1252,7 @@ EX.pushd={hi:['uaN','faN'],props:[J=>({eqF:diamond(J).hi2})],
  tip:'Bem mais difícil que a normal. Pode fazer de joelho no começo.'};
 /* ───────── ABDOMINAL ───────── */
 const CR=(t1,o)=>Object.assign({h:[118,141],t:[180,t1],n:t1+(t1>180?8:0),lN:{k:[150,147]},lF:{k:[147,147]},aN:[-16,-12],aF:[-19,-15]},o);
-EX.crunch={hi:['torso'],gc:147,props:[P.mat(40,200)],
+EX.crunch={hi:['abs'],gc:147,props:[P.mat(40,200)],
  keys:[CR(180,{aN:[-3,0],aF:[-5,-2],hold:.3,d:.75,c:'Sobe o tronco até o meio',s:1}),CR(222,{hold:.35,d:.85,c:'Desce devagar',s:2})],
  steps:['Deita de barriga pra cima, joelhos dobrados e pés no chão.','Contrai a barriga e tira as costas do chão até a metade, braços indo em direção aos joelhos.','Desce devagar, sem largar o corpo.'],
  tip:'Não puxa o pescoço. A força vem da barriga, olhar pro teto.'};
@@ -1300,14 +1307,14 @@ EX.lunge={hi:['thN','thF'],gc:147,
  steps:['Em pé, pés na largura do quadril.','Dá um passo grande pra frente e desce até o joelho de trás quase encostar no chão.','Empurra com o pé da frente e volta pra posição inicial.','Troca de perna. Cada descida conta 1.'],
  tip:'Tronco reto. O joelho da frente fica em cima do pé, não passa muito da ponta.'};
 /* ───────── ELEVAÇÃO DE PERNAS ───────── */
-const LR=(la,o)=>Object.assign({h:[118,141],t:[180,180],n:180,aN:[2,0],aF:[0,-2],lN:[la,la],lF:[la+2,la+2],fN:la-80,fF:la-80},o);
-EX.legraise={hi:['torso','thN'],props:[P.mat(40,200)],
+const LR=(la,o)=>Object.assign({h:[118,141],t:[180,180],n:180,aN:[6,6],aF:[5,5],lN:[la,la],lF:[la+2,la+2],fN:la-80,fF:la-80},o);
+EX.legraise={hi:['abs'],props:[P.mat(40,200)],
  keys:[LR(-6,{hold:.25,d:1.1,c:'Sobe as pernas esticadas',s:1}),LR(-88,{fN:-14,fF:-12,hold:.3,d:1.4,c:'Desce devagar sem encostar',s:2})],
  steps:['Deita de barriga pra cima, pernas esticadas e mãos do lado do corpo.','Sobe as pernas juntas e esticadas até apontarem pro teto.','Desce devagar e para pouco antes de encostar no chão.'],
  tip:'Lombar colada no chão o tempo todo. Se doer a lombar, dobra um pouco os joelhos.'};
 /* ───────── PRANCHA ───────── */
 const PK=(o)=>Object.assign({h:[98,129],t:[-8,-8],n:-12,aN:[90,0],aF:[90,-2],lN:{k:[42,141],b:-1},lF:{k:[39,142],b:-1},fN:78,fF:78},o);
-EX.plank={hi:['torso'],
+EX.plank={hi:['abs'],
  keys:[
   PK({h:[98,132],t:[-12,-12],lN:{k:[44,145],b:-1},lF:{k:[41,146],b:-1},fN:182,fF:182,hold:.6,d:.7,c:'Tira os joelhos do chão',s:0}),
   PK({hold:1.2,d:.01,c:'Segura: barriga dura, corpo reto',s:1}),
@@ -1320,7 +1327,7 @@ const rope=(J,time)=>{const T=.56,th=2*Math.PI*(((time-.28)%T+T)%T)/T,a=J.aN.e,b
   ay=cy+Math.cos(th)*((Math.cos(th)>0)?(152-cy):(cy-4)),bulge=8+10*Math.abs(Math.sin(th));
   const ky=ay+(ay-cy)*.3,c1=[a[0]+bulge,ky],c2=[b[0]-bulge,ky];
   return{[Math.sin(th)<0?'eqF':'eqB']:`M${f(a[0])} ${f(a[1])}C${f(c1[0])} ${f(ky)} ${f(c2[0])} ${f(ky)} ${f(b[0])} ${f(b[1])}`}};
-EX.rope={front:1,hi:['shN','shF'],gc:147,b:{aN:1,aF:-1,lN:1,lF:-1},props:[rope],
+EX.rope={front:1,hi:['shN','shF'],gc:147,b:{aN:1,aF:-1,lN:-1,lF:1},props:[rope],
  keys:[
   {h:[120,89],t:[-90,-90],aN:[62,-10],aF:[118,190],lN:{k:[126.5,146]},lF:{k:[113.5,146]},fN:20,fF:160,hold:0,d:.28,e:3,c:'Pulinhos baixos na ponta do pé',s:1},
   {h:[120,80],t:[-90,-90],aN:[64,-6],aF:[116,186],lN:{k:[126.5,137]},lF:{k:[113.5,137]},fN:62,fF:118,hold:0,d:.28,e:4,c:'Pulinhos baixos na ponta do pé',s:1}],
@@ -1332,17 +1339,17 @@ const benchFlat=()=>({eqBFill:rect(54,113,98,7,3),eqB:line([66,120],[66,150])+li
 const LYING={h:[128,106],t:[180,180],n:180,lN:{k:[165,147]},lF:{k:[160,147]},fN:4,fF:4};
 const ly=o=>Object.assign({},LYING,o);
 /* Supino reto */
-EX['Supino reto']={hi:['torso','uaN'],props:[benchFlat,P.plate('aN',12)],
+EX['Supino reto']={hi:['chest'],props:[benchFlat,P.plate('aN',12)],
  keys:[ly({aN:{k:[93,60]},aF:{k:[91,61]},hold:.35,d:1.2,c:'Desce a barra até o meio do peito',s:1}),ly({aN:{k:[101,95]},aF:{k:[99,96]},hold:.2,d:.9,c:'Empurra pra cima',s:2})],
  steps:['Deita no banco com os olhos embaixo da barra, pés firmes no chão. Pega a barra um pouco mais aberto que os ombros.','Desce a barra controlando até encostar de leve no meio do peito.','Empurra pra cima até esticar os braços.'],
  tip:'Escápulas encaixadas (ombro pra trás e pra baixo). Bumbum não sai do banco.'};
 /* Supino inclinado */
-const INC=-148,incBench=()=>{const h=[132,108],u=R.dir(INC,1),o=[-u[1]*-1,u[0]*-1],p=(b,k)=>[b[0]+o[0]*k,b[1]+o[1]*k];
-  const a=p(h,7),b=p([h[0]+u[0]*58,h[1]+u[1]*58],7),c=p(b,6),d=p(a,6);
+const INC=-138,incBench=()=>{const h=[132,108],u=R.dir(INC,1),o=[-u[1]*-1,u[0]*-1],p=(b,k)=>[b[0]+o[0]*k,b[1]+o[1]*k];
+  const a=p(h,7),b=p([h[0]+u[0]*56,h[1]+u[1]*56],7),c=p(b,9),d=p(a,9);
   return{eqBFill:poly([a,b,c,d])+'Z'+rect(116,113,48,7,3),eqB:line([150,120],[150,150])+line([100,108],[100,150])+line([92,150],[158,150])}};
-const INCP={h:[132,108],t:[INC,INC],n:INC,lN:{k:[170,147]},lF:{k:[165,147]},fN:4,fF:4};
-EX['Supino inclinado']={hi:['torso','uaN'],props:[incBench,P.plate('aN',12)],
- keys:[Object.assign({},INCP,{aN:{k:[103,42]},aF:{k:[101,43]},hold:.35,d:1.2,c:'Desce a barra na parte de cima do peito',s:1}),Object.assign({},INCP,{aN:{k:[111,77]},aF:{k:[109,78]},hold:.2,d:.9,c:'Empurra reto pra cima',s:2})],
+const INCP={h:[132,108],t:[INC,INC],n:INC+8,lN:{k:[170,147]},lF:{k:[165,147]},fN:4,fF:4};
+EX['Supino inclinado']={hi:['chest'],props:[incBench,P.plate('aN',12)],
+ keys:[Object.assign({},INCP,{aN:{k:[107,37]},aF:{k:[105,38]},hold:.35,d:1.2,c:'Desce a barra na parte de cima do peito',s:1}),Object.assign({},INCP,{aN:{k:[108,74]},aF:{k:[106,75]},hold:.2,d:.9,c:'Empurra reto pra cima',s:2})],
  steps:['Banco inclinado uns 30 a 45 graus. Costas e cabeça apoiadas, pés no chão.','Desce a barra até a parte de cima do peito, perto da clavícula.','Empurra reto pra cima, a barra passa por cima dos ombros.'],
  tip:'Trabalha mais a parte de cima do peito. Não arqueia demais as costas.'};
 /* Crucifixo / peck deck (de frente) */
@@ -1350,44 +1357,45 @@ const SEATF={h:[120,108],t:[-90,-90],lN:[75,92],lF:[105,88],sc:{lN:[.35,1],lF:[.
 const sf=o=>{const r=Object.assign({},SEATF,o);r.sc=Object.assign({},SEATF.sc,o.sc||{});return r};
 const seatF=()=>({eqBFill:rect(104,58,32,52,5)+rect(96,108,48,7,3),eqB:line([120,115],[120,150])+line([104,150],[136,150])});
 const pads=J=>{let o='';for(const n of['aN','aF']){const l=J[n],m=[(l.m[0]+l.e[0])/2,(l.m[1]+l.e[1])/2];o+=rect(m[0]-4.5,m[1]-14,9,28,4)}return{eqBFill:o}};
-EX['Crucifixo / peck deck']={front:1,th:0,hi:['torso'],props:[seatF,pads,()=>({eqB:line([62,8],[62,150])+line([178,8],[178,150])+line([62,8],[178,8])})],
- keys:[sf({aN:[0,-90],aF:[180,-90],hold:.3,d:1.1,c:'Fecha os braços na frente do peito',s:1}),sf({aN:[0,-90],aF:[180,-90],sc:{aN:[-.3,1],aF:[-.3,1]},hold:.35,d:1.2,c:'Abre devagar até sentir o peito alongar',s:2})],
+EX['Crucifixo / peck deck']={th:1,hi:['chest'],props:[()=>({eqBFill:rect(80,56,8,54,3)+rect(80,108,48,7,3),eqB:line([104,115],[104,150])+line([88,150],[120,150])}),J=>{const l=J.aN,m=[(l.m[0]+l.e[0])/2,(l.m[1]+l.e[1])/2];return{eqFill:rect(m[0]-4,m[1]-13,8,26,4)}}],
+ keys:[{h:[100,108],t:[-92,-92],aN:[0,-90],aF:[0,-90],sc:{aN:[-.2,1],aF:[-.2,1]},lN:[0,92],lF:[2,94],fN:5,fF:5,hold:.3,d:1.1,c:'Fecha os braços na frente do peito',s:1},
+  {h:[100,108],t:[-92,-92],aN:[0,-90],aF:[0,-90],sc:{aN:[1,1],aF:[1,1]},lN:[0,92],lF:[2,94],fN:5,fF:5,hold:.35,d:1.2,c:'Abre devagar até sentir o peito alongar',s:2}],
  steps:['Senta com as costas coladas no encosto. Antebraços nas almofadas, cotovelo na altura do ombro.','Fecha os braços na frente do peito, como se fosse abraçar uma árvore. Aperta o peito no final.','Volta abrindo devagar, sem deixar o peso bater.'],
  tip:'No crucifixo com halteres o movimento é o mesmo, deitado no banco.'};
 /* Crossover (de frente) */
 const PUL=[[24,22],[216,22]];
 const towers=()=>({eqB:line([18,4],[18,150])+line([222,4],[222,150])});
 const cables=J=>({eqB:line(PUL[0],J.aF.e)+line(PUL[1],J.aN.e),eqFill:circ(PUL[0],4)+circ(PUL[1],4)+circ(J.aN.e,3)+circ(J.aF.e,3)});
-EX.Crossover={front:1,hi:['torso'],b:{aN:-1,aF:1},props:[towers,cables],
+EX.Crossover={front:1,hi:['chest'],b:{aN:-1,aF:1},props:[towers,cables],
  keys:[
   {h:[120,88],t:[-90,-90],aN:[-14,-4],aF:[194,184],lN:{k:[130,147]},lF:{k:[110,147]},hold:.3,d:1,c:'Puxa os cabos pra baixo e junta as mãos',s:1},
-  {h:[120,88],t:[-90,-90],aN:{k:[124,86]},aF:{k:[116,86]},lN:{k:[130,147]},lF:{k:[110,147]},sc:{aN:[.85,.8],aF:[.85,.8]},hold:.35,d:1.1,c:'Volta abrindo devagar',s:2}],
+  {h:[120,88],t:[-90,-90],aN:{k:[124,92]},aF:{k:[116,92]},lN:{k:[130,147]},lF:{k:[110,147]},hold:.35,d:1.1,c:'Volta abrindo devagar',s:2}],
  steps:['Polias no alto. Pega uma alça em cada mão e dá um passo à frente, tronco levemente inclinado.','Puxa as mãos pra baixo e pra frente até se encontrarem na frente do quadril. Cotovelo levemente dobrado.','Volta abrindo devagar até sentir o peito alongar.'],
  tip:'O cotovelo fica travado no mesmo ângulo. Quem faz força é o peito, não o braço.'};
 /* Puxada frontal (de frente) */
 const pulldownBar=J=>{const a=J.aN.e,b=J.aF.e,c=[(a[0]+b[0])/2,(a[1]+b[1])/2];return{eqF:poly([[a[0]+9,a[1]+6],a,b,[b[0]-9,b[1]+6]]),eqB:line(c,[120,-16])}};
 const SEATP={h:[120,112],t:[-90,-90],lN:[75,92],lF:[105,88],sc:{lN:[.35,.85],lF:[.35,.85]},fN:10,fF:170};
 const sp=o=>{const r=Object.assign({},SEATP,o);r.sc=Object.assign({},SEATP.sc,o.sc||{});return r};
-EX['Puxada frontal']={front:1,hi:['torso'],b:{aN:1,aF:-1},props:[()=>({eqBFill:rect(96,112,48,7,3)+rect(102,118,36,6,3),eqB:line([120,124],[120,150])+line([104,150],[136,150])}),pulldownBar],
+EX['Puxada frontal']={front:1,hi:['chest'],b:{aN:1,aF:-1},props:[()=>({eqBFill:rect(96,112,48,7,3)+rect(102,118,36,6,3),eqB:line([120,124],[120,150])+line([104,150],[136,150])}),pulldownBar],
  keys:[sp({aN:{k:[159,32]},aF:{k:[81,32]},hold:.3,d:1,c:'Puxa a barra até a parte de cima do peito',s:1}),sp({aN:{k:[156,68]},aF:{k:[84,68]},hold:.3,d:1.2,c:'Sobe devagar até esticar os braços',s:2})],
  steps:['Senta com a coxa presa embaixo do apoio. Pega a barra bem aberta.','Puxa a barra até a parte de cima do peito, levando os cotovelos pra baixo e pra trás.','Sobe devagar até esticar os braços.'],
  tip:'Peito pra frente, sem jogar o corpo pra trás. Pensa em puxar com os cotovelos.'};
 /* Remada baixa */
-const RB={h:[88,114],lN:{k:[146,114]},lF:{k:[143,115]},fN:-72,fF:-72};
-EX['Remada baixa']={hi:['torso'],props:[()=>({eqBFill:rect(56,120,64,7,3)+rect(150,98,6,32,3),eqB:line([70,127],[70,150])+line([108,127],[108,150])+line([153,130],[153,150])}),J=>({eqB:line(J.aN.e,[188,112])+line([188,100],[188,150]),eqFill:circ(J.aN.e,3.4)})],
+const RB={h:[88,114],lN:{k:[144,118]},lF:{k:[141,119]},fN:-72,fF:-72};
+EX['Remada baixa']={hi:['chest'],props:[()=>({eqBFill:rect(56,120,64,7,3)+rect(150,102,6,30,3),eqB:line([70,127],[70,150])+line([108,127],[108,150])+line([153,130],[153,150])}),J=>({eqB:line(J.aN.e,[188,104])+line([188,96],[188,150]),eqFill:rect(J.aN.e[0]-4,J.aN.e[1]-2,8,4,1.5)+circ([188,104],3.5)})],
  keys:[Object.assign({},RB,{t:[-68,-70],n:-70,aN:{k:[145,80]},aF:{k:[143,81]},hold:.3,d:1,c:'Puxa o cabo até a barriga, peito pra frente',s:1}),Object.assign({},RB,{t:[-92,-94],n:-92,aN:{k:[100,98]},aF:{k:[98,99]},hold:.35,d:1.1,c:'Estica os braços devagar',s:2})],
  steps:['Senta com os pés na plataforma e joelhos levemente dobrados. Pega a alça com os braços esticados.','Puxa a alça até a barriga, levando os cotovelos pra trás e abrindo o peito. Aperta as costas.','Volta esticando os braços devagar, sem curvar a coluna.'],
  tip:'O tronco quase não balança. Quem puxa são as costas, não a lombar.'};
 /* Remada curvada */
 const RC={h:[104,90],t:[-38,-36],n:-24,lN:{k:[121,147]},lF:{k:[116,147]}};
-EX['Remada curvada']={hi:['torso'],gc:147,props:[P.plate('aN',12)],
+EX['Remada curvada']={hi:['chest'],gc:147,props:[P.plate('aN',12)],
  keys:[Object.assign({},RC,{aN:{k:[134,114]},aF:{k:[132,115]},hold:.3,d:.9,c:'Puxa a barra até a barriga',s:1}),Object.assign({},RC,{aN:{k:[118,95]},aF:{k:[116,96]},hold:.3,d:1.1,c:'Desce esticando os braços',s:2})],
  steps:['Joelhos levemente dobrados, inclina o tronco pra frente com a coluna reta. Barra pendurada nos braços.','Puxa a barra até a barriga, cotovelos passando rente ao corpo.','Desce controlando até esticar os braços.'],
  tip:'Costas retas o tempo todo, nunca arredondadas. Começa leve.'};
 /* Levantamento terra */
-EX['Levantamento terra']={hi:['torso','thN'],gc:147,props:[P.plate('aN',11)],
+EX['Levantamento terra']={hi:['chest','thN'],gc:147,props:[P.plate('aN',11)],
  keys:[
-  {h:[92,108],t:[-30,-28],n:-18,aN:{k:[124,139]},aF:{k:[122,139]},lN:{k:[121,147]},lF:{k:[116,147]},w:{aN:1,aF:1},hold:.35,d:1.2,c:'Empurra o chão e estica o quadril',s:1},
+  {h:[95,113],t:[-36,-34],n:-22,aN:{k:[124,139]},aF:{k:[122,139]},lN:{k:[121,147]},lF:{k:[116,147]},w:{aN:1,aF:1},hold:.35,d:1.2,c:'Empurra o chão e estica o quadril',s:1},
   {h:[118,88],t:[-90,-90],aN:{k:[121,90]},aF:{k:[119,90]},lN:{k:[121,147]},lF:{k:[116,147]},w:{aN:1,aF:1},hold:.3,d:1.2,c:'Desce levando o quadril pra trás',s:2}],
  steps:['Barra no chão, encostada na canela. Pés na largura do quadril, pega a barra por fora das pernas.','Coluna reta, empurra o chão com as pernas e sobe estendendo o quadril, barra rente ao corpo.','Desce levando o quadril pra trás até a barra voltar ao chão.'],
  tip:'Coluna neutra sempre. Se arredondar as costas, a carga tá pesada demais.'};
@@ -1400,7 +1408,7 @@ EX['Agachamento livre']={hi:['thN','thF'],gc:147,props:[P.plate('aN',13)],
 /* Leg press 45 */
 const LPA=-42,LPH=[88,124],lpAnk=d=>R.add(LPH,R.dir(LPA,d));
 const lpProps=J=>{const u=R.dir(LPA,1),pp=R.dir(LPA+90,1),a=J.lN.e,pl=[a[0]+u[0]*3,a[1]+u[1]*3];
-  return{eqB:line([96,146],[96+u[0]*170,146+u[1]*170])+line([88,128],[88,150])+line([70,150],[110,150]),eqBFill:poly([[LPH[0]+6,LPH[1]+6],[LPH[0]-40,LPH[1]-10],[LPH[0]-42,LPH[1]-4],[LPH[0]+4,LPH[1]+13]])+'Z',
+  return{eqB:line([100,142],[100+u[0]*110,142+u[1]*110])+line([88,128],[88,150])+line([70,150],[110,150]),eqBFill:poly([[LPH[0]+6,LPH[1]+6],[LPH[0]-40,LPH[1]-10],[LPH[0]-42,LPH[1]-4],[LPH[0]+4,LPH[1]+13]])+'Z',
    eqFill:poly([[pl[0]-pp[0]*19,pl[1]-pp[1]*19],[pl[0]+pp[0]*19,pl[1]+pp[1]*19],[pl[0]+pp[0]*19+u[0]*6,pl[1]+pp[1]*19+u[1]*6],[pl[0]-pp[0]*19+u[0]*6,pl[1]-pp[1]*19+u[1]*6]])+'Z'}};
 const LP={h:LPH,t:[-158,-160],n:-150,aN:{k:[98,124]},aF:{k:[96,125]},fN:LPA-90,fF:LPA-90};
 EX['Leg press']={hi:['thN','thF'],props:[lpProps],
@@ -1415,19 +1423,19 @@ EX['Cadeira extensora']={hi:['thN','thF'],props:[()=>({eqBFill:rect(82,110,54,7,
  steps:['Senta com as costas no encosto e o joelho alinhado com o eixo da máquina. Rolo na frente do tornozelo.','Estica as pernas até ficarem retas, apertando a coxa no final.','Desce devagar, sem deixar o peso bater.'],
  tip:'Segura nas alças do lado do banco pra não levantar do assento.'};
 /* Mesa flexora */
-const FLX={h:[120,106],t:[180,180],n:184,aN:{k:[68,119],b:-1},aF:{k:[66,120],b:-1}};
+const FLX={h:[120,106],t:[180,180],n:184,aN:{k:[52,121],b:-1},aF:{k:[50,122],b:-1}};
 EX['Mesa flexora']={hi:['thN','thF'],props:[()=>({eqBFill:rect(46,112,112,7,3),eqB:line([60,119],[60,150])+line([146,119],[146,150])+line([52,150],[154,150])}),roller('lN',J=>J.lN.m)],
  keys:[Object.assign({},FLX,{lN:[0,0],lF:[1,1],fN:70,fF:70,hold:.3,d:1,c:'Dobra as pernas trazendo o calcanhar pro bumbum',s:1}),Object.assign({},FLX,{lN:[0,-102],lF:[1,-100],fN:-14,fF:-12,hold:.3,d:1.2,c:'Estica devagar',s:2})],
  steps:['Deita de barriga pra baixo, joelho logo depois da beirada do banco. Rolo atrás do tornozelo.','Dobra os joelhos trazendo o calcanhar em direção ao bumbum.','Estica devagar até quase o fim.'],
  tip:'Quadril colado no banco. Não levanta o bumbum pra ajudar.'};
 /* Stiff */
-EX.Stiff={hi:['thN','torso'],gc:147,props:[P.plate('aN',12)],
+EX.Stiff={hi:['thN','abs'],gc:147,props:[P.plate('aN',12)],
  keys:[st({aN:{k:[120,98]},aF:{k:[118,98]},w:{aN:1,aF:1},hold:.3,d:1.3,c:'Leva o quadril pra trás, pernas quase retas',s:1}),
   {h:[99,93],t:[-18,-15],n:-10,aN:{k:[136,128]},aF:{k:[134,129]},lN:{k:[121,147]},lF:{k:[116,147]},w:{aN:1,aF:1},hold:.25,d:1.1,c:'Sobe apertando o bumbum',s:2}],
  steps:['Em pé com a barra na frente das coxas, joelhos levemente dobrados.','Leva o quadril pra trás descendo a barra rente às pernas, até sentir alongar atrás da coxa.','Sobe empurrando o quadril pra frente e apertando o bumbum.'],
  tip:'Coluna reta o tempo todo. Desce só até onde a coluna continua reta.'};
 /* Cadeira abdutora (de frente) */
-const ABD={h:[120,110],t:[-90,-90],aN:{k:[149,118]},aF:{k:[91,118]}};
+const ABD={h:[120,110],t:[-90,-90],aN:{k:[146,112]},aF:{k:[94,112]}};
 const kneepads=J=>({eqFill:rect(J.lN.m[0]+3,J.lN.m[1]-8,6,16,3)+rect(J.lF.m[0]-9,J.lF.m[1]-8,6,16,3)});
 EX['Cadeira abdutora']={front:1,hi:['thN','thF'],b:{lN:-1,lF:1},props:[()=>({eqBFill:rect(104,60,32,52,5)+rect(94,110,52,7,3),eqB:line([120,117],[120,150])+line([102,150],[138,150])}),kneepads],
  keys:[Object.assign({},ABD,{lN:[72,92],lF:[108,88],sc:{lN:[.38,.85],lF:[.38,.85]},hold:.3,d:1,c:'Abre os joelhos empurrando pra fora',s:1}),Object.assign({},ABD,{lN:[16,98],lF:[164,82],sc:{lN:[.62,.85],lF:[.62,.85]},hold:.4,d:1.1,c:'Fecha devagar',s:2})],
@@ -1455,7 +1463,7 @@ EX['Elevação lateral']={front:1,hi:['uaN','uaF'],props:[dbEnd('aN'),dbEnd('aF'
  steps:['Em pé, um halter em cada mão do lado do corpo, cotovelo levemente dobrado.','Sobe os braços pelos lados até a altura dos ombros.','Desce devagar, sem deixar cair.'],
  tip:'Não passa da linha do ombro e não usa impulso do corpo. Carga leve.'};
 /* Rosca direta / martelo */
-const db=(n,ham)=>J=>{const l=J[n],far=n.endsWith('F');if(!ham)return{[far?'eqBFill':'eqFill']:circ(l.e,6.5)};
+const db=(n,ham)=>J=>{const l=J[n],far=n.endsWith('F');if(!ham){const e=l.e;return{[far?'eqBFill':'eqFill']:rect(e[0]-6,e[1]-1.8,12,3.6,1.5)+rect(e[0]-8.5,e[1]-5,3.2,10,1.2)+rect(e[0]+5.3,e[1]-5,3.2,10,1.2)}}
   const v=R.sub(l.e,l.m),k=R.len(v),u=[-v[1]/k,v[0]/k],a=R.add(l.e,[u[0]*-8,u[1]*-8]),b=R.add(l.e,[u[0]*8,u[1]*8]);
   return{[far?'eqB':'eqF']:line(a,b),[far?'eqBFill':'eqFill']:circ(a,4)+circ(b,4)}};
 const CURL=(ham)=>({hi:['uaN'],gc:147,props:[db('aF',ham),db('aN',ham)],
@@ -1471,16 +1479,23 @@ EX['Tríceps corda']={hi:['uaN'],gc:147,props:[ropeT],
  steps:['De frente pra polia alta, segura a corda com os cotovelos colados do lado do corpo.','Empurra pra baixo até esticar os braços, abrindo a corda no final.','Volta devagar até a mão chegar perto do peito.'],
  tip:'Só o antebraço se mexe. Cotovelo fica grudado no corpo.'};
 /* Tríceps testa */
-EX['Tríceps testa']={hi:['uaN'],props:[benchFlat,P.plate('aN',9)],
+EX['Tríceps testa']={hi:['uaN'],props:[benchFlat,P.plate('aN',11)],
  keys:[ly({aN:[-100,-100],aF:[-98,-98],hold:.3,d:1.1,c:'Desce a barra em direção à testa',s:1}),ly({aN:[-100,160],aF:[-98,162],hold:.2,d:.9,c:'Estica os braços',s:2})],
  steps:['Deitado no banco, barra com os braços esticados em cima do peito.','Dobra só os cotovelos e desce a barra até perto da testa.','Estica os braços de volta.'],
  tip:'Cotovelos apontando pro teto, sem abrir. Carga leve, barra W ajuda o punho.'};
 /* Abdominal na máquina */
 const ABM={h:[100,110],aN:{r:[22,12],b:1},aF:{r:[26,12],b:1},lN:[2,92],lF:[2,94],fN:5,fF:5};
-EX['Abdominal na máquina']={hi:['torso'],props:[()=>({eqBFill:rect(78,116,52,7,3),eqB:line([104,123],[104,150])+line([88,150],[120,150])}),J=>({eqB:line([70,18],J.aN.e),eqFill:circ([70,18],4)+circ(J.aN.e,3.6)}),roller('lN',J=>[J.lN.m[0],J.lN.m[1]+10])],
+EX['Abdominal na máquina']={hi:['abs'],props:[()=>({eqBFill:rect(78,116,52,7,3),eqB:line([104,123],[104,150])+line([88,150],[120,150])}),J=>({eqB:line([88,40],J.aN.e),eqFill:circ([88,40],3.5)+rect(J.aN.e[0]-4,J.aN.e[1]-7,8,14,3)}),roller('lN',J=>[J.lN.m[0],J.lN.m[1]+10])],
  keys:[Object.assign({},ABM,{t:[-94,-94],n:-94,hold:.3,d:1,c:'Curva o tronco contraindo a barriga',s:1}),Object.assign({},ABM,{t:[-66,-32],n:-20,aN:{r:[86,12],b:1},aF:{r:[90,12],b:1},hold:.35,d:1.1,c:'Volta devagar',s:2})],
  steps:['Senta na máquina, pés presos no rolo e mãos nas alças perto do peito.','Curva o tronco pra frente e pra baixo contraindo a barriga, como se fosse enrolar.','Volta devagar sem soltar o peso.'],
  tip:'Quem puxa é a barriga, não os braços. Expira quando desce o tronco.'};
+
+/* ───────── CORRIDA (miniatura do cardio) ───────── */
+const RN=(h,lN,lF,aN,aF,o)=>Object.assign({h:[120,h],t:[-80,-81],n:-84,lN,lF,aN,aF,fN:10,fF:10,hold:0,d:.17,e:0},o||{});
+EX.run={hi:['thN','shN'],
+ keys:[RN(89,[58,104],[112,200],[122,32],[58,-22],{fF:230,c:'Passada'}),RN(94,[88,94],[74,150],[92,10],[92,10],{fF:170,fN:5}),
+  RN(89,[112,200],[58,104],[58,-22],[122,32],{fN:230,c:'Passada'}),RN(94,[74,150],[88,94],[92,10],[92,10],{fN:170,fF:5})],
+ steps:['Corpo levemente inclinado pra frente, passada curta e leve.'],tip:''};
 G.EXA=EX;
 })(typeof window!=='undefined'?window:globalThis);
 
@@ -1492,24 +1507,38 @@ const TH={};
 function thumbT(E){const{seg}=R.build(E),i=E.th!=null?E.th:Math.min(1,seg.length-1);return seg[i].t0+(seg[i].h||0)*.5}
 G.rigThumb=function(key,sz){sz=sz||30;const ck=key+'|'+sz;if(TH[ck])return TH[ck];const E=X[key];if(!E)return'';
   const F=R.frame(E,thumbT(E)),J=F.J,pts=[J.h,J.mid,J.neck,[J.head[0]-9,J.head[1]-9],[J.head[0]+9,J.head[1]+9]];
-  for(const n of['aN','aF','lN','lF'])pts.push(J[n].m,J[n].e);
+  for(const n of['aN','aF','lN','lF'])pts.push(J[n].m,J[n].e);if(/plate|db|circ/.test(String(E.props||''))||E.props)for(const n of['aN'])pts.push([J[n].e[0]-12,J[n].e[1]-12],[J[n].e[0]+12,J[n].e[1]+12]);
   let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
-  const s=Math.max(x1-x0,y1-y0)+14,cx=(x0+x1)/2,cy=(y0+y1)/2,vb=[cx-s/2,cy-s/2,s,s].map(v=>v.toFixed(1)).join(' '),w=(s*.085).toFixed(1),g=F.g;
+  const s=Math.max(x1-x0,y1-y0)+14,cx=(x0+x1)/2,cy=(y0+y1)/2,vb=[cx-s/2,cy-s/2,s,s].map(v=>v.toFixed(1)).join(' '),w=(s*(sz<=36?.095:.085)).toFixed(1),g=F.g,small=sz<44;
   const fb=(E.front?'':g.far+g.farHi);
   return TH[ck]=`<svg width="${sz}" height="${sz}" viewBox="${vb}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="rth">`+
-   (g.eqBFill?`<path d="${g.eqBFill}" fill="currentColor" fill-opacity=".14" stroke-width="${w*.3}" stroke-opacity=".35"/>`:'')+(g.eqB?`<path d="${g.eqB}" stroke-width="${w*.5}" stroke-opacity=".3"/>`:'')+
+   (!small&&g.eqBFill?`<path d="${g.eqBFill}" fill="currentColor" fill-opacity=".14" stroke-width="${w*.3}" stroke-opacity=".35"/>`:'')+(!small&&g.eqB?`<path d="${g.eqB}" stroke-width="${w*.5}" stroke-opacity=".3"/>`:'')+
    (fb?`<path d="${fb}" stroke-width="${w}" stroke-opacity=".42"/>`:'')+`<path d="${(E.front?g.far+g.farHi:'')+g.body+g.hi}" stroke-width="${w}"/>`+
    `<circle cx="${J.head[0].toFixed(1)}" cy="${J.head[1].toFixed(1)}" r="${(R.B.hr*1.05).toFixed(1)}" fill="currentColor" stroke="none"/>`+
    (g.eqFill?`<path d="${g.eqFill}" fill="currentColor" fill-opacity=".25" stroke-width="${w*.35}" stroke-opacity=".7"/>`:'')+(g.eqF?`<path d="${g.eqF}" stroke-width="${w*.5}" stroke-opacity=".7"/>`:'')+`</svg>`};
 let LOOP=0;
 const VB={};function frameVB(key){if(VB[key])return VB[key];const E=X[key],{T}=R.build(E);let x0=1e9,x1=-1e9,y0=1e9,y1=150;
-  for(let i=0;i<30;i++){const J=R.frame(E,T*i/30).J,pts=[J.h,J.neck,[J.head[0]-9,J.head[1]-9],[J.head[0]+9,J.head[1]+9]];for(const n of['aN','aF','lN','lF'])pts.push(J[n].m,J[n].e);
-   for(const p of pts){x0=Math.min(x0,p[0]-16);x1=Math.max(x1,p[0]+16);y0=Math.min(y0,p[1]-16)}}
-  y1=153;let w=Math.max(x1-x0,150),h=y1-y0;const ar=240/170;if(w/h<ar)w=h*ar;else h=w/ar;const cx=(x0+x1)/2;return VB[key]=[cx-w/2,y1-h,w,h].map(v=>v.toFixed(1)).join(' ')}
+  for(let i=0;i<30;i++){const J=R.frame(E,T*i/30).J,pts=[J.h,J.neck,[J.head[0]-9,J.head[1]-9],[J.head[0]+9,J.head[1]+9]];for(const n of['aN','aF','lN','lF'])pts.push(J[n].m,J[n].e);for(const n of['aN','aF'])pts.push([J[n].e[0]-14,J[n].e[1]-14],[J[n].e[0]+14,J[n].e[1]+14]);
+   for(const p of pts){x0=Math.min(x0,p[0]-14);x1=Math.max(x1,p[0]+14);y0=Math.min(y0,p[1]-12)}}
+  y1=153;let w=Math.max(x1-x0,200),h=y1-y0;const ar=240/170;if(w/h<ar)w=h*ar;else h=w/ar;const cx=(x0+x1)/2;return VB[key]=[cx-w/2,y1-h,w,h].map(v=>v.toFixed(1)).join(' ')}
 G.rigSpeed=1;G.rigPlay=function(svg,key,onCue){const E=X[key];if(!E||!svg)return;svg.setAttribute('viewBox',frameVB(key));const id=++LOOP;let tt=0,pv=performance.now(),last=-1;
   const step=now=>{if(id!==LOOP||!svg.isConnected)return;tt+=Math.min(.1,(now-pv)/1000)*G.rigSpeed;pv=now;const F=R.frame(E,tt);R.paint(svg,F);if(onCue&&(F.i!==last)){last=F.i;onCue(F)}requestAnimationFrame(step)};requestAnimationFrame(step)};
 G.rigStop=()=>{LOOP++};
 G.rigHas=k=>!!X[k];
+/* miniaturas animadas (cards de treino) */
+const MVB={};function miniVB(key){if(MVB[key])return MVB[key];const E=X[key],{T}=R.build(E);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(let i=0;i<24;i++){const J=R.frame(E,T*i/24).J,pts=[J.h,J.neck,[J.head[0]-9,J.head[1]-9],[J.head[0]+9,J.head[1]+9]];for(const n of['aN','aF','lN','lF'])pts.push(J[n].m,J[n].e);
+   for(const p of pts){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}}
+  const s=Math.max(x1-x0,y1-y0)+12,cx=(x0+x1)/2,cy=(y0+y1)/2;return MVB[key]=[cx-s/2,cy-s/2,s,s]}
+G.rigMini=function(key,sz){if(!X[key])return'';const v=miniVB(key),w=(v[2]*.085).toFixed(1);return `<svg class="rmini" data-rk="${key}" data-ph="${(Math.random()*3).toFixed(2)}" width="${sz}" height="${sz}" viewBox="${v.map(n=>n.toFixed(1)).join(' ')}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="m-eb" stroke-width="${w*.5}" stroke-opacity=".28"/><path class="m-ebf" fill="currentColor" fill-opacity=".12" stroke-width="${w*.3}" stroke-opacity=".3"/><path class="m-far" stroke-width="${w}" stroke-opacity=".42"/><path class="m-body" stroke-width="${w}"/><circle class="m-head" r="${(R.B.hr*1.05).toFixed(1)}" fill="currentColor" stroke="none"/><path class="m-eff" fill="currentColor" fill-opacity=".25" stroke-width="${w*.35}" stroke-opacity=".7"/><path class="m-ef" stroke-width="${w*.5}" stroke-opacity=".7"/></svg>`};
+let mOn=false,mF=0;function miniLoop(now){const L=document.querySelectorAll('svg.rmini');if(!L.length){mOn=false;return}mF++;
+  if(mF%2===0&&!document.hidden){const vh=innerHeight;L.forEach(sv=>{const r=sv.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>vh)return;const E=X[sv.dataset.rk];if(!E)return;
+    const F=R.frame(E,now/1000+(+sv.dataset.ph||0)),g=F.g,q=c=>sv.querySelector('.m-'+c);
+    q('eb').setAttribute('d',g.eqB||'');q('ebf').setAttribute('d',g.eqBFill||'');q('far').setAttribute('d',E.front?'':(g.far+g.farHi));q('body').setAttribute('d',(E.front?g.far+g.farHi:'')+g.body+g.hi);
+    q('eff').setAttribute('d',g.eqFill||'');q('ef').setAttribute('d',g.eqF||'');const h=q('head');h.setAttribute('cx',F.J.head[0].toFixed(1));h.setAttribute('cy',F.J.head[1].toFixed(1))})}
+  requestAnimationFrame(miniLoop)}
+G.rigMiniKick=()=>{if(!mOn&&document.querySelector('svg.rmini')){mOn=true;requestAnimationFrame(miniLoop)}};
+new MutationObserver(()=>G.rigMiniKick()).observe(document.documentElement,{childList:true,subtree:true});
 })(typeof window!=='undefined'?window:globalThis);
 
 </script>
@@ -3467,11 +3496,14 @@ function getPlay(id){const p=getPlay0(id);if(!p)return null;const c=(S.plCust||{
 function getPlay0(id){if(!id)return null;if(/^wk-/.test(id)){if(!S.week)return null;const day=id.slice(3),dw=new Date(day+'T12:00:00').getDay(),fs=dayF(S.week.days[dw]);if(!fs.length)return null;const st=mergeSt(S.week.mode,fs);
   return{id,n:'Treino de '+fNames(fs),d:WDL[dw]+' · '+(S.week.mode==='home'?'em casa':'academia'),c:'#ff5500',st}}return PLAYS.find(p=>p.id===id)}
 function weekKeys(){const n=new Date(),dw=(n.getDay()+6)%7,mon=new Date(n.getFullYear(),n.getMonth(),n.getDate()-dw);return WORD.map((d,i)=>{const x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);return[d,x.toLocaleDateString('en-CA')]})}
+const FANIM={gym:{perna:'Agachamento livre',peito:'Supino reto',pt:'Supino reto',costas:'Remada curvada',cb:'Remada curvada',ombro:'Desenvolvimento',braco:'Rosca direta',core:'crunch',cardio:'run',full:'burpee'},
+ casa:{perna:'squat',peito:'push',pt:'push',costas:'pullup',cb:'pullup',ombro:'jack',braco:'dip',core:'crunch',cardio:'run',full:'burpee'}};
+const fAn=(k,sz)=>{if(Array.isArray(k))k=k[0]||'off';const md=(S.week&&S.week.mode==='casa')?'casa':'gym',x=FANIM[md][k];return x&&EXA[x]?rigMini(x,sz):fIc(k,sz)};
 function weekHTML(){const W2=S.week;if(!W2)return `<button class="plban wkban" id="wkNew"><div class="plbic"><span style="font-size:22px">📅</span></div><div style="flex:1;min-width:0;text-align:left"><b>Monte seu treino da semana</b><span>Escolha o que treinar em cada dia, na academia ou em casa</span></div><span class="plarr">›</span></button>`;
   const td=TODAY(),f=dayF(W2.days[new Date().getDay()]),tp=getPlay('wk-'+td),done=(S.wkDone||{})[td];
-  const pills=weekKeys().map(([d,k])=>{const ff=dayF(W2.days[d]);return `<div class="wkd${k===td?' on':''}${(S.wkDone||{})[k]?' ok':''}${!ff.length?' off':''}"><small>${WDN[d]}</small><span>${(S.wkDone||{})[k]?'✓':fIc(ff[0]||'off',18)}</span><em>${esc(!ff.length?'—':(SHORTF[ff[0]]||fName(ff[0]))+(ff.length>1?' +'+(ff.length-1):''))}</em></div>`}).join('');
+  const pills=weekKeys().map(([d,k])=>{const ff=dayF(W2.days[d]);return `<div class="wkd${k===td?' on':''}${(S.wkDone||{})[k]?' ok':''}${!ff.length?' off':''}"><small>${WDN[d]}</small><span>${(S.wkDone||{})[k]?'✓':fAn(ff[0]||'off',26)}</span><em>${esc(!ff.length?'—':(SHORTF[ff[0]]||fName(ff[0]))+(ff.length>1?' +'+(ff.length-1):''))}</em></div>`}).join('');
   let today;if(!tp){const nx=WORD.map(d=>[d,dayF(W2.days[d])]).filter(([d,x])=>x.length&&((d-new Date().getDay()+7)%7)>0).sort((a,b)=>((a[0]-new Date().getDay()+7)%7)-((b[0]-new Date().getDay()+7)%7))[0];today=`<div class="wkt"><div style="flex:1"><b>Hoje é descanso 😴</b><span>Recupera${nx?' que '+WDL[nx[0]].toLowerCase()+' tem '+fNames(nx[1]):''}.</span></div></div>`}
-  else today=`<div class="wkt"><span class="exi">${fIc(f[0],30)}</span><div style="flex:1;min-width:0"><b>Hoje: ${esc(fNames(f))}</b><span>${tp.st.length} ${tp.st.length===1?'etapa':'exercícios'} · ~${fmt(playXP(tp))} XP${done?' · <b style="color:var(--gr)">feito ✓</b>':''}</span></div><div class="wkbtn"><button class="btn g" id="wkSee" style="margin:0">Ver treino</button><button class="btn" id="wkGo" style="margin:0">${done?'Treinar de novo':'Começar'}</button></div></div>`;
+  else today=`<div class="wkt"><span class="exi">${fAn(f[0],40)}</span><div style="flex:1;min-width:0"><b>Hoje: ${esc(fNames(f))}</b><span>${tp.st.length} ${tp.st.length===1?'etapa':'exercícios'} · ~${fmt(playXP(tp))} XP${done?' · <b style="color:var(--gr)">feito ✓</b>':''}</span></div><div class="wkbtn"><button class="btn g" id="wkSee" style="margin:0">Ver treino</button><button class="btn" id="wkGo" style="margin:0">${done?'Treinar de novo':'Começar'}</button></div></div>`;
   return `<div class="card wkc"><div class="hd"><div class="lbl" style="color:var(--or)">📅 Treino da semana · ${W2.mode==='home'?'em casa':'academia'}</div><button class="ptx" id="wkEdit">Editar</button></div><div class="wkdays">${pills}</div>${today}</div>`}
 function bindWeek(){if($('wkNew'))$('wkNew').onclick=openWeek;if($('wkEdit'))$('wkEdit').onclick=openWeek;const id='wk-'+TODAY();
   if($('wkSee'))$('wkSee').onclick=()=>playSheet(id);if($('wkGo'))$('wkGo').onclick=()=>{S.plq={id,i:0};save(true);renderPlays();playStep()}}
