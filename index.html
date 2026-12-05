@@ -2276,17 +2276,17 @@ function wipeLocal(keepSb){const k={};for(const x of KEEP)if(S[x]!==undefined)k[
 async function claimLocal(){if(!S.sb)return;const uid=S.sb.uid;
   if(S.owner&&S.owner!==uid)wipeLocal(true);
   const isNew=S.owner!==uid;S.owner=uid;save(true);
-  if(isNew){try{const r=await sb('/rest/v1/saves?select=data&user_id=eq.'+uid);const d=r&&r[0]&&r[0].data;
+  if(isNew){try{const r=await sb('/rest/v1/saves?select=data&user_id=eq.'+uid);const d=r&&r[0]&&r[0].data;if(d&&d.resetAt)S.resetAt=d.resetAt;
     if(d&&((d.acts||[]).length||d.onb)){const k={};for(const x of KEEP.concat(['sb','owner']))if(S[x]!==undefined)k[x]=S[x];S=Object.assign(DEF(),d,k);S.acts.forEach(a=>a.sy=1);save(true);toast('Progresso recuperado da nuvem!')}}catch(e){}}
   try{const p=await sb('/rest/v1/profiles?select=nick&id=eq.'+uid);if(p&&p[0]){S.name=p[0].nick;save()}}catch(e){}}
 async function afterLogin(noNick){
   try{const p=await sb('/rest/v1/profiles?select=nick&id=eq.'+S.sb.uid);if(p&&p[0]){S.name=p[0].nick;save()}else if(!noNick)await claimNick()}catch(e){}if(await pullSave()){render();toast('Progresso recuperado da nuvem!')}}
 async function claimNick(){try{await pushProfile(true)}catch(e){if(e.code==='23505'){S.nickTaken=true;save();throw new Error('O nick "'+S.name+'" já existe. Troque o nick em Mais → Perfil e salve.')}throw e}}
 function smallPhoto(cb){if(!S.photo)return cb(null);if(S.photoS)return cb(S.photoS);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(img,0,0,128,128);S.photoS=c.toDataURL('image/jpeg',.75);cb(S.photoS)};img.onerror=()=>cb(null);img.src=S.photo}
-async function pushProfile(strict){if(!S.sb)return;const t0=S.test;if(t0&&!t0.rank)S.test=null;let T;try{T=st()}finally{S.test=t0}const ph=await new Promise(r=>smallPhoto(r));
-  const body={id:S.sb.uid,country:S.country||null,nick:(S.name||'Jogador').slice(0,18),photo:ph,card:S.card,frame:S.frame,tit:S.tit,nc:S.nc,elo:T.elo,lvl:T.l,placed:T.placed,km:+sumK(S.acts).toFixed(2),workouts:S.acts.length,wins:S.acts.filter(a=>a.win).length,best_rating:Math.max(0,...S.acts.map(a=>a.rating||0)),fire:onFire(),streak:streak(),updated_at:new Date().toISOString(),season:seasonId(),season_xp:seasonStats(seasonId()).xp};
+async function pushProfile(strict){if(!S.sb)return;if(await resetCheck())return;const t0=S.test;if(t0&&!t0.rank)S.test=null;let T;try{T=st()}finally{S.test=t0}const ph=await new Promise(r=>smallPhoto(r));
+  const body={id:S.sb.uid,country:S.country||null,nick:String(S.name||'Jogador').trim().replace(/\s+/g,' ').slice(0,18),photo:ph,card:S.card,frame:S.frame,tit:S.tit,nc:S.nc,elo:T.elo,lvl:T.l,placed:T.placed,km:+sumK(S.acts).toFixed(2),workouts:S.acts.length,wins:S.acts.filter(a=>a.win).length,best_rating:Math.max(0,...S.acts.map(a=>a.rating||0)),fire:onFire(),streak:streak(),updated_at:new Date().toISOString(),season:seasonId(),season_xp:seasonStats(seasonId()).xp};
   const up=b=>sb('/rest/v1/profiles?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(b)});
-  try{try{await up(body)}catch(e){if(/season/.test(e.message||'')){delete body.season;delete body.season_xp;try{await up(body)}catch(e2){if(e2.code==='PGRST204'||/country/.test(e2.message)){delete body.country;await up(body)}else throw e2}}else if(e.code==='PGRST204'||/country/.test(e.message)){delete body.country;await up(body)}else throw e}S.nickTaken=false;LB.perr=null}catch(e){LB.perr=e.code==='23505'?'Esse nick já é de outra pessoa. Troque na engrenagem → Nick.':(e.message||'erro');if(e.code==='23505'){S.nickTaken=true;save()}if(strict)throw e}}
+  try{try{await up(body)}catch(e){if(/season/.test(e.message||'')){delete body.season;delete body.season_xp;try{await up(body)}catch(e2){if(e2.code==='PGRST204'||/country/.test(e2.message)){delete body.country;await up(body)}else throw e2}}else if(e.code==='PGRST204'||/country/.test(e.message)){delete body.country;await up(body)}else throw e}S.nickTaken=false;LB.perr=null;window.__pp=Date.now()}catch(e){LB.perr=e.code==='23505'?'Esse nick já é de outra pessoa. Troque na engrenagem → Nick.':(e.message||'erro');if(e.code==='23505'){S.nickTaken=true;save()}if(strict)throw e}}
 const slimPath=p=>{if(!p||p.length<2)return null;{const R=6371e3,rad=Math.PI/180,dist=(a,b)=>{const x=(b[1]-a[1])*rad*Math.cos((a[0]+b[0])/2*rad),y=(b[0]-a[0])*rad;return Math.sqrt(x*x+y*y)*R},A=p[0],Z=p[p.length-1];const q=p.filter(pt=>dist(pt,A)>200&&dist(pt,Z)>200);if(q.length<2)return null;p=q}const k=Math.ceil(p.length/150);return p.filter((_,i)=>i%k===0||i===p.length-1).map(q=>[q[0],q[1]])};
 async function pushActs(){if(!S.sb||S.test)return;const A=S.acts.filter(a=>!a.sy);if(!A.length)return;
   const rows=A.map(a=>({user_id:S.sb.uid,id:a.id,t:new Date(a.t).toISOString(),type:a.type,label:a.label,xp:a.xp,rating:a.rating==null?null:a.rating,win:a.win==null?null:a.win,km:a.km||null,min:a.min?+a.min.toFixed(2):null,kcal:a.kcal||null,info:a.info||null,path:slimPath(a.path)}));
@@ -2296,15 +2296,22 @@ const saveData=()=>{const d=Object.assign({},S);['sb','lbCache','live','test','d
 async function pushSave(force){if(!S.sb||S.test)return;if(!force&&Date.now()-lastSave<30000)return;lastSave=Date.now();
   await sb('/rest/v1/saves?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:S.sb.uid,data:saveData(),updated_at:new Date().toISOString()})})}
 async function pullSave(){try{const r=await sb('/rest/v1/saves?select=data&user_id=eq.'+S.sb.uid);if(r&&r[0]&&r[0].data){const d=r[0].data;if(!S.acts.length&&(d.acts||[]).length){const keep=S.sb;S=Object.assign(DEF(),d,{sb:keep});S.acts.forEach(a=>a.sy=1);save(true);return true}}}catch(e){}return false}
+/* zerou em outro aparelho (ou o admin zerou): este aparelho não pode reenviar o progresso antigo */
+let RCK=0;async function resetCheck(force){if(!S.sb||!navigator.onLine)return false;if(!force&&Date.now()-RCK<8000)return false;RCK=Date.now();
+  try{const r=await sb('/rest/v1/saves?select=r:data->resetAt&user_id=eq.'+S.sb.uid);const ra=+(r&&r[0]&&r[0].r)||0;
+    if(ra&&ra>(S.resetAt||0)+1000){const keep={sb:S.sb,name:S.name,photo:S.photo};S=Object.assign(DEF(),{sb:keep.sb,name:keep.name,photo:keep.photo,owner:keep.sb.uid,introSeen:true,onb:true,lang:LANG,terms:{v:TERMS_V,t:Date.now()},resetAt:ra,notifAsked:Date.now()});save(true);
+      try{snack('Seu progresso foi zerado. Atualizando…')}catch(e){}setTimeout(()=>location.reload(),1200);return true}}catch(e){}return false}
 let syncT=null,syncing=false;
 function syncSoon(){if(!S.sb)return;clearTimeout(syncT);syncT=setTimeout(syncNow,1500)}
-async function syncNow(){if(!S.sb||syncing||!navigator.onLine)return;syncing=true;try{for(const id of (S.delQ||[]).slice()){await sb('/rest/v1/activities?user_id=eq.'+S.sb.uid+'&id=eq.'+id,{method:'DELETE'});S.delQ=S.delQ.filter(x=>x!==id)}await pushActs();await pushProfile();await pushSave()}catch(e){}syncing=false;save(true)}
+async function syncNow(){if(!S.sb||syncing||!navigator.onLine)return;syncing=true;try{if(await resetCheck(true)){syncing=false;return}for(const id of (S.delQ||[]).slice()){await sb('/rest/v1/activities?user_id=eq.'+S.sb.uid+'&id=eq.'+id,{method:'DELETE'});S.delQ=S.delQ.filter(x=>x!==id)}await pushActs();await pushProfile();await pushSave()}catch(e){}syncing=false;save(true)}
 window.addEventListener('online',syncNow);window.__sync=syncSoon;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.sb){syncNow();try{if($('v-rank').classList.contains('on'))loadBoard()}catch(e){}}});
+setInterval(()=>{try{if(!document.hidden&&S.sb&&navigator.onLine&&$('v-rank').classList.contains('on')&&!$('mod').classList.contains('on'))loadBoard()}catch(e){}},10000);
 $('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LB.tab=b.dataset.t;LB.rows=null;drawBoard();loadBoard()});$('fGo').onclick=addFriend;
 
 Object.assign(LB,{tab:LB.tab||'f',rows:null});
 async function loadBoard(){if(!navigator.onLine){LB.rows=(S.lbCache||{})[LB.tab]||null;LB.off=true;drawBoard();return}LB.off=false;
-  if(S.sb)try{await fresh();await pushProfile()}catch(e){LB.perr=e.message||'sessão expirada'}
+  if(S.sb)try{await fresh();if(Date.now()-(window.__pp||0)>25000)await pushProfile()}catch(e){LB.perr=e.message||'sessão expirada'}
   try{let rows;if(LB.tab==='s'){try{rows=await sb('/rest/v1/profiles?select='+PSEL+',season_xp&season=eq.'+seasonId()+'&order=season_xp.desc&limit=100')}catch(e){rows=[];LB.serr=true}}else{const q0=async f=>{try{return await f()}catch(e){if(/steam|last_seen|act|premium/.test(e.message||'')){PSEL=PSEL0;return f()}throw e}};if(LB.tab==='g')rows=await q0(()=>sb('/rest/v1/profiles?select='+PSEL+'&order=elo.desc&limit=100'));else if(0)rows=await sb('/rest/v1/profiles?select='+PSEL+'&order=elo.desc&limit=100');
     else{if(!S.sb){rows=[]}else{const f=await sb('/rest/v1/friends?select=friend_id&user_id=eq.'+S.sb.uid);const ids=f.map(x=>x.friend_id).concat(S.sb.uid);rows=await q0(()=>sb('/rest/v1/profiles?select='+PSEL+'&id=in.('+ids.join(',')+')&order=elo.desc'))}}}
     if(LB.tab==='s'&&S.sb){const k=rows.findIndex(r=>r.id===S.sb.uid);LB.srank=k>=0?k+1:null;try{renderSeasonHome()}catch(e){}}
@@ -2979,7 +2986,7 @@ if(S.test){try{const sn=JSON.parse(S.test.snap||'{}');if(!('place' in sn))delete
 $('rstBtn').onclick=()=>{sheet(`<h2>Zerar tudo?</h2><p class="sm">Apaga treinos, pontos, nível, FitPoints, itens, comida e pesagens. ${S.sb?'Seus treinos online também são apagados e você volta pro ranking com 0. ':''}Não dá pra desfazer.</p><label for="rstC">Digite ZERAR pra confirmar</label><input id="rstC" autocapitalize="characters"><button class="btn r" id="rstOk">Zerar tudo</button><button class="btn g" data-close>Cancelar</button>`);
   $('rstOk').onclick=async()=>{if($('rstC').value.trim().toUpperCase()!=='ZERAR'){$('rstOk').textContent='Digite ZERAR';return}$('rstOk').textContent='Zerando…';const keep={sb:S.sb,name:S.name,photo:S.photo};
     if(S.sb&&navigator.onLine){try{await sb('/rest/v1/activities?user_id=eq.'+S.sb.uid,{method:'DELETE'})}catch(e){}}
-    S=Object.assign(DEF(),{sb:keep.sb,name:keep.name,photo:keep.photo,owner:keep.sb&&keep.sb.uid,introSeen:true,onb:true,lang:LANG,terms:{v:TERMS_V,t:Date.now()}});save(true);if(S.sb){try{await pushProfile()}catch(e){}try{await pushSave(true)}catch(e){}}location.reload()}};
+    S=Object.assign(DEF(),{sb:keep.sb,name:keep.name,photo:keep.photo,owner:keep.sb&&keep.sb.uid,introSeen:true,onb:true,lang:LANG,terms:{v:TERMS_V,t:Date.now()},resetAt:Date.now()});RCK=Date.now();save(true);if(S.sb){try{await pushSave(true)}catch(e){}try{await pushProfile()}catch(e){}}location.reload()}};
 
 /* ===== painel admin: o servidor decide quem é admin; o botão só aparece se ele confirmar ===== */
 async function admApi(body){const tk=await fresh();if(!tk)throw new Error('login');const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'erro');return j}
@@ -3053,7 +3060,7 @@ function admUser(uid,nick){const me=uid===S.sb.uid;
   $('admNkGo').onclick=()=>{const n=$('admNk').value.trim();if(!/^[\w.\-]{3,20}$/.test(n))return msg('Nick de 3 a 20 letras, números, ponto, traço ou _.');run($('admNkGo'),{action:'nick',nick:n},'Nick trocado pra '+n+'.')};
   sh.addEventListener('click',e=>{const b=e.target.closest('[data-arv]');if(!b)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}run(b,{action:'revoke',id:b.dataset.arv},'Desfeito.')});
   $('admWipe').onclick=()=>{if($('admWipe').dataset.c!=='1'){$('admWipe').dataset.c='1';$('admWipe').textContent='Toque de novo pra confirmar';return}
-    run($('admWipe'),{action:'wipe'},'Conta zerada no servidor.').then(()=>{if(me){const keep={sb:S.sb,name:S.name,photo:S.photo};S=Object.assign(DEF(),{sb:keep.sb,name:keep.name,photo:keep.photo,owner:keep.sb.uid,introSeen:true,onb:true,lang:LANG,terms:{v:TERMS_V,t:Date.now()},notifAsked:Date.now()});save(true);setTimeout(()=>location.reload(),900)}})};
+    run($('admWipe'),{action:'wipe'},'Conta zerada no servidor.').then(()=>{if(me){const keep={sb:S.sb,name:S.name,photo:S.photo};S=Object.assign(DEF(),{sb:keep.sb,name:keep.name,photo:keep.photo,owner:keep.sb.uid,introSeen:true,onb:true,lang:LANG,terms:{v:TERMS_V,t:Date.now()},notifAsked:Date.now(),resetAt:Date.now()+5000});RCK=Date.now();save(true);setTimeout(()=>location.reload(),900)}})};
   $('admBack').onclick=()=>admSheet()}
 setTimeout(admCheck,2500);
 /* ===== aviso de novidade (banner no topo, some depois de visto) ===== */

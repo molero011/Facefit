@@ -144,7 +144,8 @@ module.exports = async (req, res) => {
       // zera tudo da conta no servidor: Premium, compras/presentes, backup na nuvem e treinos. A conta e o nick continuam.
       await setPremUntil(uid, null);
       await db('/rest/v1/payments?uid=eq.' + uid, { method: 'DELETE' });
-      await db('/rest/v1/saves?user_id=eq.' + uid, { method: 'DELETE' });
+      // não apaga o backup: grava um marcador de reset, assim qualquer aparelho logado com dados antigos se zera em vez de reenviar o progresso velho
+      await db('/rest/v1/saves?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: uid, data: { resetAt: Date.now() }, updated_at: new Date().toISOString() }) });
       await db('/rest/v1/activities?user_id=eq.' + uid, { method: 'DELETE' });
       try { await db('/rest/v1/profiles?id=eq.' + uid, { method: 'PATCH', body: JSON.stringify({ elo: 0, lvl: 1, workouts: 0, wins: 0, best_rating: 0, km: 0, streak: 0, season_xp: 0, trial_used: false }) }); } catch (e) {}
       return res.status(200).json({ ok: true });
