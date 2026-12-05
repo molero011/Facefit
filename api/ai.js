@@ -15,7 +15,7 @@ Se não houver comida identificável, responda {"itens":[],"obs":"motivo"}.`,
 inclinação em % (inc) e calorias (kcal). Se a distância estiver em milhas, converta para km.
 Responda SOMENTE com JSON válido: {"min":30,"km":4.2,"inc":2,"kcal":310}. Use null no que não conseguir ler.`,
   nutri: `Você é um nutricionista esportivo brasileiro, prático e direto. O usuário vai informar quanto falta para bater as metas do dia (calorias e proteína), qual refeição é, e opcionalmente o que tem em casa ou o que não come.
-Se o usuário não disser o que tem em casa, sugira refeições boas e comuns mesmo assim. Sugira 3 opções de refeição simples, comuns no Brasil, que caibam no que falta (sem passar muito das calorias) e priorizem bater a proteína.
+IMPORTANTE: se o usuário disser o que tem em casa, monte as 3 opções USANDO esses ingredientes (pode completar com básicos como sal, óleo, temperos, arroz ou pão). Se ele disser o que não come, nunca use isso. Se não disser nada, sugira refeições boas e comuns. Sugira 3 opções de refeição simples, comuns no Brasil, que caibam no que falta (sem passar muito das calorias) e priorizem bater a proteína.
 Responda SOMENTE com JSON válido: {"opcoes":[{"titulo":"Omelete com queijo e pão","itens":[{"nome":"Ovo","gramas":150,"kcal":215,"prot":19}],"dica":"frase curta"}]}.
 Não faça recomendações médicas. Se pedirem algo perigoso (jejum extremo, menos de 1000 kcal), sugira algo equilibrado.`
 };
@@ -69,7 +69,7 @@ module.exports = async (req, res) => {
     }
     req.__prem = prem;
     if (n > (prem ? PREM_DAILY : FREE_DAILY)) return res.status(429).json({ error: prem ? 'limit' : 'free', free: FREE_DAILY });
-  } catch (e) { return res.status(500).json({ error: 'fail' }); }
+  } catch (e) { return res.status(500).json({ error: 'fail', detail: 'uso: ' + e.message }); }
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const { mode, image, text, lang } = body || {};
@@ -88,37 +88,42 @@ module.exports = async (req, res) => {
   content.push({ type: 'text', text: PROMPTS[mode] + LANGNOTE + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, 400)}` : '') });
 
   const prompt = PROMPTS[mode] + LANGNOTE + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, 400)}` : '');
-  const parse = out => { const s = out.indexOf('{'), e = out.lastIndexOf('}'); return JSON.parse(out.slice(s, e + 1)); };
+  const parse = out => { const t = String(out || '').replace(/```(?:json)?/gi, ''); const s = t.indexOf('{'), e = t.lastIndexOf('}'); if (s < 0 || e < s) throw new Error('parse'); return JSON.parse(t.slice(s, e + 1)); };
+  const maxTok = mode === 'nutri' ? 4096 : 2048;
+  let lastErr = null;
   if (gkey) {
-    // Google Gemini (tem plano grátis no Google AI Studio)
-    try {
-      const parts = [];
-      if (image) { const m = /^data:(image\/\w+);base64,(.+)$/.exec(image); parts.push({ inline_data: { mime_type: m[1], data: m[2] } }); }
-      parts.push({ text: prompt });
-      const model = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST', headers: { 'x-goog-api-key': gkey, 'content-type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: mode === 'nutri' ? 2500 : 1200, thinkingConfig: { thinkingBudget: 0 } } })
-      });
-      const j = await r.json();
-      if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ error: r.status === 429 ? 'glimit' : 'ai', detail: j && j.error && j.error.message });
-      const out = ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
-      return res.status(200).json(parse(out));
-    } catch (e) { return res.status(500).json({ error: 'fail' }); }
+    // Google Gemini: tenta o modelo configurado e, se falhar, modelos reserva
+    const parts = [];
+    if (image) { const m = /^data:(image\/\w+);base64,(.+)$/.exec(image); parts.push({ inline_data: { mime_type: m[1], data: m[2] } }); }
+    parts.push({ text: prompt });
+    const models = [...new Set([process.env.GEMINI_MODEL, 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'].filter(Boolean))];
+    for (const model of models) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST', headers: { 'x-goog-api-key': gkey, 'content-type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: maxTok, temperature: mode === 'nutri' ? 0.8 : 0.2 } })
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { lastErr = { code: r.status === 429 ? 'glimit' : 'ai', detail: model + ': ' + (j && j.error && j.error.message || r.status) }; console.error('gemini', lastErr.detail); continue; }
+        const c = (j.candidates || [])[0];
+        const out = (c && c.content && c.content.parts || []).map(p => p.text || '').join('');
+        if (!out) { lastErr = { code: 'ai', detail: model + ': resposta vazia (' + (c && c.finishReason || (j.promptFeedback && j.promptFeedback.blockReason) || 'sem motivo') + ')' }; continue; }
+        try { return res.status(200).json(parse(out)); } catch (e) { lastErr = { code: 'parse', detail: model + ': ' + (c && c.finishReason || 'json inválido') }; continue; }
+      } catch (e) { lastErr = { code: 'fail', detail: model + ': ' + e.message }; }
+    }
+    if (!key) return res.status(lastErr && lastErr.code === 'glimit' ? 429 : 502).json({ error: lastErr ? lastErr.code : 'ai', detail: lastErr && lastErr.detail });
   }
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-haiku-5-5', max_tokens: mode === 'nutri' ? 2500 : 1200, messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-haiku-5-5', max_tokens: maxTok, messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
-    if (!r.ok) return res.status(502).json({ error: 'ai', detail: j && j.error && j.error.message });
+    if (!r.ok) return res.status(502).json({ error: 'ai', detail: 'claude: ' + (j && j.error && j.error.message) + (lastErr ? ' | ' + lastErr.detail : '') });
     const out = (j.content || []).map(c => c.text || '').join('');
-    const s = out.indexOf('{'), e = out.lastIndexOf('}');
-    const data = JSON.parse(out.slice(s, e + 1));
-    return res.status(200).json(data);
+    return res.status(200).json(parse(out));
   } catch (e) {
-    return res.status(500).json({ error: 'fail' });
+    return res.status(500).json({ error: e.message === 'parse' ? 'parse' : 'fail', detail: e.message });
   }
 };

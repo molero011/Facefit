@@ -27,7 +27,8 @@ async function whoIsAdmin(auth) {
   const uids = list(process.env.ADMIN_UIDS);
   if (uids.length) return uids.includes(u.id.toLowerCase()) ? u.id : null;
   const nicks = list(process.env.ADMIN_NICKS || 'molero,wenzel');
-  const p = await db('/rest/v1/profiles?select=nick&id=eq.' + u.id);
+  const pr = await fetch(SB + '/rest/v1/profiles?select=nick&id=eq.' + u.id, { headers: { apikey: ANON, Authorization: auth } });
+  const p = pr.ok ? await pr.json() : null;
   const nick = p && p[0] && String(p[0].nick || '').trim().toLowerCase();
   return nick && nicks.includes(nick) ? u.id : null;
 }
@@ -40,14 +41,14 @@ const grantRow = (uid, by, fp, days, note) => db('/rest/v1/payments', { method: 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).end();
-  if (!svcKey()) return res.status(503).json({ error: 'not configured' });
   const auth = req.headers.authorization || '';
   if (!auth.startsWith('Bearer ')) return res.status(401).json({ error: 'login' });
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b || {};
   let admin = null;
   try { admin = await whoIsAdmin(auth); } catch (e) { return res.status(500).json({ error: 'fail' }); }
-  if (b.action === 'me') return res.status(200).json({ admin: !!admin });
+  if (b.action === 'me') return res.status(200).json({ admin: !!admin, ready: !!svcKey() });
   if (!admin) return res.status(403).json({ error: 'forbidden' });
+  if (!svcKey()) return res.status(503).json({ error: 'nokey' });
 
   try {
     if (b.action === 'search') {

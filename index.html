@@ -710,6 +710,11 @@ input[type=checkbox]:checked{background:var(--or);border-color:var(--or)}
 input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
 html.light input[type=checkbox]{border-color:#c7c7cc;background:#fff}
 textarea{resize:none}
+.plset{display:inline-flex;align-items:center;gap:6px;margin:3px 0 0;padding:4px 10px;border:0;border-radius:8px;background:var(--c3);color:var(--ink);font:600 13px var(--ff);cursor:pointer}.plset svg{color:var(--or)}
+.sted{display:grid;grid-template-columns:1fr auto 28px;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--sep)}.sted>span{font:500 16px var(--ff)}.sted em{font-style:normal;color:var(--mut);font-size:14px}
+.stp{display:flex;align-items:center;gap:6px}.stp button{width:42px;height:42px;border:0;border-radius:12px;background:var(--c3);color:var(--ink);font:500 22px var(--ff);cursor:pointer}.stp button:active{transform:scale(.92)}
+.stp input{width:72px;text-align:center;font:700 22px var(--fn);padding:0;min-height:42px}
+.fsug:empty{display:none}.fsug{margin-top:8px}.fsug .fli{gap:10px}
 .view>.wrap>h1{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .spill{display:inline-flex;align-items:center;gap:5px;flex:none;height:28px;padding:0 10px;border-radius:999px;background:var(--c2);color:var(--mut);font:500 12.5px var(--ff);letter-spacing:0;cursor:pointer;white-space:nowrap}
 .spill svg{color:var(--or)}.spill .scd{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
@@ -949,7 +954,7 @@ html.light #eloCard{clip-path:none;border-radius:20px;background:#fff!important}
   <h1>Amigos</h1>
   <div class="hcols">
    <div class="hcol">
-  <div class="card" id="addF"><div class="lbl">Adicionar amigo</div><p class="sm" style="margin:4px 0 10px">Digite o nick. Vira amizade quando os dois se adicionam, e aí dá pra conversar.</p><div class="r2" style="grid-template-columns:1fr auto"><input id="fNick" placeholder="Nick do amigo" autocapitalize="off"><button class="btn" id="fGo" style="margin:0;padding:0 18px">Add</button></div><p class="sm" id="fMsg" style="margin-bottom:0"></p></div>
+  <div class="card" id="addF"><div class="lbl">Adicionar amigo</div><p class="sm" style="margin:4px 0 10px">Digite o nick. Vira amizade quando os dois se adicionam, e aí dá pra conversar.</p><div class="r2" style="grid-template-columns:1fr auto"><input id="fNick" placeholder="Nick do amigo" autocapitalize="off" autocomplete="off"><button class="btn" id="fGo" style="margin:0;padding:0 18px">Add</button></div><div class="flist fsug" id="fSug"></div><p class="sm" id="fMsg" style="margin-bottom:0"></p></div>
     <div id="socPush"></div><div id="socReq"></div>
     <div class="sec">Conversas</div>
     <div class="card" id="socConv"><p class="sm">Carregando…</p></div>
@@ -1578,6 +1583,12 @@ function bindAcc(){const run=async fn=>{const e=$('accE').value.trim(),p=$('accP
   if($('accUp'))$('accUp').onclick=()=>run(signUp);if($('accIn'))$('accIn').onclick=()=>run(signIn);
   if($('recOk'))$('recOk').onclick=()=>{const v=$('recE').value.trim();if(v&&!/.+@.+\..+/.test(v))return toast('Esse e-mail não parece válido.');S.email2=v||null;save();syncNow();toast(v?'E-mail de recuperação salvo.':'E-mail removido.')};
   if($('accOut'))$('accOut').onclick=async()=>{try{await syncNow()}catch(e){}try{await pushOff()}catch(e){}wipeLocal(false);LB.rows=null;closeSet();render();gateAuth()}}
+let fsT=null;
+$('fNick').addEventListener('input',()=>{clearTimeout(fsT);const q=$('fNick').value.trim().replace(/[%_*,()]/g,'');if(q.length<2||!S.sb){$('fSug').innerHTML='';return}
+  fsT=setTimeout(async()=>{try{const r=await sb('/rest/v1/profiles?select=id,nick,lvl,photo,frame&nick=ilike.*'+encodeURIComponent(q)+'*&order=elo.desc&limit=8');if($('fNick').value.trim().replace(/[%_*,()]/g,'')!==q)return;
+    const L=r.filter(p=>p.id!==S.sb.uid).sort((a,b)=>(b.nick||'').toLowerCase().startsWith(q.toLowerCase())-(a.nick||'').toLowerCase().startsWith(q.toLowerCase())).slice(0,6);
+    $('fSug').innerHTML=L.length?L.map(p=>`<button type="button" class="fli" data-fsn="${esc(p.nick||'')}">${avaHTML(32,p.frame||'f0',p.photo,p.nick)}<span><b>${esc(p.nick||'')}</b><small>Nível ${p.lvl||1}</small></span><em style="color:var(--or)">Adicionar</em></button>`).join(''):'<p class="sm" style="margin:10px 12px">Ninguém com esse nick.</p>'}catch(e){}},280)});
+$('fSug').addEventListener('click',e=>{const b=e.target.closest('[data-fsn]');if(!b)return;$('fNick').value=b.dataset.fsn;$('fSug').innerHTML='';addFriend()});
 async function addFriend(){const n=$('fNick').value.trim();if(!n)return;$('fMsg').textContent='Procurando…';
   try{const r=await sb('/rest/v1/profiles?select=id,nick&nick=ilike.'+encodeURIComponent(n.replace(/[%_*]/g,'')));if(!r.length){$('fMsg').textContent='Ninguém com esse nick.';return}if(r[0].id===S.sb.uid){$('fMsg').textContent='Esse é você.';return}
     await sb('/rest/v1/friends',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({user_id:S.sb.uid,friend_id:r[0].id})});pushTo(r[0].id,'req');$('fMsg').textContent=NS.req.includes(r[0].id)?'Agora você e '+r[0].nick+' são amigos!':'Pedido enviado pra '+r[0].nick+'. Quando ele te adicionar de volta, vocês viram amigos.';$('fNick').value='';loadBoard();await socialPoll();renderSoc()}catch(e){$('fMsg').textContent=!navigator.onLine?'Sem internet.':'Não deu: '+e.message}}
@@ -2119,9 +2130,9 @@ function thumb(f,z,cb){if(!f)return cb(null);const fail=()=>{toast('Não consegu
   const draw=src=>{const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas'),w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,s=Math.min(w,h);c.width=c.height=z;c.getContext('2d').drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,z,z);cb(c.toDataURL('image/jpeg',.8))}catch(e){fail()}};img.onerror=fail;img.src=src};
   try{const r=new FileReader();r.onload=()=>draw(r.result);r.onerror=()=>{try{draw(URL.createObjectURL(f))}catch(e){fail()}};r.readAsDataURL(f)}catch(e){fail()}}
 async function ai(mode,image,text){if(!navigator.onLine)throw new Error('offline');const tk=await fresh();if(!tk)throw new Error('login');const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({mode,image,text,lang:LANG})});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'erro');return j}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error||'erro '+r.status)+(j.detail&&!/^(free|limit|premium|login|nokey|glimit)$/.test(j.error)?': '+String(j.detail).slice(0,80):''));return j}
 function shrink(f,max,cb){if(!f)return cb(null);const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};img.onerror=()=>cb(null);img.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(f)}
-const aiErr=e=>e.message==='offline'?'Sem internet agora. A leitura por IA precisa de internet. Use a aba Escolher.':e.message==='login'?'Pra usar a IA, crie sua conta grátis na aba Ranking (no Home, em Ranking de amigos).':e.message==='free'?'No plano grátis é 1 leitura de IA por dia. Com o Premium é ilimitado. Até amanhã, use a aba Escolher.':e.message==='premium'?'Esse recurso é do FaceFit Premium.':e.message==='limit'?'Você usou todas as análises de IA de hoje. Amanhã libera de novo; até lá, use a aba Escolher.':e.message==='glimit'?'A IA atingiu o limite grátis por agora. Tente daqui a pouco ou use a aba Escolher.':e.message==='nokey'?'A IA ainda não foi ligada no servidor (falta a chave). Use a aba Escolher por enquanto.':'A IA não conseguiu ler. Tente outra foto ou escreva o que comeu.';
+const aiErr=e=>e.message==='offline'?'Sem internet agora. A leitura por IA precisa de internet. Use a aba Escolher.':e.message==='login'?'Pra usar a IA, crie sua conta grátis na aba Ranking (no Home, em Ranking de amigos).':e.message==='free'?'No plano grátis é 1 leitura de IA por dia. Com o Premium é ilimitado. Até amanhã, use a aba Escolher.':e.message==='premium'?'Esse recurso é do FaceFit Premium.':e.message==='limit'?'Você usou todas as análises de IA de hoje. Amanhã libera de novo; até lá, use a aba Escolher.':e.message==='glimit'?'A IA atingiu o limite grátis por agora. Tente daqui a pouco ou use a aba Escolher.':e.message==='nokey'?'A IA ainda não foi ligada no servidor (falta a chave). Use a aba Escolher por enquanto.':(e.message==='parse'||e.message==='vazio'?'A IA não conseguiu ler. Tente outra foto ou escreva o que comeu.':e.message==='big'?'Foto muito grande. Tente de novo.':'A IA deu erro no servidor ('+e.message+'). Tente de novo em instantes ou escreva o que comeu.');
 function pushFood(o){const td=TODAY();if(!o.m)o.m=FM.meal||mealNow();(S.food[td]=S.food[td]||[]).push(o)}
 function foodSheet(tab){tab=tab||'ai';
   const tabs=`<div class="seg" style="margin-bottom:12px"><button class="${tab==='ai'?'on':''}" data-ft="ai">Foto com IA</button><button class="${tab==='pick'?'on':''}" data-ft="pick">Escolher da lista</button></div>`;
@@ -2220,10 +2231,10 @@ $('rstBtn').onclick=()=>{sheet(`<h2>Zerar tudo?</h2><p class="sm">Apaga treinos,
 
 /* ===== painel admin: o servidor decide quem é admin; o botão só aparece se ele confirmar ===== */
 async function admApi(body){const tk=await fresh();if(!tk)throw new Error('login');const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'erro');return j}
-let ADM=false;
-async function admCheck(){if(!S.sb||!navigator.onLine)return;try{const j=await admApi({action:'me'});ADM=!!j.admin}catch(e){ADM=false}admRow()}
+let ADM=false,ADMR=true;
+async function admCheck(){if(!S.sb||!navigator.onLine)return;try{const j=await admApi({action:'me'});ADM=!!j.admin;ADMR=j.ready!==false}catch(e){ADM=false}admRow()}
 function admRow(){const w=$('admWrap');if(!w)return;w.innerHTML=ADM?'<div class="sgrp">Admin</div><button class="srow" id="admBtn">Painel admin<span>›</span></button>':'';if($('admBtn'))$('admBtn').onclick=()=>admSheet()}
-function admSheet(q){sheet(`<div style="text-align:left"><h2 style="margin:2px 0 4px">Painel admin</h2><p class="sm" style="margin:0 0 12px">Dê Premium, FitPoints ou zere contas. Só vocês dois veem isso.</p>
+function admSheet(q){sheet(`<div style="text-align:left"><h2 style="margin:2px 0 4px">Painel admin</h2><p class="sm" style="margin:0 0 12px">Dê Premium, FitPoints ou zere contas. Só vocês dois veem isso.</p>${ADMR?'':'<div class="cmtip" style="background:rgba(255,69,58,.12);color:var(--rd)"><div><b>Falta ligar o painel no servidor</b><small>Na Vercel, adicione a variável SUPABASE_SERVICE_ROLE_KEY com a chave secreta do Supabase (Project Settings → API Keys → secret / service_role) e faça Redeploy.</small></div></div>'}
   <div class="fsrch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="admQ" type="search" placeholder="Buscar jogador pelo nick" autocomplete="off" value="${esc(q||'')}"></div>
   <button class="btn g" id="admMe" style="margin-top:4px">Minha conta (${esc(S.name||'eu')})</button>
   <div id="admL" class="flist" style="margin-top:10px;max-height:none"></div><button class="btn g" data-close>Fechar</button></div>`);
@@ -2240,7 +2251,7 @@ function admUser(uid,nick,q){const me=uid===S.sb.uid;sheet(`<div style="text-ali
   <p class="sm" id="admMsg" style="margin:10px 0 0;text-align:center"></p><button class="btn g" id="admBack">Voltar</button></div>`);
   const msg=(t,ok)=>{$('admMsg').innerHTML=`<b style="color:${ok?'var(--gr)':'var(--rd)'}">${t}</b>`};
   const after2=async()=>{if(me){try{await payLoad()}catch(e){}try{await loadMySteam()}catch(e){}try{render()}catch(e){}}};
-  const run=async(btn,body,ok)=>{const t0=btn.textContent;btn.disabled=true;btn.textContent='…';try{const j=await admApi(Object.assign({uid},body));msg(typeof ok==='function'?ok(j):ok,1);await after2()}catch(e){msg(e.message==='forbidden'?'Sem permissão.':'Não deu: '+e.message)}btn.disabled=false;btn.textContent=t0};
+  const run=async(btn,body,ok)=>{const t0=btn.textContent;btn.disabled=true;btn.textContent='…';try{const j=await admApi(Object.assign({uid},body));msg(typeof ok==='function'?ok(j):ok,1);await after2()}catch(e){msg(e.message==='forbidden'?'Sem permissão.':e.message==='nokey'?'Falta a chave SUPABASE_SERVICE_ROLE_KEY na Vercel.':'Não deu: '+e.message)}btn.disabled=false;btn.textContent=t0};
   $('sheet').querySelectorAll('[data-apd]').forEach(b=>b.onclick=()=>run(b,{action:'premium',days:b.dataset.apd},j=>'Premium até '+(b.dataset.apd==='forever'?'sempre':dateBR(j.until))+'. Aparece quando a pessoa abrir o app.'));
   $('admUnp').onclick=()=>run($('admUnp'),{action:'unpremium'},'Premium removido.');
   $('admFpGo').onclick=()=>{const v=Math.round(num($('admFp').value));if(!v)return msg('Coloca quantos FitPoints.');run($('admFpGo'),{action:'fp',fp:v},(v>0?'+':'')+fmt(v)+' FitPoints. Aparecem quando a pessoa abrir o app.')};
@@ -2249,7 +2260,7 @@ function admUser(uid,nick,q){const me=uid===S.sb.uid;sheet(`<div style="text-ali
   $('admBack').onclick=()=>admSheet(q)}
 setTimeout(admCheck,2500);
 /* ================= configurações ================= */
-function openSet(){$('stt').classList.add('on');try{admRow()}catch(e){}drawPhTh();document.body.style.overflow='hidden';$('rankAcc').innerHTML=accHTML();bindAcc();
+function openSet(){$('stt').classList.add('on');try{admRow();if(!ADM)admCheck()}catch(e){}drawPhTh();document.body.style.overflow='hidden';$('rankAcc').innerHTML=accHTML();bindAcc();
   $('delAccWrap').innerHTML=S.sb?'<button class="srow" id="delAcc" style="color:var(--rd)">Apagar minha conta<span>›</span></button>':'';
   if($('delAcc'))$('delAcc').onclick=()=>{sheet(`<h2>Apagar conta?</h2><p class="sm">Some do ranking e apaga seus treinos, progresso e amigos, online e neste celular.</p><label for="dC">Digite APAGAR</label><input id="dC" autocapitalize="characters"><button class="btn r" id="dOk2">Apagar conta</button><button class="btn g" data-close>Cancelar</button>`);
     $('dOk2').onclick=async()=>{if($('dC').value.trim().toUpperCase()!=='APAGAR'){$('dOk2').textContent='Digite APAGAR';return}$('dOk2').textContent='Apagando…';
@@ -2599,16 +2610,25 @@ function openPlays(){sheet(`<div style="text-align:left"><div class="hd" style="
 function playSheet(id){const p=getPlay(id);if(!p)return;const ck=custKey(id);
   sheet(`<div style="text-align:left"><div class="plhead" style="--pc:${p.c}"><span class="lbl" style="color:${p.c}">${/^wk-/.test(id)?'Treino do dia':'Treino pronto'}</span><h2 style="margin:4px 0">${esc(p.n)}</h2><span class="sm" style="margin:0">${esc(p.d)} · ${p.st.length} ${p.st.length===1?'etapa':'exercícios'}</span></div>
   ${p.st.some(x=>x[0]==='gym')?(isPrem()?'<div class="coachb">🧠 <b>Treinador Premium:</b> as cargas abaixo foram ajustadas pela sua evolução.</div>':'<button class="coachb lock" data-goprem="1">🔒 Com o <b>Premium</b>, o Treinador ajusta suas cargas a cada treino. Ver Premium ›</button>'):''}
-  <p class="sm" style="margin:4px 0 2px">Não curte ou não pode fazer algum? Toque em <b style="color:var(--ink)">↻</b> pra trocar ou em <b style="color:var(--ink)">×</b> pra tirar.</p>
-  ${p.st.map((x,i)=>`<div class="plst"><span class="pln">${i+1}</span><span class="exi">${picSVG(stPic(x),28)}</span><div style="flex:1;min-width:0"><b>${esc(stName(x))}</b><div class="sm" style="margin:0">${stTxt(x)}${x[0]==='gym'?gymLoadTxt(x[1]):''}</div></div><button class="plbtn" data-sw="${i}" aria-label="Trocar">↻</button>${p.st.length>1?`<button class="plbtn" data-rm="${i}" aria-label="Tirar">×</button>`:''}</div>`).join('')}
+  <p class="sm" style="margin:4px 0 2px">Toque nos números pra mudar séries, repetições e peso. <b style="color:var(--ink)">↻</b> troca o exercício e <b style="color:var(--ink)">×</b> tira.</p>
+  ${p.st.map((x,i)=>`<div class="plst"><span class="pln">${i+1}</span><span class="exi">${picSVG(stPic(x),28)}</span><div style="flex:1;min-width:0"><b>${esc(stName(x))}</b>${x[0]==='gym'||x[0]==='cal'?`<button class="plset" data-ed="${i}">${stTxt(x)}${x[0]==='gym'?(x[4]?' · '+dec(outKg(x[4]),1)+(IMP?' lb':' kg'):S.prs[x[1]]?' · '+dec(outKg(Math.round(S.prs[x[1]]*.85/2.5)*2.5),1)+(IMP?' lb':' kg'):' · peso'):''}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></button>`:`<div class="sm" style="margin:0">${stTxt(x)}</div>`}</div><button class="plbtn" data-sw="${i}" aria-label="Trocar">↻</button>${p.st.length>1?`<button class="plbtn" data-rm="${i}" aria-label="Tirar">×</button>`:''}</div>`).join('')}
   <button class="btn g" id="plAdd" style="margin-top:8px">+ Adicionar exercício</button>${p.cust?'<button class="btn g" id="plRst" style="color:var(--mut)">Voltar pra sugestão original</button>':''}
   ${estLine(playXP(p),'somando todas as etapas')}<button class="btn big" id="plGo">Começar treino</button><button class="btn g" data-close>Agora não</button></div>`);
   const setC=st=>{S.plCust=S.plCust||{};S.plCust[ck]=st;save(true);renderPlays();playSheet(id)};
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const st=p.st.slice();st.splice(+b.dataset.rm,1);setC(st)});
   document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>exPick(id,p,+b.dataset.sw,setC));
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>stEdit(id,p,+b.dataset.ed,setC));
   $('plAdd').onclick=()=>exPick(id,p,-1,setC);
   if($('plRst'))$('plRst').onclick=()=>{delete S.plCust[ck];save(true);renderPlays();playSheet(id)};
   $('plGo').onclick=()=>{S.plq={id,i:0};save(true);closeSheet();renderPlays();playStep()}}
+function stEdit(id,p,i,setC){const x=p.st[i].slice(),gym=x[0]==='gym',tsec=x[0]==='cal'&&CAL[x[1]][2];let v={s:+x[2]||3,r:+x[3]||10,k:gym?(x[4]?outKg(x[4]):S.prs[x[1]]?outKg(Math.round(S.prs[x[1]]*.85/2.5)*2.5):0):0};const U=IMP?'lb':'kg';
+  const row=(k,lab,step,min,max,unit)=>`<div class="sted"><span>${lab}</span><div class="stp"><button type="button" data-k="${k}" data-d="-${step}">−</button><input id="se_${k}" type="number" inputmode="decimal" value="${v[k]}" min="${min}" max="${max}"><button type="button" data-k="${k}" data-d="${step}">+</button></div><em>${unit}</em></div>`;
+  sheet(`<div style="text-align:left"><h2 style="margin:2px 0 4px">${esc(stName(x))}</h2><p class="sm" style="margin:0 0 14px">Ajuste do seu jeito. Vale pra esse treino.</p>
+   ${row('s','Séries',1,1,10,'')}${row('r',tsec?'Segundos':'Repetições',tsec?5:1,1,300,tsec?'s':'')}${gym?row('k','Peso',2.5,0,500,U):''}
+   ${gym?'<p class="sm" style="margin:4px 0 0">Deixe o peso em 0 pra escolher na hora.</p>':''}<button class="btn" id="seOk">Salvar</button><button class="btn g" id="seNo">Voltar</button></div>`);
+  $('sheet').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,e=$('se_'+k);e.value=Math.max(+e.min,Math.min(+e.max,Math.round(((+e.value||0)+ +b.dataset.d)*10)/10))});
+  $('seNo').onclick=()=>playSheet(id);
+  $('seOk').onclick=()=>{const g=k=>Math.max(0,+$('se_'+k).value||0);x[2]=Math.max(1,Math.round(g('s')));x[3]=Math.max(1,Math.round(g('r')));if(gym){const kg=g('k');if(kg>0)x[4]=Math.round(inKg(kg)*10)/10;else x.length=4}const st=p.st.slice();st[i]=x;setC(st)}}
 function exPick(id,p,idx,setC){const cur=idx>=0?p.st[idx]:null,mode=cur?cur[0]:(p.st.find(x=>x[0]==='gym')?'gym':'cal');let tab=mode==='gym'?(cur?exGroup(cur):GYMX[0][1]):mode,sets=cur&&cur[2]||3,reps=cur&&cur[3]||(mode==='gym'?10:12),ban=false;
   const draw=()=>{const used=new Set(p.st.map(exKey)),bans=new Set(S.exBan||[]);
     const opts=tab==='cal'?CAL.map((c,i)=>['cal',i]):tab==='cardio'?[['tm'],['run']]:GYMX.filter(g=>g[1]===tab).map(g=>['gym',g[0]]);
@@ -2632,7 +2652,7 @@ function exPick(id,p,idx,setC){const cur=idx>=0?p.st[idx]:null,mode=cur?cur[0]:(
       const st=p.st.slice();if(idx>=0)st[idx]=nx;else st.push(nx);setC(st)})};draw()}
 function playStep(){const p=S.plq&&getPlay(S.plq.id);if(!p)return;const x=p.st[S.plq.i];if(!x){S.plq=null;save(true);renderPlays();return}
   const tab=document.querySelector('#playTabs [data-p="'+x[0]+'"]');if(tab)tab.click();const setv=(id,v)=>{const e=$(id);if(e){e.value=v;e.dispatchEvent(new Event('change'))}};
-  if(x[0]==='cal'){setv('cEx',x[1]);setv('cSt',x[2]);setv('cRp',x[3])}if(x[0]==='gym'){setv('gEx',x[1]);setv('gSt',x[2]);setv('gRp',x[3]);{const ck=isPrem()&&coachKg(x[1]);if(ck)setv('gKg',outKg(ck.kg));else if(S.prs[x[1]])setv('gKg',outKg(Math.round(S.prs[x[1]]*.85/2.5)*2.5))}}
+  if(x[0]==='cal'){setv('cEx',x[1]);setv('cSt',x[2]);setv('cRp',x[3])}if(x[0]==='gym'){setv('gEx',x[1]);setv('gSt',x[2]);setv('gRp',x[3]);if(x[4])setv('gKg',outKg(x[4]));else{const ck=isPrem()&&coachKg(x[1]);if(ck)setv('gKg',outKg(ck.kg));else if(S.prs[x[1]])setv('gKg',outKg(Math.round(S.prs[x[1]]*.85/2.5)*2.5))}}
   markGrids();const go={cal:'calGo',gym:'gymGo',run:'runGo',tm:'tmGo'}[x[0]];setTimeout(()=>$(go)&&$(go).click(),150)}
 function playAfter(a){const p=S.plq&&getPlay(S.plq.id);if(!p)return '';const x=p.st[S.plq.i];if(!x||x[0]!==a.type)return '';S.plq.i++;save(true);
   const nx=p.st[S.plq.i];if(!nx){if(/^wk-/.test(S.plq.id)){S.wkDone=S.wkDone||{};S.wkDone[S.plq.id.slice(3)]=1}S.plq=null;save(true);setTimeout(renderPlays,0);return `<div class="plend" style="--pc:${p.c}">🏁 <b>${esc(p.n)}</b> completo! ${p.st.length} de ${p.st.length}</div>`}
