@@ -17,7 +17,13 @@ Responda SOMENTE com JSON válido: {"min":30,"km":4.2,"inc":2,"kcal":310}. Use n
   nutri: `Você é um nutricionista esportivo brasileiro, prático e direto. O usuário vai informar quanto falta para bater as metas do dia (calorias e proteína), qual refeição é, e opcionalmente o que tem em casa ou o que não come.
 IMPORTANTE: se o usuário disser o que tem em casa, monte as 3 opções USANDO esses ingredientes (pode completar com básicos como sal, óleo, temperos, arroz ou pão). Se ele disser o que não come, nunca use isso. Se não disser nada, sugira refeições boas e comuns. Sugira 3 opções de refeição simples, comuns no Brasil, que caibam no que falta (sem passar muito das calorias) e priorizem bater a proteína.
 Responda SOMENTE com JSON válido: {"opcoes":[{"titulo":"Omelete com queijo e pão","itens":[{"nome":"Ovo","gramas":150,"kcal":215,"prot":19}],"dica":"frase curta"}]}.
-Não faça recomendações médicas. Se pedirem algo perigoso (jejum extremo, menos de 1000 kcal), sugira algo equilibrado.`
+Não faça recomendações médicas. Se pedirem algo perigoso (jejum extremo, menos de 1000 kcal), sugira algo equilibrado.`,
+  plan: `Você é um nutricionista esportivo brasileiro. Monte o cardápio de 7 dias (segunda a domingo) para a pessoa bater as metas diárias informadas de calorias e proteína, com 4 refeições por dia: café da manhã (c), almoço (a), lanche (l) e jantar (j).
+Regras: comida brasileira de verdade, comum, barata e fácil de fazer; varie ao longo da semana (não repita o mesmo almoço mais de 2 vezes); inclua frutas, verduras e legumes; nada de besteira (sem refrigerante, doce, fritura, fast food ou salgadinho). Respeite o que a pessoa não come e prefira o que ela gosta. Cada refeição tem de 2 a 4 itens com quantidade caseira (ex.: "3 colheres", "1 concha", "120 g", "2 unid."). A soma de cada dia deve ficar a no máximo 8% da meta de calorias e atingir a meta de proteína. Distribua mais ou menos: café 25%, almoço 35%, lanche 15%, jantar 25%.
+Responda SOMENTE com JSON válido e compacto, sem texto fora dele: {"d":[{"c":[["Ovos mexidos","3 ovos",230,19],["Pão francês","1 unid.",135,4]],"a":[...],"l":[...],"j":[...]}]}. "d" tem exatamente 7 dias; cada item é [nome, quantidade, kcal, proteína em gramas] com números inteiros.
+Não faça recomendações médicas. Nunca menos de 1200 kcal por dia.`,
+  planmeal: `Você é um nutricionista esportivo brasileiro. Sugira UMA refeição saudável, comum no Brasil, barata e fácil, que fique perto das calorias e da proteína informadas e seja diferente do que foi citado. Sem besteira. De 2 a 4 itens com quantidade caseira.
+Responda SOMENTE com JSON válido: {"i":[["Frango grelhado","120 g",200,37],["Arroz","4 colheres",145,3]]}, cada item = [nome, quantidade, kcal, proteína em gramas].`
 };
 
 module.exports = async (req, res) => {
@@ -75,7 +81,7 @@ module.exports = async (req, res) => {
   const { mode, image, text, lang } = body || {};
   const LANGNOTE = lang === 'en' ? '\n\nIMPORTANT: write every "nome" and "obs" in natural American English (e.g. "White rice", "Grilled chicken breast"). Use typical US portions when there is no other reference. Keep the JSON keys exactly as shown.' : '';
   if (!PROMPTS[mode]) return res.status(400).json({ error: 'mode' });
-  if (mode === 'nutri' && !req.__prem) return res.status(402).json({ error: 'premium' });
+  if ((mode === 'nutri' || mode === 'plan' || mode === 'planmeal') && !req.__prem) return res.status(402).json({ error: 'premium' });
   if (!image && !text) return res.status(400).json({ error: 'empty' });
   if (image && image.length > 3_000_000) return res.status(413).json({ error: 'big' });
 
@@ -85,11 +91,11 @@ module.exports = async (req, res) => {
     if (!m) return res.status(400).json({ error: 'image' });
     content.push({ type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } });
   }
-  content.push({ type: 'text', text: PROMPTS[mode] + LANGNOTE + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, 400)}` : '') });
+  content.push({ type: 'text', text: PROMPTS[mode] + LANGNOTE + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, mode === 'plan' || mode === 'planmeal' ? 900 : 400)}` : '') });
 
-  const prompt = PROMPTS[mode] + LANGNOTE + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, 400)}` : '');
+  const prompt = PROMPTS[mode] + LANGNOTE + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, mode === 'plan' || mode === 'planmeal' ? 900 : 400)}` : '');
   const parse = out => { const t = String(out || '').replace(/```(?:json)?/gi, ''); const s = t.indexOf('{'), e = t.lastIndexOf('}'); if (s < 0 || e < s) throw new Error('parse'); return JSON.parse(t.slice(s, e + 1)); };
-  const maxTok = mode === 'nutri' ? 4096 : 2048;
+  const maxTok = mode === 'plan' ? 8192 : mode === 'nutri' ? 4096 : 2048;
   let lastErr = null;
   if (gkey) {
     // Google Gemini: tenta o modelo configurado e, se falhar, modelos reserva
@@ -101,7 +107,7 @@ module.exports = async (req, res) => {
       try {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: 'POST', headers: { 'x-goog-api-key': gkey, 'content-type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: maxTok, temperature: mode === 'nutri' ? 0.8 : 0.2 } })
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: maxTok, temperature: (mode === 'nutri' || mode === 'plan' || mode === 'planmeal') ? 0.8 : 0.2 } })
         });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) { lastErr = { code: r.status === 429 ? 'glimit' : 'ai', detail: model + ': ' + (j && j.error && j.error.message || r.status) }; console.error('gemini', lastErr.detail); continue; }
