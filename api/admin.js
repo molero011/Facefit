@@ -60,8 +60,64 @@ module.exports = async (req, res) => {
       if (ids.length) { const pays = await db('/rest/v1/payments?select=uid,fp&status=eq.paid&uid=in.(' + ids.join(',') + ')'); for (const p of pays) fp[p.uid] = (fp[p.uid] || 0) + (p.fp || 0); }
       return res.status(200).json({ users: users.map(u => ({ ...u, fp_extra: fp[u.id] || 0 })) });
     }
+    if (b.action === 'stats') {
+      const cnt = async q => { const r = await fetch(SB + '/rest/v1/' + q, { headers: { apikey: svcKey(), ...(svcKey().startsWith('sb_') ? {} : { Authorization: 'Bearer ' + svcKey() }), Prefer: 'count=exact', Range: '0-0' } }); const cr = r.headers.get('content-range') || ''; return +(cr.split('/')[1] || 0) };
+      const now = new Date().toISOString(), day = new Date(Date.now() - 864e5).toISOString(), wk = new Date(Date.now() - 7 * 864e5).toISOString();
+      const [users, prem, new1, new7, act1, act7, pays] = await Promise.all([cnt('profiles?select=id'), cnt('profiles?select=id&premium_until=gt.' + now), cnt('profiles?select=id&created_at=gt.' + day), cnt('profiles?select=id&created_at=gt.' + wk), cnt('profiles?select=id&updated_at=gt.' + day), cnt('profiles?select=id&updated_at=gt.' + wk), cnt('payments?select=id&status=eq.paid&event=neq.admin')]);
+      return res.status(200).json({ users, prem, new1, new7, act1, act7, pays });
+    }
+    if (b.action === 'recent' || b.action === 'top') {
+      const ord = b.action === 'recent' ? 'created_at.desc.nullslast' : 'elo.desc';
+      const users = await db('/rest/v1/profiles?select=id,nick,lvl,elo,premium_until,created_at,updated_at&order=' + ord + '&limit=25');
+      return res.status(200).json({ users });
+    }
     const uid = String(b.uid || '');
     if (!UUID.test(uid)) return res.status(400).json({ error: 'uid' });
+    if (b.action === 'user') {
+      const [p, pays, acts, sv] = await Promise.all([
+        db('/rest/v1/profiles?select=*&id=eq.' + uid),
+        db('/rest/v1/payments?select=id,item,fp,days,status,event,offer,amount,created_at&uid=eq.' + uid + '&order=created_at.desc&limit=40'),
+        db('/rest/v1/activities?select=t,type,label,xp,rating,km,min&user_id=eq.' + uid + '&order=t.desc&limit=8').catch(() => []),
+        db('/rest/v1/saves?select=updated_at,data&user_id=eq.' + uid).catch(() => [])]);
+      const d = sv && sv[0] && sv[0].data || {}, A = Array.isArray(d.acts) ? d.acts : [];
+      const save = sv && sv[0] ? { at: sv[0].updated_at, acts: A.length, lastDay: A.length ? A[A.length - 1].day : null, foodDays: d.food ? Object.keys(d.food).length : 0, owned: Array.isArray(d.owned) ? d.owned.length : 0, freezes: d.freezes || 0, spent: d.spent || 0, email: (d.sb && d.sb.email) || null } : null;
+      const pr = (p && p[0]) || {}; delete pr.photo;
+      return res.status(200).json({ profile: pr, pays: pays || [], acts: acts || [], save });
+    }
+    const G = (item, fp = 0, days = 0) => grantRow(uid, admin, fp, days, item);
+    if (b.action === 'xp') {
+      const v = Math.round(+b.xp || 0); if (!v || Math.abs(v) > 500000) return res.status(400).json({ error: 'xp' });
+      await G('admin_xp:' + v); return res.status(200).json({ ok: true });
+    }
+    if (b.action === 'lvl') {
+      const v = Math.round(+b.lvl || 0); if (!(v >= 1 && v <= 250)) return res.status(400).json({ error: 'lvl' });
+      await G('admin_lvl:' + v); return res.status(200).json({ ok: true });
+    }
+    if (b.action === 'item') {
+      const ids = (Array.isArray(b.ids) ? b.ids : [b.id]).map(x => String(x || '')).filter(x => /^[a-z]{1,3}\d{1,4}$/i.test(x)).slice(0, 80);
+      if (!ids.length) return res.status(400).json({ error: 'item' });
+      for (const id of ids) await G('admin_item:' + id); return res.status(200).json({ ok: true, n: ids.length });
+    }
+    if (b.action === 'freeze') {
+      const v = Math.round(+b.n || 0); if (!(v >= 1 && v <= 30)) return res.status(400).json({ error: 'n' });
+      await G('admin_freeze:' + v); return res.status(200).json({ ok: true });
+    }
+    if (b.action === 'msg') {
+      const t = String(b.text || '').replace(/[<>]/g, '').trim().slice(0, 280); if (!t) return res.status(400).json({ error: 'text' });
+      await G('admin_msg:' + t); return res.status(200).json({ ok: true });
+    }
+    if (b.action === 'revoke') {
+      const id = String(b.id || ''); if (!/^adm_[\w]+$/.test(id)) return res.status(400).json({ error: 'id' });
+      await db('/rest/v1/payments?id=eq.' + id + '&uid=eq.' + uid, { method: 'PATCH', body: JSON.stringify({ status: 'refunded' }) });
+      return res.status(200).json({ ok: true });
+    }
+    if (b.action === 'nick') {
+      const n = String(b.nick || '').trim(); if (!/^[\w.\-]{3,20}$/.test(n)) return res.status(400).json({ error: 'nick' });
+      const ex = await db('/rest/v1/profiles?select=id&nick=ilike.' + encodeURIComponent(n));
+      if (ex.some(x => x.id !== uid)) return res.status(409).json({ error: 'taken' });
+      await db('/rest/v1/profiles?id=eq.' + uid, { method: 'PATCH', body: JSON.stringify({ nick: n }) }); await G('admin_nick:' + n);
+      return res.status(200).json({ ok: true });
+    }
 
     if (b.action === 'premium') {
       const days = b.days === 'forever' ? 'forever' : Math.round(+b.days || 0);
