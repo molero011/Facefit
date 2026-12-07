@@ -4190,7 +4190,7 @@ async function dayRecap(){try{const td=TODAY(),A=S.acts.filter(a=>a.day===td),T=
   if(dm>0)cand.push(['Missões',dm+(dm===1?' feita':' feitas')+(dl.length&&dm===dl.length?'  ✓':''),dl.length&&dm===dl.length]);
   if(sk>=3)cand.push(['Sequência','🔥 '+sk+' dias']);
   if(npr)cand.push(['Recordes','🏆 '+npr]);
-  cand.push(['XP do dia','+'+fmt(xp)]);
+  const nEx=new Set(A.map(a=>a.type==='run'||a.type==='tm'?a.type:a.label)).size;cand.push(['Exercícios',String(nEx)]);cand.push(['Treinos hoje',String(A.length)]);
   const tl=cand.slice(0,cand.length>=4?4:2),tw=(iw-24)/2;
   tl.forEach((x,k)=>{const tx=M+(k%2)*(tw+24),ty=y+Math.floor(k/2)*184;box(tx,ty,tw,160,30,BX);t(x[0],tx+30,ty+52,30,MU,600);t(x[1],tx+30,ty+130,68,x[2]?'#32d74b':IN,700,'left',N,tw-60)});
   y+=Math.ceil(tl.length/2)*184+6;
