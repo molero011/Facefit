@@ -9,6 +9,7 @@
 //        com login do dono:  + painel (alunos com último treino, treinos com/sem personal, metas)
 // GET /api/coach?id=pt-xxxxxx&aluno=UID (só o dono) → como o aluno está comendo e treinando
 // GET /api/coach?inv=CODIGO         → convite de personal válido / já usado
+// GET /api/coach?convites=1         → personais que me convidaram (aluno aceita e entra no ranking)
 // GET /api/coach?cron=1              → lembrete diário "hoje tem treino" (Vercel Cron)
 const crypto = require('crypto');
 const SB = 'https://bdszxaogniwbfeotkqmh.supabase.co';
@@ -112,7 +113,8 @@ function parseCoach(owner, c) {
   const inv = String(c.inv || ''); if (!invOk(inv)) return null;
   return { id, owner, inv, nome, cref: txt(c.cref, 20), cor: COLORS.includes(c.cor) ? c.cor : '#ff5500', t: +c.t || 0,
     plans: (Array.isArray(c.plans) ? c.plans : []).slice(0, 40).map(cleanPlan).filter(Boolean),
-    blocked: new Set((Array.isArray(c.blocked) ? c.blocked : []).map(String)) };
+    blocked: new Set((Array.isArray(c.blocked) ? c.blocked : []).map(String)),
+    invites: new Set((Array.isArray(c.invites) ? c.invites : []).slice(-300).map(String).filter(u => UUID.test(u))) };
 }
 async function build() {
   const rows = await dbAll('/rest/v1/saves?select=user_id,co:data->coach&data->coach=not.is.null');
@@ -224,6 +226,22 @@ module.exports = async (req, res) => {
       const me = await whoAmI(req.headers && (req.headers.authorization || req.headers.Authorization));
       const D = await data(true), u = D.usedInv.get(code);
       return res.status(200).json({ ok: true, used: !!u && u !== me });
+    }
+    if (q.convites) {
+      // convites que personais mandaram pra mim pelo meu perfil
+      const me = await whoAmI(req.headers && (req.headers.authorization || req.headers.Authorization));
+      if (!me) return res.status(401).json({ error: 'login' });
+      const D = await data(false), mine = D.coachOf.get(me);
+      // busca direto quem tem meu id nos convites (sem esperar o cache)
+      const rows = await db('/rest/v1/saves?select=user_id,co:data->coach&data->coach->invites=cs.' + encodeURIComponent(JSON.stringify([me])) + '&limit=20');
+      const out = [];
+      for (const r of rows) {
+        const c = r.co && typeof r.co === 'object' ? parseCoach(r.user_id, r.co) : null; if (!c) continue;
+        const k = D.coaches.get(c.id); if (k && k.owner !== c.owner) continue; // id de outro personal
+        if (c.id === mine || c.owner === me || c.blocked.has(me) || !c.invites.has(me)) continue;
+        out.push(pub(c));
+      }
+      return res.status(200).json(out);
     }
     if (q.list) { const D = await data(false); return res.status(200).json([...D.coaches.values()].map(c => ({ uid: c.owner, id: c.id, nome: c.nome }))); }
     if (q.who) {

@@ -214,7 +214,7 @@ html.light .howcue{color:#111;text-shadow:none;border-top-color:#e2e3e8}html.lig
 .pava{width:96px;height:96px;border-radius:50%;background:#222 center/cover;border:3px solid rgba(255,255,255,.18);flex:none;display:grid;place-items:center;font-size:38px;font-weight:900;color:#777}
 .nick{font-size:26px;font-weight:900;word-break:break-word;line-height:1.1}
 /* nav */
-.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(10,10,10,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--ln);padding:6px 6px env(safe-area-inset-bottom);z-index:9}
+.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(7,1fr);background:rgba(10,10,10,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--ln);padding:6px 6px env(safe-area-inset-bottom);z-index:9}
 .nav button{background:none;border:0;color:#8a8a8a;font:600 11px var(--ff);display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 8px;min-height:64px;position:relative}
 .nav .ib{width:58px;height:38px;border-radius:12px;display:grid;place-items:center}.nav svg{width:25px;height:25px}
 .navava{width:26px;height:26px;border-radius:50%;background:#333 center/cover;display:grid;place-items:center;font:900 12px var(--ff);color:#999;border:2px solid transparent}.nav button.on .navava{border-color:#fff}
@@ -322,7 +322,12 @@ html.light .ov{background:#000;color:#f4f4f4}
 .plrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px 16px;padding:2px 16px 4px}.plrow::-webkit-scrollbar{display:none}
 .plc{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 12px;border-radius:16px;border:1px solid var(--ln);background:radial-gradient(130% 120% at 0% 0%,color-mix(in srgb,var(--pc) 22%,transparent),var(--c1) 70%);color:var(--ink);cursor:pointer;min-height:150px}
 .plc b{font-size:15px;line-height:1.2;margin-top:auto}.plc span{font-size:11px;color:var(--mut)}.plc em{font-style:normal;font-size:12px;font-weight:900;color:var(--gr)}.plic{display:flex;gap:4px;color:var(--pc);margin-bottom:8px}
-.plcur{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pth{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-left:4px solid var(--pc,#ff5500);margin-bottom:12px}.pth>div{flex:1;min-width:0}.pth>div>small{display:block;font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--pc,#ff5500)}.pth>div>b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pth>div>span{display:block;font-size:12px;color:var(--mut)}.pth em{font-style:normal;font-weight:800;font-size:13px;color:var(--pc,#ff5500)}.pt0{--pc:var(--mut);border-left-style:dashed}
+.plcur{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.nav .ib{width:min(58px,12vw)}.nav button{font-size:10.5px;letter-spacing:-.1px}.nav button.ptdot .ib{position:relative}.nav button.ptdot .ib::after{content:"";position:absolute;top:3px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--or,#ff5500);border:2px solid #0a0a0a}
+.ptinvc{padding:12px;margin-bottom:12px}.ptintro{text-align:center;padding:20px 16px}.ptintro b{display:block;font-size:18px;margin:8px 0 4px}.ptic{width:52px;height:52px;margin:0 auto;border-radius:16px;background:rgba(124,58,237,.18);color:#a78bfa;display:grid;place-items:center}.ptic svg{width:28px;height:28px}
+.ptinvb{display:block;margin:10px auto 0;border:0;border-radius:999px;padding:9px 14px;background:#7c3aed;color:#fff;font-weight:800;font-size:13px}
+.pttabs button{font-size:13px}
+.lvrig{display:flex;justify-content:center;color:var(--or,#ff5500);margin:6px 0 0}.lvrig svg{max-height:22vh;width:auto}
+.pth{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-left:4px solid var(--pc,#ff5500);margin-bottom:12px}.pth>div{flex:1;min-width:0}.pth>div>small{display:block;font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--pc,#ff5500)}.pth>div>b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pth>div>span{display:block;font-size:12px;color:var(--mut)}.pth em{font-style:normal;font-weight:800;font-size:13px;color:var(--pc,#ff5500)}.pt0{--pc:var(--mut);border-left-style:dashed}
 .ptav{width:42px;height:42px;border-radius:50%;flex:0 0 42px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#fff;background:var(--pc,#ff5500);text-transform:uppercase}
 .pthd{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--pc,#ff5500) 14%,transparent)}.pthd>div{flex:1;min-width:0;text-align:left}.pthd>div>small{display:block;font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--pc,#ff5500)}.pthd>div>b{display:block;font-size:18px}.pthd>div>span{display:block;font-size:12px;color:var(--mut)}
 .ptpl{margin:4px 0 14px}.ptpc,.pth{color:var(--ink,#fff)}.ptpc{display:block;width:100%;text-align:left;border-left:4px solid var(--pc,#ff5500);margin-bottom:8px;padding:12px 14px}.ptpc>b{display:block;font-size:15px}.ptpc>span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
@@ -1005,6 +1010,12 @@ html.light #splash{--bg:#f2f2f4;--neu:#16110d;background:radial-gradient(120% 70
   <div id="lbList"></div>
 </div></section>
 
+<!-- PERSONAL -->
+<section class="view" id="v-coach"><div class="wrap">
+  <h1>Personal</h1>
+  <div id="coachView"></div>
+</div></section>
+
 <!-- MISSÕES -->
 <section class="view" id="v-mis"><div class="wrap">
   <h1>Missões</h1>
@@ -1115,6 +1126,7 @@ html.light #splash{--bg:#f2f2f4;--neu:#16110d;background:radial-gradient(120% 70
   <button data-v="diet"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-1.5-2-5-2.5-6.5 0S4.5 14 6 17s3.5 4 6 3c2.5 1 4.5 0 6-3s2-7.5.5-10S13.5 5 12 7z"/><path d="M12 7c0-2 1-3.5 3-4"/></svg></span>Dieta</button>
   <button data-v="track" class="navx"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 15 4-5 3 3 5-6"/></svg></span>Stats</button>
   <button data-v="shop" class="navx" id="navShop"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>Loja</button>
+  <button data-v="coach"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3.5 20v-1.5A4.5 4.5 0 0 1 8 14h2a4.5 4.5 0 0 1 4.5 4.5V20"/><path d="M15 11h6M18 8v6"/></svg></span>Personal</button>
   <button data-v="rank"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v4M8 20h8M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span>Ranking</button>
   <button data-v="more"><span class="ib"><span class="navava" id="navAva"></span></span>Perfil</button>
 </nav>
@@ -1535,6 +1547,51 @@ EX.run={hi:['thN','shN'],
  keys:[RN(86,[58,104],[112,200],[122,32],[58,-22],{fF:230,c:'Passada'}),RN(89,[80,100],[74,150],[92,10],[92,10],{fF:170,fN:5}),
   RN(86,[112,200],[58,104],[58,-22],[122,32],{fN:230,c:'Passada'}),RN(89,[74,150],[80,100],[92,10],[92,10],{fN:170,fF:5})],
  steps:['Corpo levemente inclinado pra frente, passada curta e leve.'],tip:''};
+/* ───────── exercícios novos (dez/2026): cada um com animação e passo a passo ───────── */
+const cp=(base,o,caps)=>{const B=EX[base];return Object.assign({},B,{keys:B.keys.map((k,i)=>caps&&caps[i]?Object.assign({},k,{c:caps[i]}):k)},o||{})};
+EX["Supino com halteres"]=Object.assign(cp('Supino reto',{props:[benchFlat,P.db('aF'),P.db('aN')]},['Desce os halteres até o peito','Empurra pra cima']),{steps:["Deita no banco com um halter em cada mão na altura do peito.", "Empurra os dois pra cima até quase esticar os braços.", "Desce devagar até os cotovelos passarem um pouco a linha do banco."],tip:"Mantém as escápulas encaixadas no banco e os pés firmes no chão."});
+EX["Supino declinado"]=Object.assign(cp('Supino reto',{},['Desce a barra na parte de baixo do peito','Empurra pra cima']),{steps:["Prende as pernas no apoio do banco declinado.", "Desce a barra até a parte de baixo do peito.", "Empurra de volta sem tirar o quadril do banco."],tip:"Pega um pouco mais aberta que os ombros."});
+EX["Supino inclinado com halteres"]=Object.assign(cp('Supino inclinado',{props:[incBench,P.db('aF'),P.db('aN')]},['Desce os halteres até o peito','Empurra pra cima']),{steps:["Banco entre 30° e 45°, halteres na altura do peito.", "Empurra pra cima e um pouco pra dentro.", "Desce controlando até sentir o peito alongar."],tip:"Não deixa os cotovelos abrirem demais (uns 60° do corpo)."});
+EX["Crucifixo com halteres"]=Object.assign(cp('Crucifixo / peck deck',{props:[EX['Crucifixo / peck deck'].props[0],P.db('aN'),P.db('aF')]},['Abre os braços em arco','Fecha como num abraço']),{steps:["Deitado, halteres em cima do peito com os cotovelos levemente dobrados.", "Abre os braços em arco até sentir o peito alongar.", "Fecha de volta como se fosse abraçar uma árvore."],tip:"O cotovelo fica travado no mesmo ângulo o movimento todo."});
+EX["Supino máquina"]=Object.assign(cp('Supino reto',{},['Volta devagar','Empurra as alças']),{steps:["Ajusta o banco pra pegada ficar na altura do meio do peito.", "Empurra até quase esticar.", "Volta devagar até sentir o peito alongar."],tip:"Ótimo pra iniciante e pra terminar o treino até a falha com segurança."});
+EX["Barra fixa (graviton)"]=Object.assign(cp('pullup',{},['Puxa até o queixo passar','Desce devagar']),{steps:["Ajusta o peso de ajuda (quanto mais peso, mais fácil).", "Puxa até o queixo passar a barra.", "Desce devagar até esticar os braços."],tip:"Pensa em levar os cotovelos pra baixo e pra trás."});
+EX["Remada unilateral (serrote)"]=Object.assign(cp('Remada curvada',{props:[P.db('aN')]},['Puxa o halter até o quadril','Desce esticando o braço']),{steps:["Apoia um joelho e uma mão no banco, costas retas.", "Puxa o halter em direção ao quadril.", "Desce até esticar o braço, sem girar o tronco."],tip:"O cotovelo passa rente ao corpo."});
+EX["Puxada pegada fechada"]=Object.assign(cp('Puxada frontal',{},['Puxa o triângulo até o peito','Volta devagar']),{steps:["Usa o triângulo na polia alta.", "Puxa até o peito, inclinando um pouco o tronco pra trás.", "Volta devagar esticando os braços."],tip:"Aperta as costas no final do movimento."});
+EX["Pulldown braço reto"]=Object.assign(cp('Puxada frontal',{},['Leva a barra até as coxas','Volta devagar']),{steps:["Na polia alta, braços esticados segurando a barra.", "Leva a barra até as coxas em arco, sem dobrar os cotovelos.", "Volta devagar até a altura dos olhos."],tip:"Isola o grande dorsal; usa carga leve."});
+EX["Remada cavalinho"]=Object.assign(cp('Remada curvada',{},['Puxa até o umbigo','Desce controlando']),{steps:["Pés firmes, tronco inclinado uns 45°, costas retas.", "Puxa a barra em direção ao umbigo.", "Desce controlando."],tip:"Não arredonda a lombar."});
+EX["Remada na máquina"]=Object.assign(cp('Remada baixa',{},['Puxa levando os cotovelos pra trás','Volta esticando os braços']),{steps:["Peito apoiado, pega na alça.", "Puxa levando os cotovelos pra trás.", "Volta devagar esticando os braços."],tip:"Segura 1 segundo com as costas contraídas."});
+EX["Agachamento búlgaro"]=Object.assign(cp('lunge',{},['Desce até o joelho quase encostar','Sobe empurrando com a perna da frente']),{steps:["Pé de trás apoiado no banco, da frente um passo à frente.", "Desce até o joelho de trás quase encostar no chão.", "Sobe empurrando o chão com o pé da frente."],tip:"Tronco levemente inclinado pra frente pega mais glúteo."});
+EX["Hack squat"]=Object.assign(cp('Agachamento livre',{},['Desce até a coxa passar da paralela','Sobe empurrando o pé inteiro']),{steps:["Costas apoiadas na máquina, pés na largura dos ombros.", "Desce até a coxa passar da paralela.", "Sobe empurrando com o pé inteiro."],tip:"Joelho acompanha a direção da ponta do pé."});
+EX["Afundo com halteres"]=Object.assign(cp('lunge',{props:[P.db('aN'),P.db('aF')]},['Passo à frente e desce','Volta empurrando']),{steps:["Um halter em cada mão, dá um passo à frente.", "Desce até os dois joelhos ficarem em 90°.", "Volta empurrando com o pé da frente."],tip:"Tronco reto, sem deixar o joelho da frente cair pra dentro."});
+EX["Passada (avanço caminhando)"]=Object.assign(cp('lunge',{},['Passo longo e desce','Sobe e já troca a perna']),{steps:["Dá um passo longo à frente e desce.", "Sobe e já leva a outra perna à frente.", "Vai alternando pela sala."],tip:"Passo mais longo = mais glúteo; mais curto = mais quadríceps."});
+EX["Cadeira adutora"]=Object.assign(cp('Cadeira abdutora',{},['Fecha as pernas apertando','Abre devagar']),{steps:["Senta com as pernas abertas nos apoios.", "Fecha as pernas apertando a parte interna da coxa.", "Abre devagar."],tip:"Controla a volta, sem deixar o peso bater."});
+EX["Agachamento sumô"]=Object.assign(cp('Agachamento livre',{props:[P.db('aN')]},['Desce com o tronco reto','Sobe apertando o glúteo']),{steps:["Pés bem abertos, pontas viradas pra fora, halter entre as pernas.", "Desce com o tronco reto.", "Sobe apertando glúteo e parte interna da coxa."],tip:"Joelhos abrem na direção dos pés."});
+EX["Agachamento no smith"]=Object.assign(cp('Agachamento livre',{},['Desce até a coxa ficar paralela','Sobe empurrando o chão']),{steps:["Barra nos ombros, pés um pouco à frente.", "Desce até a coxa ficar paralela ao chão.", "Sobe empurrando o chão."],tip:"Bom pra aprender o agachamento com segurança."});
+EX["Stiff com halteres"]=Object.assign(cp('Stiff',{props:[P.db('aN'),P.db('aF')]},null),{steps:["Em pé, halteres na frente das coxas.", "Leva o quadril pra trás descendo os halteres rente às pernas.", "Sobe apertando o glúteo."],tip:"Joelho levemente dobrado e coluna reta o tempo todo."});
+EX["Panturrilha sentado"]=Object.assign(cp('Panturrilha',{},['Sobe o calcanhar','Desce até alongar']),{steps:["Joelhos embaixo do apoio, ponta dos pés na plataforma.", "Sobe o calcanhar o máximo que der.", "Desce até alongar bem."],tip:"Faz devagar, panturrilha gosta de amplitude."});
+EX["Cadeira flexora"]=Object.assign(cp('Mesa flexora',{},null),{steps:["Senta com a parte de trás do tornozelo no apoio.", "Dobra os joelhos puxando o apoio pra baixo.", "Volta devagar."],tip:"Segura o banco pra não levantar o quadril."});
+EX["Desenvolvimento com halteres"]=Object.assign(cp('Desenvolvimento',{},null),{steps:["Sentado, halteres na altura das orelhas.", "Empurra pra cima até quase esticar.", "Desce até a altura das orelhas."],tip:"Não arqueia demais a lombar."});
+EX["Crucifixo inverso"]=Object.assign(cp('Elevação lateral',{},['Abre os braços pra trás','Volta devagar']),{steps:["Tronco inclinado à frente ou na máquina peck deck invertida.", "Abre os braços pra trás em arco.", "Volta devagar."],tip:"Pega o ombro de trás; carga leve e controle."});
+EX["Arnold press"]=Object.assign(cp('Desenvolvimento',{},['Sobe girando as palmas','Desce girando de volta']),{steps:["Halteres na frente do rosto, palmas pra você.", "Sobe girando as palmas pra frente.", "Desce fazendo o giro de volta."],tip:"Movimento contínuo, sem pressa."});
+EX["Face pull"]=Object.assign(cp('Remada baixa',{},['Puxa a corda até o rosto','Volta controlando']),{steps:["Corda na polia na altura do rosto.", "Puxa a corda até o rosto, abrindo as mãos pros lados.", "Volta controlando."],tip:"Ótimo pra postura e saúde do ombro."});
+EX["Rosca scott"]=Object.assign(cp('Rosca direta',{},['Sobe a barra até contrair','Desce sem esticar tudo']),{steps:["Braços apoiados no banco scott.", "Sobe a barra até o bíceps contrair.", "Desce até quase esticar."],tip:"Não estica tudo no final pra proteger o cotovelo."});
+EX["Rosca concentrada"]=Object.assign(cp('Rosca direta',{},['Sobe girando o punho','Desce devagar']),{steps:["Sentado, cotovelo apoiado na parte interna da coxa.", "Sobe o halter girando o punho.", "Desce devagar."],tip:"Movimento lento e controlado."});
+EX["Rosca alternada"]=Object.assign(cp('Rosca direta',{},['Sobe um braço por vez','Desce e troca']),{steps:["Em pé, um halter em cada mão.", "Sobe um braço por vez girando a palma pra cima.", "Desce devagar e troca."],tip:"Cotovelo parado do lado do corpo."});
+EX["Rosca na polia"]=Object.assign(cp('Rosca direta',{},['Sobe até o bíceps contrair','Desce devagar']),{steps:["Barra na polia baixa.", "Sobe até o bíceps contrair.", "Desce devagar."],tip:"A polia mantém tensão o movimento todo."});
+EX["Rosca inversa"]=Object.assign(cp('Rosca direta',{},['Sobe com as palmas pra baixo','Desce devagar']),{steps:["Pega a barra com as palmas pra baixo.", "Sobe dobrando os cotovelos.", "Desce devagar."],tip:"Pega antebraço e braquial."});
+EX["Tríceps francês"]=Object.assign(cp('Tríceps testa',{},['Desce o peso atrás da cabeça','Estica os braços']),{steps:["Halter atrás da cabeça segurando com as duas mãos.", "Estica os braços pra cima.", "Desce devagar atrás da cabeça."],tip:"Cotovelos apontando pra frente, sem abrir."});
+EX["Tríceps banco"]=Object.assign(cp('dip',{},['Desce até 90 graus','Sobe esticando os braços']),{steps:["Mãos no banco atrás do corpo, pernas à frente.", "Desce dobrando os cotovelos até 90°.", "Sobe esticando os braços."],tip:"Quanto mais longe os pés, mais difícil."});
+EX["Tríceps pulley (barra)"]=Object.assign(cp('Tríceps corda',{},['Empurra a barra pra baixo','Volta até 90 graus']),{steps:["Barra na polia alta, cotovelos colados no corpo.", "Empurra pra baixo até esticar.", "Volta até 90°."],tip:"Só o antebraço se mexe."});
+EX["Supino fechado"]=Object.assign(cp('Supino reto',{},['Desce com os cotovelos colados','Empurra pra cima']),{steps:["Deitado, pegada na largura dos ombros.", "Desce a barra até a parte de baixo do peito.", "Empurra de volta."],tip:"Cotovelos perto do corpo."});
+EX["Elevação de pernas na barra"]=Object.assign(cp('legraise',{},['Sobe as pernas','Desce sem balançar']),{steps:["Pendurado na barra fixa.", "Sobe as pernas até a altura do quadril (ou mais).", "Desce devagar sem balançar."],tip:"Começa com joelhos dobrados se estiver difícil."});
+EX["Abdominal na polia"]=Object.assign(cp('Abdominal na máquina',{},null),{steps:["Ajoelhado de frente pra polia alta, corda atrás da cabeça.", "Dobra o tronco levando os cotovelos aos joelhos.", "Volta devagar."],tip:"Quem dobra é o abdômen, não o quadril."});
+EX["Roda abdominal"]=Object.assign(cp('plank',{},null),{steps:["De joelhos, mãos na roda.", "Rola pra frente até onde conseguir sem afundar a lombar.", "Volta puxando com o abdômen."],tip:"Vai aumentando a distância aos poucos."});
+EX["Rotação russa"]=Object.assign(cp('crunch',{},['Gira pro lado','Volta e gira pro outro']),{steps:["Sentado, pés levantados ou apoiados, tronco inclinado pra trás.", "Gira o tronco levando o peso de um lado pro outro.", "Mantém o abdômen firme."],tip:"Pode fazer sem peso no começo."});
+EX["Elevação frontal"]=Object.assign({hi:['uaN'],gc:147,props:[P.db('aF'),P.db('aN')],keys:[st({aN:[92,90],aF:[88,88],hold:.3,d:1,c:'Sobe os braços à frente',s:1}),st({aN:[-4,-4],aF:[-8,-8],hold:.3,d:1.2,c:'Desce devagar',s:2})]},{steps:["Em pé, halteres na frente das coxas.", "Sobe os braços à frente até a altura dos ombros.", "Desce devagar."],tip:"Sem balançar o corpo."});
+EX["Encolhimento (trapézio)"]=Object.assign({front:1,hi:['uaN','uaF'],props:[dbEnd('aN'),dbEnd('aF')],keys:[{h:[120,88],t:[-90,-90],aN:[86,88],aF:[94,92],lN:{k:[127,147]},lF:{k:[113,147]},hold:.3,d:.7,c:'Sobe os ombros',s:1},{h:[120,84],t:[-90,-90],aN:[86,88],aF:[94,92],lN:{k:[127,147]},lF:{k:[113,147]},hold:.5,d:.9,c:'Desce devagar',s:2}]},{steps:["Em pé, halteres ou barra nas mãos, braços esticados.", "Sobe os ombros em direção às orelhas.", "Desce devagar."],tip:"Não gira o ombro; só sobe e desce."});
+EX["Glúteo na polia (coice)"]=Object.assign({hi:['thF'],gc:147,props:[J=>({eqB:line(J.lF.e,[40,146])+line([36,100],[36,150]),eqFill:circ([40,146],3.5)})],keys:[{h:[116,90],t:[-78,-78],n:-78,aN:{k:[150,82]},aF:{k:[148,83]},lN:{k:[122,147]},lF:{k:[112,147]},hold:.25,d:.9,c:'Leva a perna pra trás',s:1},{h:[116,90],t:[-72,-72],n:-74,aN:{k:[150,82]},aF:{k:[148,83]},lN:{k:[122,147]},lF:{k:[66,112]},fF:40,hold:.35,d:1,c:'Volta devagar',s:2}]},{steps:["Tornozeleira presa na polia baixa.", "Leva a perna pra trás e pra cima com o joelho quase reto.", "Volta devagar."],tip:"Não joga a lombar; quem trabalha é o glúteo."});
+EX["Tríceps coice"]=Object.assign({hi:['uaN'],gc:147,props:[P.db('aN',1)],keys:[Object.assign({},RC,{aN:[150,95],aF:[120,90],hold:.3,d:.8,c:'Estica o braço pra trás',s:1}),Object.assign({},RC,{aN:[152,150],aF:[120,90],hold:.35,d:1,c:'Volta devagar',s:2})]},{steps:["Tronco inclinado, cotovelo colado no corpo.", "Estica o braço pra trás.", "Volta devagar."],tip:"Braço de cima parado; só o antebraço mexe."});
+EX["Elevação pélvica (hip thrust)"]=Object.assign({hi:['thN','thF'],props:[()=>({eqBFill:rect(48,96,44,8,3),eqB:line([56,104],[56,150])+line([84,104],[84,150])}),J=>({eqFill:circ(J.h,10)+circ(J.h,2.8)})],keys:[{h:[126,124],t:[-158,-158],n:-160,aN:{k:[126,118]},aF:{k:[124,119]},lN:{k:[162,147]},lF:{k:[158,147]},fN:4,fF:4,hold:.25,d:.9,c:'Sobe o quadril',s:1},{h:[128,100],t:[180,180],n:180,aN:{k:[128,96]},aF:{k:[126,97]},lN:{k:[162,147]},lF:{k:[158,147]},fN:4,fF:4,hold:.5,d:1,c:'Desce sem encostar',s:2}]},{steps:["Costas apoiadas no banco, barra em cima do quadril (com proteção).", "Sobe o quadril até o corpo ficar reto do joelho ao ombro.", "Desce sem encostar o glúteo no chão."],tip:"Aperta o glúteo 1 segundo lá em cima e olha pra frente."});
 G.EXA=EX;
 })(typeof window!=='undefined'?window:globalThis);
 
@@ -2460,7 +2517,7 @@ function mdDraw(){clearInterval(mdI);const el=$('live'),p=MD3P[MD.k],head=`<div 
 document.body.addEventListener('click',e=>{if(e.target.closest('#mdSkip')){S.mdSkip=true;save();render();return}if(e.target.closest('[data-md3]')){if(S.place)return toast('Você já fez a MD3.');if(S.acts.length)return toast('A MD3 é só antes do primeiro treino. Agora seu nível já tá sendo calculado pelos treinos.');md3Start()}});
 
 /* ================= navegação ================= */
-function go(v){if(v==='rank')setTimeout(loadBoard,0);if(v==='track')setTimeout(renderPremStats,0);if(v==='more')setTimeout(renderPremCta,0);if(v==='play')setTimeout(renderTrainNow,0);if(v==='diet')setTimeout(()=>{try{renderCorpo()}catch(e){}renderDiet()},0);if(v==='play')setTimeout(()=>{buildGrids();renderPlays()},0);if(v==='play')setTimeout(renderParty,0);setTimeout(bellDraw,0);if(v==='soc')setTimeout(()=>{renderSoc();socialPoll()},0);Q('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if($('shopBtn'))$('shopBtn').classList.toggle('on',v==='shop');Q('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));scrollTo(0,0);render()}
+function go(v){if(v==='coach')setTimeout(()=>coachView(),0);if(v==='rank')setTimeout(loadBoard,0);if(v==='track')setTimeout(renderPremStats,0);if(v==='more')setTimeout(renderPremCta,0);if(v==='play')setTimeout(renderTrainNow,0);if(v==='diet')setTimeout(()=>{try{renderCorpo()}catch(e){}renderDiet()},0);if(v==='play')setTimeout(()=>{buildGrids();renderPlays()},0);if(v==='play')setTimeout(renderParty,0);setTimeout(bellDraw,0);if(v==='soc')setTimeout(()=>{renderSoc();socialPoll()},0);Q('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if($('shopBtn'))$('shopBtn').classList.toggle('on',v==='shop');Q('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));scrollTo(0,0);render()}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 function goShop(){go('shop')}
 window.goShop=goShop;
@@ -2819,6 +2876,9 @@ function tick(){if(!LV)return;const ms=lms(LV);const e=$('lvClock');if(e)e.textC
     if(Date.now()-lastDraw>2500){lastDraw=Date.now();const m=$('lvMap');m.innerHTML=routeSVG(LV.path,m.clientWidth||340,m.clientHeight||260)}}
   if(LV.k==='set'){const s=$('lvSet');if(s)s.textContent=Math.floor((Date.now()-LV.ss)/1000)+' s';const r=$('lvRest');if(r&&LV.rs){const el=Math.floor((Date.now()-LV.rs)/1000),left=Math.max(0,LV.restT-el);r.textContent=clk(left*1000);r.style.color=left?'#fff':'var(--gr)';const b=$('lvNext');if(b){b.disabled=el<20;b.textContent=el<20?`Libera em ${20-el} s`:`Começar série ${LV.set}`}}}}
 const lockIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
+/* bonequinho fazendo o exercício na tela travada */
+function liveRig(L,sz){try{let k=null;if(L.k==='tm'||L.k==='run')k='run';else if(L.k2==='gym')k=L.name;else{const i=CAL.findIndex(c=>c[0]===L.name);if(i>=0)k=CALKEY[i]}
+  return k&&EXA[k]&&window.rigMini?`<div class="lvrig">${rigMini(k,sz||140)}</div>`:''}catch(e){return ''}}
 function drawLive(warn){const L=LV,el=$('live');if(!L)return;
   if(L.k==='run'){el.innerHTML=`<div class="ltop"><div class="lk">${lockIco} Corrida ao vivo</div><span class="gps" id="lvGps">Procurando GPS…</span></div>
     <div class="livemap" id="lvMap"></div><div class="clock" id="lvClock">00:00</div>
@@ -2829,7 +2889,7 @@ function drawLive(warn){const L=LV,el=$('live');if(!L)return;
     $('lvEnd').onclick=()=>sheet(`<h2>Finalizar corrida?</h2><p class="sm">${dec(L.dist,2)} km em ${clk(lms(L))}</p><button class="btn r" id="cfEnd">Finalizar</button><button class="btn g" data-close>Continuar correndo</button>`)||($('cfEnd').onclick=()=>{closeSheet();endRun()});
     lastDraw=0;tick();return}
   if(L.k==='tm'||L.k==='out'){el.innerHTML=`<div class="ltop"><div class="lk">${lockIco} ${L.k==='tm'?'Esteira':esc(L.name)}</div><span class="gps ok">${L.run?'Valendo':'Pausado'}</span></div>
-    <div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="clock" id="lvClock" style="font-size:96px">00:00</div><p class="sm" style="text-align:center">${L.k==='tm'?'No fim você coloca os km e a inclinação do painel.':'Conta a partir de 5 min.'}</p></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center">${L.k==='tm'?liveRig(L,130):''}<div class="clock" id="lvClock" style="font-size:96px">00:00</div><p class="sm" style="text-align:center">${L.k==='tm'?'No fim você coloca os km e a inclinação do painel.':'Conta a partir de 5 min.'}</p></div>
     <div class="r2"><button class="btn g big" id="lvPause">${L.run?'Pausar':'Continuar'}</button><button class="btn r big" id="lvEnd">Finalizar</button></div><button class="btn g" id="lvQuit" style="background:none;color:var(--mut)">Cancelar sem salvar</button>`;
     $('lvPause').onclick=()=>{if(L.run){L.acc+=Date.now()-L.st;L.run=false}else{L.st=Date.now();L.run=true}persist();drawLive()};
     $('lvEnd').onclick=()=>L.k==='tm'?endTm():endOut();$('lvQuit').onclick=()=>{sheet(`<h2>Cancelar?</h2><p class="sm">Nada vai ser salvo.</p><button class="btn r" id="cq">Cancelar treino</button><button class="btn g" data-close>Voltar</button>`);$('cq').onclick=()=>{closeSheet();closeLive();render()}};tick();return}
@@ -2847,11 +2907,11 @@ function drawLive(warn){const L=LV,el=$('live');if(!L)return;
     $('lvNext').onclick=()=>{if(L.k2==='gym'){L.kg=Math.max(0,inKg(num($('nKg').value)));L.reps=Math.max(1,Math.round(num($('nRp').value))||L.reps)}L.rest+=Date.now()-L.rs;L.rs=null;L.ss=Date.now();persist();drawLive()};
     $('lvStop').onclick=askStop;tick();return}
   el.innerHTML=`<div class="ltop"><div class="lk">${lockIco} Exercício travado</div><span class="gps ok">Série ${L.set} de ${L.sets}</span></div>
-   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center"><h2 style="font-size:28px;font-weight:900">${esc(L.name)}</h2>
-   <div class="clock" style="font-size:110px;margin:10px 0 0">${L.reps}</div><div style="font-size:18px;font-weight:700">${unit}${L.k2==='gym'?` · ${dec(L.kg,L.kg%1?1:0)} kg`:''}</div>
+   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center"><h2 style="font-size:28px;font-weight:900;margin-bottom:0">${esc(L.name)}</h2>${liveRig(L)}
+   <div class="clock" style="font-size:${liveRig(L)?84:110}px;margin:${liveRig(L)?0:10}px 0 0">${L.reps}</div><div style="font-size:18px;font-weight:700">${unit}${L.k2==='gym'?` · ${dec(L.kg,L.kg%1?1:0)} kg`:''}</div>
    <p class="sm">Nessa série: <b id="lvSet" style="color:var(--ink)">0 s</b></p></div>
-   <button class="btn big gr" id="lvDone" style="min-height:76px;font-size:22px">Série feita</button><button class="btn g" id="lvFail">Falhei · fiz menos ${unit}</button><button class="btn g" id="lvEdit">✎ Ajustar séries, reps e carga</button><button class="btn g" id="lvStop" style="background:none;color:var(--mut)">Sair / encerrar exercício</button>`;
-  $('lvEdit').onclick=liveEdit;$('lvFail').onclick=liveFail;
+   <button class="btn big gr" id="lvDone" style="min-height:76px;font-size:22px">Série feita</button><button class="btn g" id="lvEdit">✎ Ajustar séries, reps e carga</button><button class="btn g" id="lvStop" style="background:none;color:var(--mut)">Sair / encerrar exercício</button>`;
+  $('lvEdit').onclick=liveEdit;
   $('lvDone').onclick=()=>{const sec=(Date.now()-L.ss)/1000;if(sec<L.reps*L.spr*.6)drawLive(Math.round(sec));else setDone(false)};$('lvStop').onclick=askStop;tick()}
 function askStop(){const L=LV,n=L.done.filter(x=>x.r>0).length;sheet(`<h2>Sair do exercício?</h2><p class="sm">${esc(L.name)} · ${n} de ${L.sets} ${L.sets===1?'série feita':'séries feitas'}</p>
   <button class="btn" id="sqAway">Sair e retomar depois</button>${n?`<button class="btn g" id="sq">Encerrar e salvar ${n} ${n===1?'série':'séries'}</button>`:''}<button class="btn g" id="sqDis" style="color:var(--rd)">Descartar exercício</button><button class="btn g" data-close>Voltar</button>`);
@@ -3165,7 +3225,7 @@ function annShow(){try{S.ann=S.ann||{};const a=S.ann[ANN.id]||0;if(a>=3||a===-1|
   let y0=null;el.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});el.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0<-25){y0=null;clearTimeout(t);bye()}},{passive:true})}catch(e){}}
 setTimeout(annShow,2500);
 /* ===== NOTAS DA ATUALIZAÇÃO (estilo patch do CS) ===== */
-const PN={id:'2026-12-07d',v:'07/12/2026',sec:[['NOVIDADES',['Mais de 40 exercícios novos, cada um com passo a passo.','Personal trainer no app: treinos, metas e dieta do seu personal.']]]};
+const PN={id:'2026-12-07e',v:'07/12/2026',sec:[['NOVIDADES',['Mais de 40 exercícios novos, todos com animação e passo a passo.','O bonequinho faz o exercício junto na tela do treino.','Aba Personal: treinos, metas e dieta do seu personal.']]]};
 function pnSheet(){sheet(`<div class="pnw"><div class="pnh"><span>Notas da atualização</span><b>${PN.v}</b></div>${PN.sec.map(([t,L])=>`<div class="pns"><div class="pnt">[ ${t} ]</div><ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}<button class="btn" data-close>Entendi</button></div>`)}
 function pnAuto(){try{if(!S.onb||S.pnSeen===PN.id)return;if(!S.pnSeen&&!S.acts.length&&!(S.food&&Object.keys(S.food).length)){S.pnSeen=PN.id;save(true);return}
   if($('mod').classList.contains('on')||document.querySelector('.stt.on,.intro.on,#gate.on,#onb.on,.annb'))return setTimeout(pnAuto,4000);S.pnSeen=PN.id;save(true);pnSheet()}catch(e){}}
@@ -4201,6 +4261,23 @@ const ptLink=id=>location.origin+'/?p='+id;
 async function coachGet(id,fresh,extra){let h={};try{if(S.sb){const t=await fresh_();if(t)h={Authorization:'Bearer '+t}}}catch(e){}
   const r=await fetch('/api/coach?id='+encodeURIComponent(id)+(fresh?'&fresh=1':'')+(extra||''),{headers:h});if(r.status===404)return{gone:true};if(!r.ok)throw new Error('coach '+r.status);return r.json()}
 const fresh_=()=>fresh();
+/* a aba "Personal" da barra de baixo */
+let CV={tab:'al',st:'home'};
+function cvShow(){const v=$('v-coach');if(!v||v.classList.contains('on'))return;Q('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='coach'));Q('.view').forEach(x=>x.classList.toggle('on',x.id==='v-coach'));scrollTo(0,0)}
+function cvSet(h){closeSheet();cvShow();const el=$('coachView');if(el)el.innerHTML=h}
+function coachView(){if(S.coach)return coachPanel(CV.tab);if(S.myCoach)return coachStudent();return coachNone()}
+/* quem ainda não tem personal: convites recebidos + (com convite da equipe) criar painel */
+async function coachNone(){const L=(S.ptConv||[]).filter(c=>!(S.ptDecl||[]).includes(c.id));
+  cvSet(`${L.map(c=>`<div class="card ptinvc" style="--pc:${c.cor}"><div class="pthd" style="--pc:${c.cor}"><span class="ptav">${esc(c.nome[0]||'P')}</span><div><small>CONVITE DE PERSONAL</small><b>${esc(c.nome)}</b><span>${c.cref?'CREF '+esc(c.cref)+' · ':''}quer te colocar no time dele</span></div></div>
+     <p class="sm" style="margin:10px 0">Aceitando, ele monta seus treinos, metas e dieta e acompanha o que você registra no app. Você entra no ranking do time dele.</p><div class="ptbtns"><button class="btn" data-pcy="${esc(c.id)}">Aceitar</button><button class="btn g" data-pcn="${esc(c.id)}">Recusar</button></div></div>`).join('')}
+   <div class="card ptintro"><div class="ptic">${PTICON}</div><b>Treine com um personal</b><p class="sm">Seu personal monta seus treinos (com o peso certo e bi-set), suas metas de comida e esteira e sua dieta. Acompanha tudo pelo app e você entra no ranking do time dele.</p><p class="sm" style="margin:0">Peça pro seu personal te convidar pelo seu perfil ou te mandar o link do time.</p></div>
+   ${S.ptInv||isAdm()?`<button class="card pth" data-ptnew="1" style="--pc:#7c3aed"><span class="ptav">+</span><div><small>${S.ptInv?'VOCÊ RECEBEU UM CONVITE':'ADMIN'}</small><b>Criar meu painel de personal</b><span>Alunos, treinos, metas, dieta e ranking</span></div><em>Criar</em></button>`:'<p class="sm" style="text-align:center;margin-top:14px">É personal trainer? Fala com a equipe FaceFit pra liberar seu painel.</p>'}`);
+  document.querySelectorAll('[data-pcy]').forEach(b=>b.onclick=()=>{const c=L.find(x=>x.id===b.dataset.pcy);if(c)coachJoin(c)});
+  document.querySelectorAll('[data-pcn]').forEach(b=>b.onclick=()=>{S.ptDecl=(S.ptDecl||[]).concat(b.dataset.pcn).slice(-50);save(true);ptDot();coachNone()});
+  if(!CO.convT||Date.now()-CO.convT>20000){CO.convT=Date.now();await ptConvLoad(true);if($('v-coach').classList.contains('on')&&!S.coach&&!S.myCoach&&JSON.stringify(L)!==JSON.stringify((S.ptConv||[]).filter(c=>!(S.ptDecl||[]).includes(c.id))))coachNone()}}
+async function ptConvLoad(fr){if(!S.sb||S.coach||S.myCoach)return;try{const r=await fetch('/api/coach?convites=1'+(fr?'&fresh=1':''),{headers:{Authorization:'Bearer '+await fresh()}});if(!r.ok)return;S.ptConv=(await r.json()).slice(0,10);save(true);ptDot();coachRender()}catch(e){}}
+function ptDot(){const b=document.querySelector('#nav [data-v=coach]');if(!b)return;const n=(S.ptConv||[]).filter(c=>!(S.ptDecl||[]).includes(c.id)).length+(S.ptInv&&!S.coach?1:0);b.classList.toggle('ptdot',n>0&&!S.myCoach)}
+const PTICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3.5 20v-1.5A4.5 4.5 0 0 1 8 14h2a4.5 4.5 0 0 1 4.5 4.5V20"/><path d="M15 11h6M18 8v6"/></svg>';
 async function coachList(){if(Date.now()-COACHL<300000)return;COACHL=Date.now();try{const r=await fetch('/api/coach?list=1');if(!r.ok)return;const L=await r.json();COACHU.clear();L.forEach(c=>COACHU.add(c.uid));if(S.coach&&S.sb)COACHU.add(S.sb.uid)}catch(e){}}
 const ptOn=()=>!!(S.ptFor&&S.coach&&Date.now()-S.ptFor.t<4*3600e3);
 /* próximo treino da agenda do personal */
@@ -4210,9 +4287,10 @@ function ptNext(ag){if(!ag||!ag.d||!ag.d.length)return null;const n=new Date(),[
 /* ---------- startup: link ?p=, metas, treinos registrados pelo personal ---------- */
 async function coachCfg(){coachList();
   if(S.ptInv&&!S.coach&&S.sb){try{const r=await fetch('/api/coach?inv='+encodeURIComponent(S.ptInv),{headers:{Authorization:'Bearer '+await fresh()}});const j=await r.json();
-    if(!j.ok||j.used){delete S.ptInv;save(true);toast(j.ok?'Esse convite de personal já foi usado.':'Convite de personal inválido.')}else if(!S.ptInvSeen){S.ptInvSeen=1;save(true);setTimeout(coachCreate,300)}}catch(e){}}
+    if(!j.ok||j.used){delete S.ptInv;save(true);toast(j.ok?'Esse convite de personal já foi usado.':'Convite de personal inválido.')}else{ptDot();if(!S.ptInvSeen&&S.onb){S.ptInvSeen=1;save(true);snack('Você recebeu um convite de personal. Abre a aba Personal pra criar seu painel.')}}}catch(e){}}
+  if(!S.onb)return;
   if(S.coachPend&&S.coachPend!==S.myCoach){const id=S.coachPend;
-    if(S.coach&&S.coach.id===id){delete S.coachPend;save(true);return coachPanel()}
+    if(S.coach&&S.coach.id===id){delete S.coachPend;save(true);return}
     if(!S.sb){sheet(`<h2>Entrar no time do personal</h2><p class="sm">Crie sua conta (ou entre) e o link do personal já fica salvo. Ele vai montar seus treinos e acompanhar sua evolução.</p><button class="btn" data-close>Bora</button>`);return}
     let I;try{I=await coachGet(id,true)}catch(e){return}
     if(I.gone){delete S.coachPend;save(true);toast('Esse link de personal não existe mais.');return}
@@ -4222,14 +4300,14 @@ async function coachCfg(){coachList();
       <button class="btn" id="ptJoin">Entrar no time</button><button class="btn g" id="ptNo">Agora não</button></div>`);
     $('ptJoin').onclick=()=>coachJoin(c);$('ptNo').onclick=()=>{delete S.coachPend;save(true);closeSheet()};return}
   if(S.coachPend===S.myCoach&&S.coachPend){delete S.coachPend;save(true)}
-  if(S.myCoach)coachLoad(true);if(S.coach)coachOwn(true)}
+  if(S.myCoach)coachLoad(true);if(S.coach)coachOwn(true);if(!S.coach&&!S.myCoach)ptConvLoad();ptDot()}
 async function coachJoin(c){if(!S.sb)return;const b=$('ptJoin');if(b){b.disabled=true;b.textContent='Entrando…'}
   if(S.cmeta&&S.cmeta.pt)delete S.cmeta;S.ptJoinT=Date.now();S.myCoach=c.id;S.myCoachMeta={id:c.id,nome:c.nome,cor:c.cor,cref:c.cref,owner:c.owner};delete S.coachPend;S.ptPlans=[];S.ptMe=null;S.ptFr=null;save(true);
   try{await pushSave(true)}catch(e){S.myCoach=null;save(true);toast('Sem internet. Tenta de novo.');if(b){b.disabled=false;b.textContent='Entrar no time'}return}
-  await ptFriend(c.owner);pushTo(c.owner,'ptjoin');closeSheet();snack('Agora você treina com '+c.nome+' 💪');setTimeout(()=>coachLoad(true).then(()=>coachStudent()),400)}
+  await ptFriend(c.owner);pushTo(c.owner,'ptjoin');closeSheet();snack('Agora você treina com '+c.nome+' 💪');S.ptConv=[];ptDot();setTimeout(()=>coachLoad(true).then(()=>{coachRender();coachStudent()}),400)}
 async function ptFriend(uid){if(!S.sb||!uid||uid===S.sb.uid)return;try{await sb('/rest/v1/friends',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({user_id:S.sb.uid,friend_id:uid})})}catch(e){}}
 async function coachLeave(){sheet(`<h2>Sair do personal?</h2><p class="sm">Os treinos, metas e dieta dele somem do seu app. Seus treinos e XP continuam.</p><button class="btn red" id="ptOut">Sair</button><button class="btn g" data-close>Cancelar</button>`);
-  $('ptOut').onclick=async()=>{S.myCoach=null;S.myCoachMeta=null;S.ptPlans=[];S.ptMe=null;if(S.cmeta&&S.cmeta.pt)delete S.cmeta;save(true);try{await pushSave(true)}catch(e){}closeSheet();render();toast('Você saiu do personal.')}}
+  $('ptOut').onclick=async()=>{S.myCoach=null;S.myCoachMeta=null;S.ptPlans=[];S.ptMe=null;if(S.cmeta&&S.cmeta.pt)delete S.cmeta;save(true);try{await pushSave(true)}catch(e){}closeSheet();render();if($('v-coach').classList.contains('on'))coachView();toast('Você saiu do personal.')}}
 /* aluno: baixa treinos, metas, agenda, dieta e o que o personal registrou */
 let COLT=0;async function coachLoad(force){if(!S.myCoach||!S.sb||!navigator.onLine)return;if(!force&&Date.now()-COLT<60000)return;COLT=Date.now();
   let I;try{I=await coachGet(S.myCoach,true)}catch(e){return}
@@ -4249,7 +4327,7 @@ function ptImport(L){S.ptGot=S.ptGot||[];let n=0,xp=0;
 /* ---------- cards espalhados pelo app ---------- */
 function coachRender(){const me=S.myCoachMeta&&S.myCoach?S.myCoachMeta:null,ag=S.ptMe&&S.ptMe.ag,nx=ptNext(ag);
   const h=$('ptHome');if(h)h.innerHTML=S.coach?`<button class="card pth" data-ptpanel="1" style="--pc:${S.coach.cor}"><span class="ptav">${esc(S.coach.nome[0]||'P')}</span><div><small>PAINEL DO PERSONAL</small><b>${CO.own?CO.own.n+' '+(CO.own.n===1?'aluno':'alunos'):'Seus alunos'}</b><span>${CO.own&&CO.own.students?CO.own.students.filter(s=>s.week).length+' treinaram essa semana':'Treinos, metas, dieta e ranking'}</span></div><em>Abrir</em></button>`
-    :me?`<button class="card pth" data-ptme="1" style="--pc:${me.cor}"><span class="ptav">${esc(me.nome[0]||'P')}</span><div><small>SEU PERSONAL</small><b>${esc(me.nome)}</b><span>${nx?'Próximo treino: '+nx.txt:(S.ptPlans||[]).length?(S.ptPlans.length+' '+(S.ptPlans.length===1?'treino':'treinos')+' montados pra você'):'Toque pra ver metas e ranking'}</span></div><em>Ver</em></button>`:'';
+    :me?`<button class="card pth" data-ptme="1" style="--pc:${me.cor}"><span class="ptav">${esc(me.nome[0]||'P')}</span><div><small>SEU PERSONAL</small><b>${esc(me.nome)}</b><span>${nx?'Próximo treino: '+nx.txt:(S.ptPlans||[]).length?(S.ptPlans.length+' '+(S.ptPlans.length===1?'treino':'treinos')+' montados pra você'):'Toque pra ver metas e ranking'}</span></div><em>Ver</em></button>`:(()=>{const c=(S.ptConv||[]).find(c=>!(S.ptDecl||[]).includes(c.id));return c?`<button class="card pth" data-ptme="1" style="--pc:${c.cor}"><span class="ptav">${esc(c.nome[0]||'P')}</span><div><small>CONVITE DE PERSONAL</small><b>${esc(c.nome)}</b><span>Quer te colocar no time dele</span></div><em>Ver</em></button>`:''})();
   const pl=$('ptPlay');if(pl){const L=S.coach?(S.coach.plans||[]):me?(S.ptPlans||[]):[];
     pl.innerHTML=(me||S.coach)?`<div class="ptpl"><div class="lbl" style="margin:0 0 8px">${S.coach?'Seus treinos de personal':'Treinos do seu personal'}</div>${L.length?L.map(p=>`<button class="card ptpc" data-ptp="${esc(p.id)}" style="--pc:${p.c}"><b>${esc(p.n)}</b><span>${esc(p.d||'')}${p.d?' · ':''}${p.st.length} ${p.st.length===1?'exercício':'exercícios'}${(p.bi||[]).length?' · bi-set':''}</span></button>`).join(''):`<p class="sm" style="margin:0 0 8px">${S.coach?'Monte o primeiro treino no painel.':'Seu personal ainda não montou treino pra você.'}</p>`}
       ${S.coach?'<button class="btn g" data-ptpanel="1" style="margin-top:4px">Treinar um aluno agora</button>':''}</div>`:''}
@@ -4272,7 +4350,7 @@ function coachCreate(){if(!S.sb){sheet('<h2>Crie sua conta primeiro</h2><p class
     $('pcGo').disabled=true;$('pcGo').textContent='Criando…';let inv=S.ptInv;if(!inv&&isAdm()){try{inv=(await admApi({action:'ptinv'})).code}catch(e){}}
     if(!inv){$('ptE').textContent='Precisa de convite.';$('pcGo').disabled=false;$('pcGo').textContent='Criar meu painel';return}
     S.coach={inv,id:'pt-'+ptRand(6),nome:n.slice(0,30),cref:$('ptC').value.replace(/[^\p{L}\p{N}/ -]/gu,'').trim().slice(0,20),cor,t:Date.now(),plans:[],blocked:[],alunos:{},sent:[]};delete S.ptInv;save(true);
-    try{await pushSave(true)}catch(e){}COACHU.add(S.sb.uid);COACHL=0;closeSheet();render();snack('Painel criado! Agora manda seu link pros alunos.');coachPanel('conv')}}
+    try{await pushSave(true)}catch(e){}COACHU.add(S.sb.uid);COACHL=0;closeSheet();render();ptDot();snack('Painel criado! Agora convida seus alunos.');CV.tab='conv';go('coach')}}
 
 /* ---------- painel do personal ---------- */
 async function coachOwn(force){if(!S.coach||!S.sb)return CO.own;if(!force&&CO.own&&Date.now()-CO.ownT<20000)return CO.own;
@@ -4282,7 +4360,7 @@ async function coachOwn(force){if(!S.coach||!S.sb)return CO.own;if(!force&&CO.ow
     coachRender()}catch(e){}return CO.own}
 const ptAgo=t=>{if(!t)return 'nunca treinou';const d=Math.floor((Date.now()-new Date(t).getTime())/864e5);return d<=0?'treinou hoje':d===1?'treinou ontem':'treinou há '+d+' dias'};
 async function coachPanel(tab){if(!S.coach)return coachCreate();tab=tab||'al';
-  if(!CO.own)sheet('<h2>Painel do personal</h2><p class="sm">Carregando seus alunos…</p>');
+  CV.tab=tab;if(!CO.own)cvSet('<p class="sm" style="text-align:center;margin-top:30px">Carregando seus alunos…</p>');
   const I=await coachOwn(true)||{students:[],ranking:[],n:0};const c=S.coach,St=I.students||[];
   const tabs=[['al','Alunos'],['tr','Treinos'],['rk','Ranking'],['conv','Convidar']];
   let body='';
@@ -4292,8 +4370,8 @@ async function coachPanel(tab){if(!S.coach)return coachCreate();tab=tab||'al';
   if(tab==='rk')body=(I.ranking||[]).length?`<div class="ptrk">${I.ranking.map((r,i)=>`<button data-pl2="${r.id}"><em>${i+1}</em><b>${esc(r.nick)}</b><span>${fmt(r.xp)} XP</span></button>`).join('')}</div><p class="sm" style="margin-top:8px">XP da season de cada aluno. Só quem treina com você aparece aqui.</p>`:'<p class="sm">O ranking aparece quando você tiver alunos.</p>';
   if(tab==='conv')body=`<p class="sm" style="margin:0 0 10px">Quem abrir esse link entra no seu time. Funciona pra quem já usa o app e pra quem vai criar conta.</p><div class="ptlink">${esc(ptLink(c.id).replace(/^https?:\/\//,''))}</div><button class="btn" id="ptShare">Mandar link pros alunos</button><button class="btn g" id="ptCopy">Copiar link</button>
     <button class="btn g" id="ptEdit" style="margin-top:14px">Editar nome, CREF e cor</button>`;
-  sheet(`<div style="text-align:left"><div class="pthd" style="--pc:${c.cor}"><span class="ptav">${esc(c.nome[0]||'P')}</span><div><small>PAINEL DO PERSONAL</small><b>${esc(c.nome)}</b><span>${I.n||0} ${(I.n||0)===1?'aluno':'alunos'}${c.cref?' · CREF '+esc(c.cref):''}</span></div></div>
-    <div class="seg" style="margin:12px 0">${tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-ptt="${t[0]}">${t[1]}</button>`).join('')}</div>${body}<button class="btn g" data-close style="margin-top:10px">Fechar</button></div>`);
+  cvSet(`<div style="text-align:left"><div class="pthd" style="--pc:${c.cor}"><span class="ptav">${esc(c.nome[0]||'P')}</span><div><small>PAINEL DO PERSONAL</small><b>${esc(c.nome)}</b><span>${I.n||0} ${(I.n||0)===1?'aluno':'alunos'}${c.cref?' · CREF '+esc(c.cref):''}</span></div></div>
+    <div class="seg pttabs" style="margin:12px 0">${tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-ptt="${t[0]}">${t[1]}</button>`).join('')}</div>${tab==='al'&&St.length?`<div class="ptk" style="margin-bottom:12px"><div><b>${St.length}</b><span>alunos</span></div><div><b>${St.filter(s=>s.week).length}</b><span>treinaram na semana</span></div><div><b>${St.reduce((a,s)=>a+(s.withPt||0),0)}</b><span>treinos com você</span></div></div>`:''}${body}</div>`);
   document.querySelectorAll('[data-ptt]').forEach(b=>b.onclick=()=>coachPanel(b.dataset.ptt));
   document.querySelectorAll('[data-pal]').forEach(b=>b.onclick=()=>alunoSheet(b.dataset.pal));
   document.querySelectorAll('[data-ptgo]').forEach(b=>b.onclick=()=>ptTrain(b.dataset.ptgo,b.dataset.nk));
@@ -4308,7 +4386,7 @@ function coachEdit(){const c=S.coach;let cor=c.cor;sheet(`<div style="text-align
   $('ptBk').onclick=()=>coachPanel('conv');
   $('ptOk').onclick=async()=>{const n=$('ptN').value.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();if(n.length<2||BADW.test(n+' '))return toast('Nome inválido.');c.nome=n.slice(0,30);c.cref=$('ptC').value.replace(/[^\p{L}\p{N}/ -]/gu,'').trim().slice(0,20);c.cor=cor;save(true);try{await pushSave(true)}catch(e){}render();coachPanel('conv')};
   $('ptDel').onclick=()=>{sheet(`<h2>Apagar painel?</h2><p class="sm">Seus alunos perdem os treinos, metas e dieta que você montou. Não dá pra desfazer.</p><button class="btn red" id="ptDel2">Apagar</button><button class="btn g" id="ptBk2">Cancelar</button>`);$('ptBk2').onclick=coachEdit;
-    $('ptDel2').onclick=async()=>{S.coach=null;S.ptFor=null;CO.own=null;save(true);try{await pushSave(true)}catch(e){}if(S.sb)COACHU.delete(S.sb.uid);closeSheet();render();toast('Painel apagado.')}}}
+    $('ptDel2').onclick=async()=>{S.coach=null;S.ptFor=null;CO.own=null;save(true);try{await pushSave(true)}catch(e){}if(S.sb)COACHU.delete(S.sb.uid);closeSheet();render();go('coach');toast('Painel apagado.')}}}
 
 /* ---------- um aluno: comida, água, treinos (com/sem você), peso, metas, dieta ---------- */
 async function alunoSheet(uid){sheet('<h2>Carregando aluno…</h2>');let A;try{A=await coachGet(S.coach.id,false,'&aluno='+uid)}catch(e){return sheet('<h2>Não deu agora</h2><p class="sm">Confere a internet e tenta de novo.</p><button class="btn" data-close>Ok</button>')}
@@ -4416,10 +4494,10 @@ function ptCommit(a){const f=S.ptFor;a=Object.assign({id:Date.now(),t:Date.now()
   sheet(h+'<button class="btn" data-close>Fechou</button>');return a}
 
 /* ---------- tela do aluno ---------- */
-async function coachStudent(){const me=S.myCoachMeta;if(!me||!S.myCoach)return;coachLoad(true);const M=S.ptMe||{},nx=ptNext(M.ag),C=calcBody(),td=TODAY(),F=foodTot(td),wk=Date.now()-7*864e5,A7=S.acts.filter(a=>a.t>wk);
+async function coachStudent(){const me=S.myCoachMeta;if(!me||!S.myCoach)return coachNone();if(Date.now()-COLT>15000)coachLoad(true).then(()=>{if($('v-coach').classList.contains('on')&&S.myCoach)coachStudent()});const M=S.ptMe||{},nx=ptNext(M.ag),C=calcBody(),td=TODAY(),F=foodTot(td),wk=Date.now()-7*864e5,A7=S.acts.filter(a=>a.t>wk);
   const tmMin=Math.round(minOf(A7,'tm')),days=new Set(A7.map(a=>a.day)).size,rk=S.ptRank||[],my=S.sb&&rk.findIndex(r=>r.id===S.sb.uid);
   const bar=(v,m,u)=>`<div class="ptbar"><i style="width:${Math.min(100,Math.round(v/m*100))}%"></i></div><span class="sm" style="margin:0">${fmt(v)} / ${fmt(m)} ${u}</span>`;
-  sheet(`<div style="text-align:left"><div class="pthd" style="--pc:${me.cor}"><span class="ptav">${esc(me.nome[0]||'P')}</span><div><small>SEU PERSONAL</small><b>${esc(me.nome)}</b>${me.cref?`<span>CREF ${esc(me.cref)}</span>`:''}</div></div>
+  cvSet(`<div style="text-align:left"><div class="pthd" style="--pc:${me.cor}"><span class="ptav">${esc(me.nome[0]||'P')}</span><div><small>SEU PERSONAL</small><b>${esc(me.nome)}</b>${me.cref?`<span>CREF ${esc(me.cref)}</span>`:''}</div></div>
    ${nx?`<div class="ptnext"><small>PRÓXIMO TREINO</small><b>${nx.txt}</b>${M.ag.l?`<span>${esc(M.ag.l)}</span>`:''}</div>`:''}
    ${M.nota?`<div class="ptnota"><small>RECADO DO PERSONAL</small>${esc(M.nota)}</div>`:''}
    ${M.k||M.p||M.tm||M.tr?`<div class="lbl" style="margin:14px 0 6px">Metas do personal</div>
@@ -4428,14 +4506,17 @@ async function coachStudent(){const me=S.myCoachMeta;if(!me||!S.myCoach)return;c
    ${M.dieta?`<div class="lbl" style="margin:14px 0 6px">Dieta do personal</div>${M.dieta.map(x=>`<div class="ptdiet"><b>${esc(x.m)}</b><span>${esc(x.t).replace(/\n/g,'<br>')}</span></div>`).join('')}`:''}
    <div class="lbl" style="margin:14px 0 6px">Treinos montados pra você</div>${(S.ptPlans||[]).length?S.ptPlans.map(p=>`<button class="card ptpc" data-ptp="${esc(p.id)}" style="--pc:${p.c}"><b>${esc(p.n)}</b><span>${esc(p.d||'')}${p.d?' · ':''}${p.st.length} exercícios${(p.bi||[]).length?' · bi-set':''}</span></button>`).join(''):'<p class="sm" style="margin:0">Ainda nenhum. Seu personal monta pelo painel dele.</p>'}
    <div class="lbl" style="margin:14px 0 6px">Ranking do time${my>=0?` · você é #${my+1}`:''}</div>${rk.length?`<div class="ptrk">${rk.slice(0,30).map((r,i)=>`<button data-pl2="${r.id}" class="${S.sb&&r.id===S.sb.uid?'me':''}"><em>${i+1}</em><b>${esc(r.nick)}</b><span>${fmt(r.xp)} XP</span></button>`).join('')}</div>`:'<p class="sm">Carregando…</p>'}
-   <button class="btn" id="psChat" style="margin-top:14px">💬 Falar com o personal / tirar dúvida</button><button class="btn g" data-close>Fechar</button><button class="cldel" id="psOut">Sair do personal</button></div>`);
+   <button class="btn" id="psChat" style="margin-top:14px">💬 Falar com o personal / tirar dúvida</button><button class="cldel" id="psOut">Sair do personal</button></div>`);
   $('psChat').onclick=()=>ptChat(me.owner);$('psOut').onclick=coachLeave}
-function coachOpen(){if(S.coach)coachPanel();else if(S.myCoach)coachStudent();else coachCreate()}
+function coachOpen(){go('coach')}
 /* selo no perfil de qualquer pessoa: "Personal trainer · N alunos" ou "Personal: Fulano" */
 async function coachTag(uid){const el=$('pvCoach');if(!el)return;el.innerHTML='';try{let W=CO.who[uid];if(!W||Date.now()-W.t>120000){const r=await fetch('/api/coach?who='+encodeURIComponent(uid));if(!r.ok)return;W=await r.json();W.t=Date.now();CO.who[uid]=W}
-  if(!$('pvCoach'))return;$('pvCoach').innerHTML=(W.coach?`<span class="ptchip" style="--pc:${W.coach.cor}">PERSONAL TRAINER · ${W.coach.n} ${W.coach.n===1?'aluno':'alunos'}</span>`:'')+(W.myCoach?`<span class="ptchip" style="--pc:${W.myCoach.cor}">Personal: ${esc(W.myCoach.nome)}</span>`:'')}catch(e){}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ptpanel],[data-ptme],[data-ptnew],[data-ptp]');if(!t)return;
-  if(t.dataset.ptpanel)coachPanel();else if(t.dataset.ptme)coachStudent();else if(t.dataset.ptnew)coachCreate();else if(t.dataset.ptp!=null){closeSheet();setTimeout(()=>playSheet('pt:'+t.dataset.ptp),60)}});
+  if(!$('pvCoach'))return;const me=S.sb&&S.sb.uid,mine=S.coach&&W.myCoach&&W.myCoach.id===S.coach.id,can=S.coach&&uid!==me&&!W.coach&&!mine;
+  $('pvCoach').innerHTML=(can?`<button class="ptinvb" id="pvPtInv">${(S.coach.invites||[]).includes(uid)?'✓ Convite enviado · mandar de novo':'+ Convidar pro meu time de personal'}</button>`:'')+(W.coach?`<span class="ptchip" style="--pc:${W.coach.cor}">PERSONAL TRAINER · ${W.coach.n} ${W.coach.n===1?'aluno':'alunos'}</span>`:'')+(W.myCoach?`<span class="ptchip" style="--pc:${W.myCoach.cor}">Personal: ${esc(W.myCoach.nome)}</span>`:'');
+  if($('pvPtInv'))$('pvPtInv').onclick=async()=>{const c=S.coach;c.invites=[...new Set((c.invites||[]).filter(x=>x!==uid).concat(uid))].slice(-300);save(true);$('pvPtInv').textContent='Enviando…';
+    try{await pushSave(true);pushTo(uid,'ptinv');$('pvPtInv').textContent='✓ Convite enviado';toast('Convite enviado. Quando aceitar, entra no seu time.')}catch(e){$('pvPtInv').textContent='Sem internet. Tenta de novo.'}}}catch(e){}}
+document.addEventListener('click',e=>{const pl=e.target.closest&&e.target.closest('#coachView [data-pl2]');if(pl){showPlayerId(pl.dataset.pl2);return}const t=e.target.closest&&e.target.closest('[data-ptpanel],[data-ptme],[data-ptnew],[data-ptp]');if(!t)return;
+  if(t.dataset.ptpanel||t.dataset.ptme){if(t.closest('#sheet'))closeSheet();go('coach')}else if(t.dataset.ptnew)coachCreate();else if(t.dataset.ptp!=null){closeSheet();setTimeout(()=>playSheet('pt:'+t.dataset.ptp),60)}});
 /* admin (Felipe/Wenzel): gera o link de convite pra um personal */
 async function ptInvite(){sheet('<h2>Gerando convite…</h2>');let j;try{j=await admApi({action:'ptinv'})}catch(e){return sheet('<h2>Não deu</h2><p class="sm">'+admErr(e)+'</p><button class="btn" data-close>Ok</button>')}
   const u=location.origin+'/?pi='+j.code;sheet(`<div style="text-align:left"><h2 style="margin:4px 0 6px">Convite de personal</h2><p class="sm" style="margin:0 0 10px">Manda esse link só pro personal. Vale pra uma conta: quem abrir primeiro e criar o painel fica com ele.</p><div class="ptlink">${esc(u.replace(/^https?:\/\//,''))}</div>
@@ -4444,6 +4525,8 @@ async function ptInvite(){sheet('<h2>Gerando convite…</h2>');let j;try{j=await
   $('piCp').onclick=()=>{try{navigator.clipboard.writeText(u);toast('Link copiado!')}catch(e){toast(u)}}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#admPt'))ptInvite()});
 setTimeout(()=>coachCfg(),1400);setInterval(()=>{if(!document.hidden&&(S.myCoach||S.coach)){coachLoad(false);if(S.coach)coachOwn(false)}},90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.myCoach)coachLoad(false)});
+/* link de aluno (?p=) só pergunta depois do cadastro terminado */
+setInterval(()=>{if(S.onb&&S.sb&&S.coachPend&&S.coachPend!==S.myCoach&&!$('mod').classList.contains('on')&&CO.pendAsk!==S.coachPend){CO.pendAsk=S.coachPend;coachCfg()}},4000);
 
 function renderXtra(){try{coachRender()}catch(e){}const aw=awayHTML();['awayHome','awayPlay'].forEach(k=>{const e=$(k);if(e)e.innerHTML=aw});try{clanCard()}catch(e){}
   const h=$('rdHome');if(h){if(!rdOn()){h.innerHTML='';return}const td=TODAY(),A=S.acts.filter(a=>a.day===td),T=st(),pts=T.placed&&T.delta>0?Math.round(T.delta):0,xp=Math.round(A.reduce((t,a)=>t+(a.xp||0),0));
