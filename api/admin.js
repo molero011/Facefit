@@ -59,6 +59,19 @@ module.exports = async (req, res) => {
       const sig = require('crypto').createHmac('sha256', svcKey()).update('ptinv:' + r).digest('hex').slice(0, 12);
       return res.status(200).json({ code: r + '-' + sig });
     }
+    if (b.action === 'mkcoach') {
+      // admin transforma a conta em personal: deixa um convite assinado na conta da pessoa (o app dela cria o painel sozinho)
+      const uid = String(b.uid || ''); if (!/^[0-9a-f-]{36}$/i.test(uid)) return res.status(400).json({ error: 'uid' });
+      const r = require('crypto').randomBytes(6).toString('hex');
+      const code = r + '-' + require('crypto').createHmac('sha256', svcKey()).update('ptinv:' + r).digest('hex').slice(0, 12);
+      await db('/rest/v1/payments', { method: 'POST', body: JSON.stringify({ id: 'ptg_' + Date.now() + '_' + r.slice(0, 6), uid, event: 'admin', item: 'ptinv:' + code, offer: 'admin:' + admin, amount: 0, fp: 0, days: 0, status: 'ptinv' }) });
+      try {
+        const P = require('./push.js').helpers, K = P.vapid(svcKey());
+        const subs = await P.db('/rest/v1/push_subs?select=endpoint,p256dh,auth&user_id=eq.' + uid, svcKey());
+        for (const sb of subs) { try { await P.sendPush(sb, { title: 'Você agora é personal trainer 🏋️', body: 'Seu painel de personal foi liberado. Abre a aba Personal.', tag: 'ptgrant', url: '/#coach' }, K); } catch (e) {} }
+      } catch (e) {}
+      return res.status(200).json({ ok: true });
+    }
     if (b.action === 'search') {
       const q = String(b.q || '').trim().replace(/[%*,()]/g, '').slice(0, 30);
       if (!q) return res.status(200).json({ users: [] });

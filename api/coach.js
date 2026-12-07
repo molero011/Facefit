@@ -83,10 +83,22 @@ function cleanAluno(a) {
   }
   if (Array.isArray(a.dieta)) { const d = a.dieta.slice(0, 8).map(m => m && ({ m: txt(m.m, 24), t: txtL(m.t, 300) })).filter(m => m && m.m && m.t); if (d.length) o.dieta = d; }
   if (a.nota) o.nota = txtL(a.nota, 300);
+  if (Array.isArray(a.av)) {
+    // avaliação física: peso, % de gordura e medidas (cm)
+    const av = a.av.slice(-40).map(x => {
+      if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(String(x.d || ''))) return null;
+      const m = {}; if (x.m && typeof x.m === 'object') for (const k of AVK) if (+x.m[k]) m[k] = num(x.m[k], 10, 250, 1);
+      const r = { id: txt(x.id, 10) || 'a', d: x.d, m };
+      if (+x.w) r.w = num(x.w, 20, 400, 1); if (+x.bf) r.bf = num(x.bf, 2, 70, 1); if (x.n) r.n = txtL(x.n, 300);
+      return r;
+    }).filter(Boolean).sort((p, q) => p.d < q.d ? -1 : p.d > q.d ? 1 : 0).slice(-30);
+    if (av.length) o.av = av;
+  }
   o.t = +a.t || 0;
   return o;
 }
 const TYPES = ['gym', 'cal', 'run', 'tm'];
+const AVK = ['peito', 'bracoD', 'bracoE', 'antebraco', 'cintura', 'abdomen', 'quadril', 'coxaD', 'coxaE', 'pant'];
 // treino que o personal registrou no celular dele pro aluno
 function cleanSent(e) {
   if (!e || typeof e !== 'object' || !UUID.test(String(e.to || '')) || !e.a || !TYPES.includes(e.a.type)) return null;
@@ -111,7 +123,7 @@ function parseCoach(owner, c) {
   const id = String(c.id || ''), nome = txt(c.nome, 30);
   if (!PID.test(id) || nome.length < 2) return null;
   const inv = String(c.inv || ''); if (!invOk(inv)) return null;
-  return { id, owner, inv, nome, cref: txt(c.cref, 20), cor: COLORS.includes(c.cor) ? c.cor : '#ff5500', t: +c.t || 0,
+  return { id, owner, inv, nome, cref: txt(c.cref, 20), cidade: txt(c.cidade, 30), preco: txt(c.preco, 40), bio: txtL(c.bio, 160).replace(/\n/g, ' '), cor: COLORS.includes(c.cor) ? c.cor : '#ff5500', t: +c.t || 0,
     plans: (Array.isArray(c.plans) ? c.plans : []).slice(0, 40).map(cleanPlan).filter(Boolean),
     blocked: new Set((Array.isArray(c.blocked) ? c.blocked : []).map(String)),
     invites: new Set((Array.isArray(c.invites) ? c.invites : []).slice(-300).map(String).filter(u => UUID.test(u))) };
@@ -155,7 +167,21 @@ async function coachRow(owner) {
   const cnt = {}, okSent = sent.filter(e => { const k = e.to + e.day; cnt[k] = (cnt[k] || 0) + 1; return cnt[k] <= 4; });
   return { full: parseCoach(owner, c), alunos, sent: okSent };
 }
-const pub = c => ({ id: c.id, nome: c.nome, cref: c.cref, cor: c.cor, owner: c.owner });
+const pub = c => ({ id: c.id, nome: c.nome, cref: c.cref, cor: c.cor, owner: c.owner, cidade: c.cidade, preco: c.preco, bio: c.bio });
+// pedidos de aluno ("quero treinar com você"): ficam no backup de quem pediu (saves.data.ptReq = {to, msg, t})
+async function requests(c, D) {
+  const rows = await db('/rest/v1/saves?select=user_id,rq:data->ptReq&data->ptReq->>to=eq.' + c.id + '&limit=200');
+  const out = [];
+  for (const r of rows) {
+    const q = r.rq; if (!q || typeof q !== 'object' || r.user_id === c.owner || c.blocked.has(r.user_id) || D.coachOf.get(r.user_id) === c.id) continue;
+    out.push({ id: r.user_id, msg: txtL(q.msg, 300), t: +q.t || 0 });
+  }
+  if (out.length) {
+    const ps = await db('/rest/v1/profiles?select=id,nick&id=in.(' + out.map(x => x.id).join(',') + ')');
+    const nk = new Map(ps.map(p => [p.id, p.nick])); out.forEach(x => { x.nick = nk.get(x.id) || 'Alguém'; });
+  }
+  return out.sort((a, b) => b.t - a.t);
+}
 function ranking(D, c) {
   return (D.studentsOf.get(c.id) || []).map(u => D.prof.get(u) || { id: u, nick: 'Aluno', xp: 0, workouts: 0 }).sort((a, b) => b.xp - a.xp);
 }
@@ -243,7 +269,7 @@ module.exports = async (req, res) => {
       }
       return res.status(200).json(out);
     }
-    if (q.list) { const D = await data(false); return res.status(200).json([...D.coaches.values()].map(c => ({ uid: c.owner, id: c.id, nome: c.nome }))); }
+    if (q.list) { const D = await data(false); return res.status(200).json([...D.coaches.values()].map(c => Object.assign(pub(c), { uid: c.owner, n: (D.studentsOf.get(c.id) || []).length }))); }
     if (q.who) {
       const uid = String(q.who); if (!UUID.test(uid)) return res.status(400).json({ error: 'who' });
       const D = await data(false), mine = D.byOwner.get(uid), cid = D.coachOf.get(uid), his = cid && D.coaches.get(cid);
@@ -270,6 +296,7 @@ module.exports = async (req, res) => {
       out.students = rk.map(s => Object.assign({}, s, act.get(s.id) || { last: null, label: '', week: 0 }, { withPt: withPt[s.id] || 0 }));
       out.plans = row.full ? row.full.plans : c.plans;
       out.alunos = row.alunos;
+      out.reqs = await requests(c, D);
     } else if (me && D.coachOf.get(me) === c.id) {
       const row = await coachRow(c.owner), plans = row.full ? row.full.plans : c.plans;
       out.student = true;

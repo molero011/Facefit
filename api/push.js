@@ -94,6 +94,12 @@ module.exports = async (req, res) => {
       payload = type === 'party'
         ? { title: 'Convite de party 🎮', body: nick + ' te chamou pra treinar junto. Rating e XP divididos!', tag: 'party-' + u.id, url: '/#play' }
         : { title: nick + ' começou o treino 🔥', body: ((pt.plan && pt.plan.label) || 'Treino da party') + '. Entra e começa junto!', tag: 'party-' + u.id, url: '/#play' };
+    } else if (type === 'ptreq') {
+      // alguém pediu pra treinar com esse personal
+      const c = (await db('/rest/v1/saves?select=cid:data->coach->>id&user_id=eq.' + to, svc))[0];
+      const q = (await db('/rest/v1/saves?select=rq:data->ptReq&user_id=eq.' + u.id, svc))[0];
+      if (!c || !c.cid || !q || !q.rq || q.rq.to !== c.cid) return res.status(200).json({ sent: 0 });
+      payload = { title: 'Pedido de aluno 🙋', body: nick + ' quer treinar com você: ' + String(q.rq.msg || '').slice(0, 90), tag: 'ptreq-' + u.id, url: '/#coach' };
     } else if (type === 'ptinv') {
       // personal convidou alguém pelo perfil
       const c = (await db('/rest/v1/saves?select=inv:data->coach->invites,cn:data->coach->>nome&user_id=eq.' + u.id, svc))[0];
