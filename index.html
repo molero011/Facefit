@@ -2855,7 +2855,7 @@ function liveFail(){const L=LV;if(!L)return;const u=L.sec?'segundos':'reps',mx=M
 function setDone(sus){const L=LV,sec=(Date.now()-L.ss)/1000;L.work+=sec;const r=sus?Math.min(L.reps,Math.floor(sec/(L.spr*.6))):L.reps;L.done.push({r,kg:L.kg,sus});
   if(L.set>=L.sets)return endSets();L.set++;L.rs=Date.now();persist();drawLive()}
 function endSets(){const L=LV;closeLive();const sets=L.done.filter(s=>s.r>0);if(!sets.length){render();return}
-  const tot=sets.reduce((s,x)=>s+x.r,0),min=(L.work+L.rest*.5)/60000+L.work/60000*0,wMin=L.work/60000,allMin=Math.max(0,Math.min((Date.now()-L.t0-(L.awayMs||0))/60000,(L.work+L.rest)/60000+10));
+  const tot=sets.reduce((s,x)=>s+x.r,0),wMin=L.work/60,allMin=Math.max(wMin,Math.min((Date.now()-L.t0-(L.awayMs||0))/60000,wMin+L.rest/60000+10));
   if(L.k2==='gym'){const w=W();let base=0,vol=0;sets.forEach(s=>{base+=(1.5+s.r*.12)*(1+Math.min(s.kg/w,1.5)*.4);vol+=s.kg*s.r});
     const mk=Math.max(...sets.filter(s=>!s.sus).map(s=>s.kg),0),prev=S.prs[L.name];let pr=false;if(mk>0&&(prev==null||mk>prev)){if(prev!=null){base+=8;pr=true}S.prs[L.name]=mk}
     commit({type:'gym',plan:L.sets,done:sets.length,sus:sets.some(x=>x.sus),label:L.name,base,sets:sets.length,vol,pr,kg:mk,reps:sets.reduce((t,x)=>t+x.r,0),min:allMin,kcal:Math.round(5*w*allMin/60),info:`${sets.length} séries · ${sets.map(s=>s.r).join('/')} reps · até ${dec(Math.max(...sets.map(s=>s.kg)),0)} kg`})}
@@ -2946,7 +2946,7 @@ function cropPic(f,cb){const rd=new FileReader();rd.onerror=()=>{toast('Não con
 async function ai(mode,image,text,images){if(!navigator.onLine)throw new Error('offline');const tk=await fresh();if(!tk)throw new Error('login');const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify(images&&images.length?{mode,images,text,lang:LANG}:{mode,image,text,lang:LANG})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error||'erro '+r.status)+(j.detail&&!/^(free|limit|premium|login|nokey|glimit)$/.test(j.error)?': '+String(j.detail).slice(0,80):''));return j}
 function shrink(f,max,cb){if(!f)return cb(null);const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};img.onerror=()=>cb(null);img.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(f)}
-const aiErr=e=>e.message==='offline'?'Sem internet agora. A leitura por IA precisa de internet. Use a aba Escolher.':e.message==='login'?'Pra usar a IA, crie sua conta grátis na aba Ranking (no Home, em Ranking de amigos).':e.message==='free'?'No plano grátis é 1 leitura de IA por dia. Com o Premium é ilimitado. Até amanhã, use a aba Escolher.':e.message==='premium'?'Esse recurso é do FaceFit Premium.':e.message==='limit'?'Você usou todas as análises de IA de hoje. Amanhã libera de novo; até lá, use a aba Escolher.':e.message==='glimit'?'A IA atingiu o limite grátis por agora. Tente daqui a pouco ou use a aba Escolher.':e.message==='nokey'?'A IA ainda não foi ligada no servidor (falta a chave). Use a aba Escolher por enquanto.':(e.message==='parse'||e.message==='vazio'?'A IA não conseguiu ler. Tente outra foto ou escreva o que comeu.':e.message==='big'?'Foto muito grande. Tente de novo.':'A IA deu erro no servidor ('+e.message+'). Tente de novo em instantes ou escreva o que comeu.');
+const aiErr=e=>e.message==='offline'?'Sem internet agora. A leitura por IA precisa de internet. Use a aba Escolher.':e.message==='login'?'Sua sessão expirou. Entra de novo na sua conta em Perfil → Conta.':e.message==='free'?'No plano grátis é 1 leitura de IA por dia. Com o Premium é ilimitado. Até amanhã, use a aba Escolher.':e.message==='premium'?'Esse recurso é do FaceFit Premium.':e.message==='limit'?'Você usou todas as análises de IA de hoje. Amanhã libera de novo; até lá, use a aba Escolher.':e.message==='glimit'?'A IA atingiu o limite grátis por agora. Tente daqui a pouco ou use a aba Escolher.':e.message==='nokey'?'A IA ainda não foi ligada no servidor (falta a chave). Use a aba Escolher por enquanto.':(e.message==='parse'||e.message==='vazio'?'A IA não conseguiu ler. Tente outra foto ou escreva o que comeu.':e.message==='big'?'Foto muito grande. Tente de novo.':'A IA deu erro no servidor ('+e.message+'). Tente de novo em instantes ou escreva o que comeu.');
 function pushFood(o){const td=TODAY();if(!o.m)o.m=FM.meal||mealNow();(S.food[td]=S.food[td]||[]).push(o)}
 function foodSheet(tab){tab=tab||'ai';
   const tabs=`<div class="seg" style="margin-bottom:12px"><button class="${tab==='ai'?'on':''}" data-ft="ai">Foto com IA</button><button class="${tab==='pick'?'on':''}" data-ft="pick">Escolher da lista</button></div>`;
@@ -3793,7 +3793,7 @@ function planEditSheet(m){const d=TODAY(),dp=planDay(d),it=pIt(dp,m).map(x=>({x,
   $('peL').onclick=e=>{const t=e.target.closest('[data-pet]');if(t){const o=it[+t.dataset.pet];o.on=!o.on;draw();return}const q=e.target.closest('[data-peq]');if(q){const o=it[+q.dataset.peq],st=[.5,1,1.5,2],k=st.indexOf(o.f);o.f=st[Math.max(0,Math.min(3,k+ +q.dataset.d))];o.on=1;draw()}};
   const commit=()=>{it.filter(o=>o.on).forEach(o=>pushFood({n:o.x[0],q:o.x[1]+(o.f!==1?' × '+dec(o.f):'')+' · plano',k:Math.round(o.x[2]*o.f),p:Math.round(o.x[3]*o.f),m}));plSet(d,m,it.every(o=>o.on&&o.f===1)?'ok':'edit');recheckClaims()};
   $('peOk').onclick=()=>{commit();closeSheet();after();snack('Registrado.')};
-  $('peAdd').onclick=()=>{commit();save();FM.meal=m;closeSheet();setTimeout(()=>foodSheet('list'),60)};
+  $('peAdd').onclick=()=>{commit();save();render();FM.meal=m;closeSheet();setTimeout(()=>foodSheet('pick'),60)};
   $('peSkip').onclick=()=>{plSet(d,m,'skip');save();closeSheet();render()}}
 function planItemSwap(m,ix){const d=DPSEL,i=Math.round((parseDay(d)-parseDay(S.dplan.start))/864e5);if(i<0||i>6)return;const arr=S.dplan.days[i][PKS[m]];const x=arr&&arr[ix];if(!x)return;
   const kc=+x[2]||100,pr=+x[3]||0,nrm=v=>String(v).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -3814,7 +3814,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;
   if(b=t.closest('[data-pmin]')){S.dpMin=!S.dpMin;save(true);return renderPlan()}
   if(b=t.closest('[data-ptog]')){const k=DPSEL+'|'+b.dataset.ptog,cur=b.closest('.dpm');DPTOG.set(k,cur.classList.contains('shut'));return renderPlan()}
   if(b=t.closest('[data-pitem]')){const[m,ix]=b.dataset.pitem.split('|');return planItemSwap(m,+ix)}
-  if(b=t.closest('[data-pok]')){const m=b.dataset.pok,d=TODAY();pIt(planDay(d),m).forEach(x=>pushFood({n:x[0],q:x[1]+' · plano',k:x[2],p:x[3],m}));plSet(d,m,'ok');recheckClaims();after();snack((MEALS.find(x=>x[0]===m)||[])[1]+' registrado.');return}
+  if(b=t.closest('[data-pok]')){const m=b.dataset.pok,d=TODAY();if(plLog(d,m)){renderPlan();return}pIt(planDay(d),m).forEach(x=>pushFood({n:x[0],q:x[1]+' · plano',k:x[2],p:x[3],m}));plSet(d,m,'ok');recheckClaims();after();snack((MEALS.find(x=>x[0]===m)||[])[1]+' registrado.');return}
   if(b=t.closest('[data-ped]'))return planEditSheet(b.dataset.ped);
   if(b=t.closest('[data-pswap]'))return planSwap(b.dataset.pswap);
   if(b=t.closest('[data-plmenu]'))return sheet(`<h2 style="margin:4px 0 12px">Dieta da semana</h2><button class="btn" data-plnew="1">Refazer a semana</button><button class="btn g" id="plDel">Apagar o plano</button><button class="btn g" data-close>Fechar</button>`),$('plDel').onclick=()=>{S.dplan=null;save();closeSheet();render()}});
@@ -4170,6 +4170,7 @@ async function dayRecap(){try{const td=TODAY(),A=S.acts.filter(a=>a.day===td),T=
   const svgImg=(svg,col)=>new Promise(r=>{try{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace(/currentColor/g,col).replace(/aria-hidden="true"/,'xmlns="http://www.w3.org/2000/svg"'))}catch(e){r(null)}});
   /* ranking da season na hora */
   let rk=LB.srank||null;if(S.sb&&navigator.onLine){try{await Promise.race([(async()=>{try{await pushProfile()}catch(e){}const rr=(await sb('/rest/v1/profiles?select=id,season_xp&season=eq.'+seasonId()+'&order=season_xp.desc&limit=500')).filter(r=>r.id===S.sb.uid||PLAUS(r,true));const k=rr.findIndex(r=>r.id===S.sb.uid);if(k>=0){rk=k+1;LB.srank=rk}})(),new Promise(r=>setTimeout(r,3000))])}catch(e){}}
+  if(rk&&rk>100)rk=null; /* posição só aparece no top 100 */
   g.fillStyle='#000';g.fillRect(0,0,W,H);
   const gl=g.createRadialGradient(W*.88,330,10,W*.88,330,700);gl.addColorStop(0,'rgba(255,85,0,.22)');gl.addColorStop(1,'rgba(255,85,0,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
   const fw=t('Face',M,140,56,IN,800);t('Fit',M+fw,140,56,OR,800);t(new Date().toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'}),W-M,140,36,MU,600,'right');
@@ -4180,22 +4181,37 @@ async function dayRecap(){try{const td=TODAY(),A=S.acts.filter(a=>a.day===td),T=
   y+=330;
   const Gy=A.filter(a=>a.type==='gym'||a.type==='cal'),sets=Gy.reduce((s,a)=>s+(a.done||0),0),reps=Gy.reduce((s,a)=>s+(a.reps||0),0),km=sumK(A),kc=Math.round(A.reduce((s,a)=>s+(a.kcal||0),0));
   let dl=[],dm=0;try{dl=dailyRand(td);dm=dl.filter(m=>S.claimed['d|'+td+'|'+m[0]]).length}catch(e){}
-  const sk=streak();
-  const tl=[sets?['Séries / reps',sets+' / '+fmt(reps)]:km>0?['Corrida',dec(km,2)+' km']:['Treinos',String(A.length)],kc?['Calorias',fmt(kc)+' kcal']:['Exercícios',String(A.length)],dl.length&&dm>0?['Missões do dia',dm+' / '+dl.length+(dm===dl.length?'  ✓':'')]:['Treinos hoje',String(A.length)],['Sequência','🔥 '+sk+(sk===1?' dia':' dias')]];
-  const tw=(iw-24)/2;tl.forEach((x,k)=>{const tx=M+(k%2)*(tw+24),ty=y+Math.floor(k/2)*184;box(tx,ty,tw,160,30,BX);t(x[0],tx+30,ty+52,30,MU,600);t(x[1],tx+30,ty+130,68,k===2&&dl.length&&dm>0&&dm===dl.length?'#32d74b':IN,700,'left',N,tw-60)});
-  y+=2*184+6;
+  const sk=streak(),npr=A.filter(a=>a.pr).length;
+  /* só entra o que dá orgulho de postar: nada zerado, nada que pareça pouco */
+  const cand=[];
+  if(sets)cand.push(['Séries / reps',sets+' / '+fmt(reps)]);
+  if(km>0)cand.push(['Corrida',dec(km,2)+' km']);
+  if(kc>=50)cand.push(['Calorias',fmt(kc)+' kcal']);
+  if(dm>0)cand.push(['Missões',dm+(dm===1?' feita':' feitas')+(dl.length&&dm===dl.length?'  ✓':''),dl.length&&dm===dl.length]);
+  if(sk>=3)cand.push(['Sequência','🔥 '+sk+' dias']);
+  if(npr)cand.push(['Recordes','🏆 '+npr]);
+  cand.push(['XP do dia','+'+fmt(xp)]);
+  const tl=cand.slice(0,cand.length>=4?4:2),tw=(iw-24)/2;
+  tl.forEach((x,k)=>{const tx=M+(k%2)*(tw+24),ty=y+Math.floor(k/2)*184;box(tx,ty,tw,160,30,BX);t(x[0],tx+30,ty+52,30,MU,600);t(x[1],tx+30,ty+130,68,x[2]?'#32d74b':IN,700,'left',N,tw-60)});
+  y+=Math.ceil(tl.length/2)*184+6;
+  /* semana: só se treinou 2+ dias (1 dia sozinho na barra parece pouco) */
+  const dow=(new Date().getDay()+6)%7,mon=addDays(td,-dow),ds=daySet();let wn=0;for(let k=0;k<7;k++)if(ds.has(addDays(mon,k)))wn++;
+  const showW=wn>=2,bottom=showW?H-340:H-150;
+  /* todos os exercícios do dia, sem repetir; a linha encolhe se tiver muitos */
   const L=(()=>{const seen=new Map();A.slice().sort((a,b)=>a.t-b.t).forEach(a=>{const k=a.type==='run'||a.type==='tm'?a.type:a.label;const o=seen.get(k);if(o){if(a.pr)o.pr=true}else seen.set(k,Object.assign({},a))});return[...seen.values()]})();
   const nm=a=>(a.type==='run'?'Corrida':a.type==='tm'?'Esteira':String(a.label||'').replace(/ \(.*\)/,'').replace(/ \/.*/,''));
   const pk=a=>a.type==='run'?'run':a.type==='tm'?'tm':a.type==='out'?'out':a.type==='cal'?'push':(GYMPIC[(GYMX.find(x=>x[0]===a.label)||[])[1]]||'bench');
-  if(L.length){const maxR=L.length>5?4:5,rows=L.slice(0,maxR),extra=L.length-rows.length,npr=L.filter(a=>a.pr).length,hh=96+rows.length*74+(extra||npr?62:0);
-    const icons={};await Promise.all([...new Set(rows.map(pk))].map(async k=>{try{icons[k]=await svgImg(picSVG(k,48),OR)}catch(e){}}));
+  if(L.length){const room=bottom-y-30-96-10,rh=Math.max(40,Math.min(74,Math.floor(room/L.length))),sc=rh/74,hh=96+L.length*rh+10;
+    const icons={};await Promise.all([...new Set(L.map(pk))].map(async k=>{try{icons[k]=await svgImg(picSVG(k,48),OR)}catch(e){}}));
     box(M,y,iw,hh,30,BX);const grp=[...new Set(L.map(a=>a.type==='gym'?((GYMX.find(x=>x[0]===a.label)||[])[1]||'Academia'):a.type==='cal'?'Peso do corpo':'Cardio'))].join(' + ');t(grp.toUpperCase(),M+36,y+58,44,OR,700,'left',N,iw-72);let ry=y+78;
-    rows.forEach(a=>{const ic=icons[pk(a)];box(M+36,ry+8,58,58,16,'#221a14');if(ic)g.drawImage(ic,M+43,ry+15,44,44);t(nm(a),M+116,ry+50,36,a.pr?'#ff7a1a':IN,600,'left',F,iw-72-80-(a.pr?160:0));if(a.pr)t('🏆 recorde',W-M-36,ry+50,30,'#ff7a1a',700,'right');ry+=74});
-    if(extra||npr){t(extra?'+'+extra+(extra===1?' exercício':' exercícios'):L.length+(L.length===1?' exercício':' exercícios'),M+36,ry+44,32,MU,600);if(npr)t(npr+(npr===1?' recorde batido':' recordes batidos'),W-M-36,ry+44,32,'#ff7a1a',700,'right')}
+    L.forEach(a=>{const ic=icons[pk(a)],is=Math.round(58*sc);box(M+36,ry+6,is,is,Math.round(16*sc),'#221a14');if(ic)g.drawImage(ic,M+36+is*.12,ry+6+is*.12,is*.76,is*.76);t(nm(a),M+36+is+22,ry+6+is*.72,Math.round(36*Math.max(.8,sc)),a.pr?'#ff7a1a':IN,600,'left',F,iw-72-is-22-(a.pr?170:0));if(a.pr)t('🏆 recorde',W-M-36,ry+6+is*.72,Math.round(30*Math.max(.8,sc)),'#ff7a1a',700,'right');ry+=rh});
     y+=hh+30}
-  const dow=(new Date().getDay()+6)%7,mon=addDays(td,-dow),ds=daySet(),wl=['S','T','Q','Q','S','S','D'],cw=(iw-6*14)/7,wy=Math.max(y,H-330);let wn=0;
-  t('SUA SEMANA',M,wy-20,26,MU,700);for(let k=0;k<7;k++){const dk=addDays(mon,k),on=ds.has(dk);if(on)wn++;const x=M+k*(cw+14);box(x,wy,cw,40,12,on?OR:'#242424');t(wl[k],x+cw/2,wy+86,30,dk===td?IN:MU,700,'center')}
-  t(wn+(wn===1?' dia treinado':' dias treinados'),W-M,wy-20,26,IN,700,'right');
+  /* sobrou espaço (pouco treino): selo positivo em vez de buraco */
+  const lim=showW?H-380:H-170;if(lim-y>330){const cy=y+(lim-y)/2;g.save();g.translate(W/2,cy);g.rotate(-.06);box(-330,-120,660,240,40,null,OR);g.lineWidth=6;
+    t('TREINO PAGO ✓',0,22,120,OR,700,'center',N,600);t(sk>=2?'🔥 '+sk+' dias seguidos':'bora de novo amanhã',0,90,38,IN,700,'center');g.restore()}
+  if(showW){const wl=['S','T','Q','Q','S','S','D'],cw=(iw-6*14)/7,wy=Math.max(y+40,H-330);
+    t('SUA SEMANA',M,wy-20,26,MU,700);for(let k=0;k<7;k++){const dk=addDays(mon,k),on=ds.has(dk);const x=M+k*(cw+14);box(x,wy,cw,40,12,on?OR:'#242424');t(wl[k],x+cw/2,wy+86,30,dk===td?IN:MU,700,'center')}
+    t(wn+' dias treinados',W-M,wy-20,26,IN,700,'right')}
   t('facefit.top',M,H-80,36,MU,700);t('Bora treinar junto?',W-M,H-80,36,OR,800,'right');
   c.toBlob(b=>{if(!b)return;const url=URL.createObjectURL(b);sheet(`<div class="lk" style="color:var(--or)">Resumo do dia</div><img src="${url}" style="width:100%;max-width:280px;border-radius:18px;margin:14px auto;display:block" alt="Resumo do dia"><button class="btn" id="rdShare">Postar no story</button><a class="btn g" href="${url}" download="facefit-resumo.png" style="display:block;text-decoration:none">Salvar imagem</a><button class="btn g" data-close>Agora não</button>`);
     $('rdShare').onclick=async()=>{try{const f=new File([b],'facefit-resumo.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:'Meu treino de hoje no FaceFit 🔥'});else snack('Seu aparelho não compartilha direto. Use Salvar imagem.')}catch(e){}}},'image/png')}
