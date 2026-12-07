@@ -2813,8 +2813,8 @@ function drawLive(warn){const L=LV,el=$('live');if(!L)return;
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center"><h2 style="font-size:28px;font-weight:900">${esc(L.name)}</h2>
    <div class="clock" style="font-size:110px;margin:10px 0 0">${L.reps}</div><div style="font-size:18px;font-weight:700">${unit}${L.k2==='gym'?` · ${dec(L.kg,L.kg%1?1:0)} kg`:''}</div>
    <p class="sm">Nessa série: <b id="lvSet" style="color:var(--ink)">0 s</b></p></div>
-   <button class="btn big gr" id="lvDone" style="min-height:76px;font-size:22px">Série feita</button><button class="btn g" id="lvEdit">✎ Ajustar séries, reps e carga</button><button class="btn g" id="lvStop" style="background:none;color:var(--mut)">Sair / encerrar exercício</button>`;
-  $('lvEdit').onclick=liveEdit;
+   <button class="btn big gr" id="lvDone" style="min-height:76px;font-size:22px">Série feita</button><button class="btn g" id="lvFail">Falhei · fiz menos ${unit}</button><button class="btn g" id="lvEdit">✎ Ajustar séries, reps e carga</button><button class="btn g" id="lvStop" style="background:none;color:var(--mut)">Sair / encerrar exercício</button>`;
+  $('lvEdit').onclick=liveEdit;$('lvFail').onclick=liveFail;
   $('lvDone').onclick=()=>{const sec=(Date.now()-L.ss)/1000;if(sec<L.reps*L.spr*.6)drawLive(Math.round(sec));else setDone(false)};$('lvStop').onclick=askStop;tick()}
 function askStop(){const L=LV,n=L.done.filter(x=>x.r>0).length;sheet(`<h2>Sair do exercício?</h2><p class="sm">${esc(L.name)} · ${n} de ${L.sets} ${L.sets===1?'série feita':'séries feitas'}</p>
   <button class="btn" id="sqAway">Sair e retomar depois</button>${n?`<button class="btn g" id="sq">Encerrar e salvar ${n} ${n===1?'série':'séries'}</button>`:''}<button class="btn g" id="sqDis" style="color:var(--rd)">Descartar exercício</button><button class="btn g" data-close>Voltar</button>`);
@@ -2836,6 +2836,14 @@ function liveEdit(){const L=LV;if(!L)return;const gym=L.k2==='gym',U=IMP?'lb':'k
   $('sheet').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const e=$('le_'+b.dataset.k);e.value=Math.max(+e.min,Math.min(+e.max,Math.round(((+e.value||0)+ +b.dataset.d)*10)/10))});
   if($('leHow'))$('leHow').onclick=()=>exHow(hk,L.name);
   $('leOk').onclick=()=>{if(!LV)return closeSheet();const g=k=>+$('le_'+k).value||0;if(gym&&$('le_x')&&$('le_x').value)L.name=$('le_x').value;L.sets=Math.max(minS,Math.min(10,Math.round(g('s'))||L.sets));L.reps=Math.max(1,Math.round(g('r'))||L.reps);if(gym)L.kg=Math.max(0,Math.round(inKg(g('k'))*10)/10);persist();closeSheet();drawLive()}}
+/* série incompleta: registra só as reps que deu (falhou na série) */
+function liveFail(){const L=LV;if(!L)return;const u=L.sec?'segundos':'reps',mx=Math.max(1,L.reps-1);let v=Math.max(1,L.reps-2);
+  sheet(`<div style="text-align:left"><h2 style="margin:2px 0 4px">Quantas ${u} você fez?</h2><p class="sm" style="margin:0 0 14px">Série ${L.set} de ${L.sets} · a meta era ${L.reps}. Conta só o que você fez.</p>
+   <div class="sted"><span>${L.sec?'Segundos':'Reps feitas'}</span><div class="stp"><button type="button" id="lfM">−</button><input id="lfV" type="number" inputmode="numeric" value="${v}" min="1" max="${mx}"><button type="button" id="lfP">+</button></div><em></em></div>
+   <button class="btn" id="lfOk">Registrar série</button><button class="btn g" data-close>Voltar</button></div>`);
+  const cl=x=>Math.max(1,Math.min(mx,Math.round(+x||1)));$('lfM').onclick=()=>{$('lfV').value=cl(+$('lfV').value-1)};$('lfP').onclick=()=>{$('lfV').value=cl(+$('lfV').value+1)};
+  $('lfOk').onclick=()=>{if(!LV)return closeSheet();const sec=(Date.now()-L.ss)/1000;let r=cl($('lfV').value);const ok=sec>=r*L.spr*.6;if(!ok)r=Math.min(r,Math.floor(sec/(L.spr*.6)));
+    L.work+=sec;L.done.push({r,kg:L.kg,sus:!ok});closeSheet();if(L.set>=L.sets)return endSets();L.set++;L.rs=Date.now();persist();drawLive()}}
 function setDone(sus){const L=LV,sec=(Date.now()-L.ss)/1000;L.work+=sec;const r=sus?Math.min(L.reps,Math.floor(sec/(L.spr*.6))):L.reps;L.done.push({r,kg:L.kg,sus});
   if(L.set>=L.sets)return endSets();L.set++;L.rs=Date.now();persist();drawLive()}
 function endSets(){const L=LV;closeLive();const sets=L.done.filter(s=>s.r>0);if(!sets.length){render();return}
