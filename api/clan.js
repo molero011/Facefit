@@ -88,7 +88,7 @@ module.exports = async (req, res) => {
     const id = String(q.id || '').toLowerCase();
     let c = D.clans.find(x => x.id === id);
     // clã recém-criado ou recém-entrado ainda fora do cache: reconstrói uma vez
-    if (!c && (UID.test(id) || SID.test(id)) && Date.now() - cache.t > 1500) { D = await build(); c = D.clans.find(x => x.id === id); }
+    if (!c && (UID.test(id) || SID.test(id)) && Date.now() - cache.t > 5000) { D = await build(); c = D.clans.find(x => x.id === id); }
     if (!c) return res.status(404).json({ error: 'clan' });
     const pos = D.clans.indexOf(c) + 1;
     return res.status(200).json({ clan: pub(c), season: D.season, pos, of: D.clans.length, n: c.n, xp: c.xp, members: c.members.slice(0, 100), clans: D.clans.slice(0, 20).map(x => Object.assign(pub(x), { n: x.n, xp: x.xp })) });

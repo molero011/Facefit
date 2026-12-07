@@ -96,7 +96,8 @@ module.exports = async (req, res) => {
       const it = ITEMS[item];
       const row = { id: orderId, uid, event: ev, item: item || null, offer: oid || null, sub_id: subId, amount: Number(d.amount) || 0, email: d.customer && d.customer.email ? String(d.customer.email).slice(0, 200) : null, fp: it && it.fp || 0, days: it && it.days || 0, status: uid && it ? 'paid' : 'pending' };
       await db('/rest/v1/payments', { method: 'POST', body: JSON.stringify(row) });
-      if (uid && it && it.days) await addPremDays(uid, it.days);
+      // se liberar o Premium falhar, apaga o registro pra Cakto poder reenviar e liberar depois
+      if (uid && it && it.days) { try { await addPremDays(uid, it.days); } catch (e) { try { await db('/rest/v1/payments?id=eq.' + encodeURIComponent(orderId), { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); } catch (e2) {} throw e; } }
       return res.status(200).json({ ok: true, status: row.status });
     }
     // reembolso / chargeback

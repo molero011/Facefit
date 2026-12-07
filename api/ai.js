@@ -87,7 +87,7 @@ module.exports = async (req, res) => {
     const st0 = res.status.bind(res);
     let back = false;
     const refund = async () => {
-      if (back || !svc || !req.__uid || !(req.__n > 0)) return; back = true;
+      if (back || req.__norefund || !svc || !req.__uid || !(req.__n > 0)) return; back = true;
       try {
         const day = new Date().toISOString().slice(0, 10);
         await fetch(SB + '/rest/v1/ai_usage?user_id=eq.' + req.__uid + '&day=eq.' + day + '&n=eq.' + req.__n, { method: 'PATCH', headers: Object.assign({ apikey: svc, 'content-type': 'application/json', Prefer: 'return=minimal' }, svc.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + svc }), body: JSON.stringify({ n: req.__n - 1 }) });
@@ -136,8 +136,8 @@ module.exports = async (req, res) => {
         if (!r.ok) { lastErr = { code: r.status === 429 ? 'glimit' : 'ai', detail: model + ': ' + (j && j.error && j.error.message || r.status) }; console.error('gemini', lastErr.detail); errs.push(lastErr.detail); continue; }
         const c = (j.candidates || [])[0];
         const out = (c && c.content && c.content.parts || []).map(p => p.text || '').join('');
-        if (!out) { lastErr = { code: 'ai', detail: model + ': resposta vazia (' + (c && c.finishReason || (j.promptFeedback && j.promptFeedback.blockReason) || 'sem motivo') + ')' }; errs.push(lastErr.detail); continue; }
-        try { return res.status(200).json(parse(out)); } catch (e) { lastErr = { code: 'parse', detail: model + ': ' + (c && c.finishReason || 'json inválido') }; errs.push(lastErr.detail); continue; }
+        if (!out) { req.__norefund = true; lastErr = { code: 'ai', detail: model + ': resposta vazia (' + (c && c.finishReason || (j.promptFeedback && j.promptFeedback.blockReason) || 'sem motivo') + ')' }; errs.push(lastErr.detail); continue; }
+        try { return res.status(200).json(parse(out)); } catch (e) { req.__norefund = true; lastErr = { code: 'parse', detail: model + ': ' + (c && c.finishReason || 'json inválido') }; errs.push(lastErr.detail); continue; }
       } catch (e) { lastErr = { code: 'fail', detail: model + ': ' + e.message }; errs.push(lastErr.detail); }
     }
     if (!key) return res.status(lastErr && lastErr.code === 'glimit' ? 429 : 502).json({ error: lastErr ? lastErr.code : 'ai', detail: errs.join(' | ').slice(0, 400) || (lastErr && lastErr.detail) });
@@ -153,6 +153,7 @@ module.exports = async (req, res) => {
     const out = (j.content || []).map(c => c.text || '').join('');
     return res.status(200).json(parse(out));
   } catch (e) {
+    if (e.message === 'parse') req.__norefund = true;
     return res.status(500).json({ error: e.message === 'parse' ? 'parse' : 'fail', detail: e.message });
   }
 };

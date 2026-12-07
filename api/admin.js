@@ -29,8 +29,10 @@ async function whoIsAdmin(auth) {
   const nicks = list(process.env.ADMIN_NICKS || 'molero,wenzel');
   const pr = await fetch(SB + '/rest/v1/profiles?select=nick&id=eq.' + u.id, { headers: { apikey: ANON, Authorization: auth } });
   const p = pr.ok ? await pr.json() : null;
-  const nick = p && p[0] && String(p[0].nick || '').trim().toLowerCase();
-  return nick && nicks.includes(nick) ? u.id : null;
+  // nick exato (sem tirar espaço): "molero " com espaço no fim NÃO vira admin
+  const raw = p && p[0] && String(p[0].nick || '');
+  if (!raw || !/^[A-Za-z0-9_.\-]{3,20}$/.test(raw)) return null;
+  return nicks.includes(raw.toLowerCase()) ? u.id : null;
 }
 
 async function setPremUntil(uid, until) {

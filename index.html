@@ -1942,7 +1942,9 @@ const FRAMEART={
 };
 const FRAMES=[['f0','Nenhuma',0,1,null],['f9','Coroa do Monarca',1200,2,'crown'],['f10','Gelo Eterno',1500,2,'ice'],['f11','Rosas de Sangue',2500,3,'rose'],['f12','Surto Elétrico',3200,3,'volt'],['f13','Chama Amaldiçoada',4200,4,'curse'],['f14','Anel de Fogo',4500,4,'fire'],['f15','Aura Dourada',6000,4,'aura'],['f16','Olho do Vazio',7000,4,'voidf'],['f17','Louros do Campeão',9000,4,'laurel'],['fP','Anel Premium',0,4,'premf',null,'P']];
 const frameSVG=id=>{const f=FRAMES.find(x=>x[0]===id);return f&&f[4]?`<svg class="frm" viewBox="0 0 200 200" aria-hidden="true">${FRAMEART[f[4]]()}</svg>`:''};
-const avaHTML=(size,id,ph,nm)=>{if(ph===undefined)ph=S.photo;if(nm===undefined)nm=S.name;return `<div class="avw" style="width:${size}px;height:${size}px"><div class="avi" style="${ph?`background-image:url(${ph})`:''};font-size:${Math.round(size*.4)}px">${ph?'':esc((nm||'?')[0].toUpperCase())}</div>${frameSVG(id==null?S.frame:id)}</div>`};
+/* foto só passa se for imagem de verdade (bloqueia código escondido na foto de perfil) */
+const safePh=ph=>typeof ph==='string'&&(/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(ph)||/^https:\/\/[^\s"'()<>\\]+$/.test(ph))?ph:'';
+const avaHTML=(size,id,ph,nm)=>{if(ph===undefined)ph=S.photo;if(nm===undefined)nm=S.name;ph=safePh(ph);return `<div class="avw" style="width:${size}px;height:${size}px"><div class="avi" style="${ph?`background-image:url(${ph})`:''};font-size:${Math.round(size*.4)}px">${ph?'':esc((nm||'?')[0].toUpperCase())}</div>${frameSVG(id==null?S.frame:id)}</div>`};
 
 /* cards: 300x420 */
 function starsSVG(n,seed,col){const r=rng(seed);let s='';for(let i=0;i<n;i++)s+=`<circle cx="${(r()*300).toFixed(0)}" cy="${(r()*420).toFixed(0)}" r="${(r()*1.3+.2).toFixed(1)}" fill="${col||'#fff'}" opacity="${(r()*.8+.2).toFixed(2)}"/>`;return s}
