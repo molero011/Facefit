@@ -3195,7 +3195,7 @@ function admUser(uid,nick){const me=uid===S.sb.uid;
     const h=$('admH');if(h)h.innerHTML=j.pays.length?j.pays.map(p=>`<div class="admhi${p.status!=='paid'?' off':''}"><div><b>${esc(admGrantLabel(p))}</b><small>${p.created_at?dateBR(p.created_at):''}${p.event==='admin'?' · por admin':''}${p.status!=='paid'?' · cancelado':''}</small></div>${p.event==='admin'&&p.status==='paid'&&/^adm_/.test(p.id)?`<button class="btn g" data-arv="${esc(p.id)}">Desfazer</button>`:''}</div>`).join(''):'<p class="sm">Nada ainda.</p>'}
    catch(e){const el=$('admInfo');if(el)el.innerHTML=`<p class="sm" style="color:var(--rd)">${admErr(e)}</p>`}};
   info();
-  fetch('/api/coach?who='+uid).then(r=>r.json()).then(W=>{const el=$('admPtSt'),b=$('admPtGo');if(!el)return;if(W.coach){el.textContent='Já é personal · '+W.coach.n+' alunos';b.style.display='none'}else el.textContent='Ainda não é personal'}).catch(()=>{});
+  fetch('/api/coach?who='+uid).then(r=>r.json()).then(W=>{const el=$('admPtSt'),b=$('admPtGo');if(!el)return;if(W.coach){el.textContent=W.coach.pending?'Liberado · vira personal quando ele abrir o app':'Já é personal · '+W.coach.n+' alunos';b.style.display='none'}else el.textContent='Ainda não é personal'}).catch(()=>{});
   const after2=async()=>{if(me){try{await payLoad()}catch(e){}try{render()}catch(e){}}info()};
   const run=async(btn,body,ok)=>{const t0=btn.textContent;btn.disabled=true;btn.textContent='…';try{const j=await admApi(Object.assign({uid},body));msg(typeof ok==='function'?ok(j):ok,1);await after2()}catch(e){msg(admErr(e))}btn.disabled=false;btn.textContent=t0};
   const sh=$('sheet'),later=' Aplica quando a pessoa abrir o app.';
@@ -4289,7 +4289,7 @@ async function coachNone(){const L=(S.ptConv||[]).filter(c=>!(S.ptDecl||[]).incl
   if(!CO.convT||Date.now()-CO.convT>20000){CO.convT=Date.now();await ptConvLoad(true);if($('v-coach').classList.contains('on')&&!S.coach&&!S.myCoach&&JSON.stringify(L)!==JSON.stringify((S.ptConv||[]).filter(c=>!(S.ptDecl||[]).includes(c.id))))coachNone()}}
 /* lista de personais: o aluno escolhe e solicita */
 async function ptDirectory(){sheet('<h2>Personais</h2><p class="sm">Carregando…</p>');let L=[];try{const r=await fetch('/api/coach?list=1');L=await r.json()}catch(e){return sheet('<h2>Sem internet</h2><p class="sm">Tenta de novo daqui a pouco.</p><button class="btn" data-close>Ok</button>')}
-  L=L.filter(c=>!(S.sb&&c.uid===S.sb.uid)).sort((a,b)=>b.n-a.n);
+  L=L.filter(c=>c.id&&!(S.sb&&c.uid===S.sb.uid)).sort((a,b)=>b.n-a.n);
   sheet(`<div style="text-align:left"><div class="hd" style="margin-bottom:4px"><h2 style="margin:0">Personais</h2><button data-close class="howx" aria-label="Fechar">×</button></div><p class="sm" style="margin:0 0 12px">Escolhe um e manda o que você quer. Ele responde no chat com o valor e os detalhes.</p>
    ${L.length?L.map(c=>`<div class="card ptdir" style="--pc:${c.cor}"><div class="pthd" style="--pc:${c.cor}"><span class="ptav">${esc(c.nome[0]||'P')}</span><div><small>${c.n} ${c.n===1?'ALUNO':'ALUNOS'}${c.cidade?' · '+esc(c.cidade.toUpperCase()):''}</small><b>${esc(c.nome)}</b><span>${c.cref?'CREF '+esc(c.cref):'Personal trainer'}${c.preco?' · '+esc(c.preco):''}</span></div></div>${c.bio?`<p class="sm" style="margin:8px 2px 0">${esc(c.bio)}</p>`:''}
      <div class="ptbtns" style="margin-top:10px"><button class="btn" data-preq="${esc(c.id)}">${S.ptReq&&S.ptReq.to===c.id?'✓ Pedido enviado':'Solicitar'}</button><button class="btn g" data-pprof="${esc(c.uid)}">Ver perfil</button></div></div>`).join(''):'<p class="sm">Ainda não tem personal disponível.</p>'}</div>`);
@@ -4630,7 +4630,7 @@ function coachOpen(){go('coach')}
 /* selo no perfil de qualquer pessoa: "Personal trainer · N alunos" ou "Personal: Fulano" */
 async function coachTag(uid){const el=$('pvCoach');if(!el)return;el.innerHTML='';try{let W=CO.who[uid];if(!W||Date.now()-W.t>120000){const r=await fetch('/api/coach?who='+encodeURIComponent(uid));if(!r.ok)return;W=await r.json();W.t=Date.now();CO.who[uid]=W}
   if(!$('pvCoach'))return;const me=S.sb&&S.sb.uid,mine=S.coach&&W.myCoach&&W.myCoach.id===S.coach.id,can=S.coach&&uid!==me&&!W.coach&&!mine;
-  $('pvCoach').innerHTML=(can?`<button class="ptinvb" id="pvPtInv">${(S.coach.invites||[]).includes(uid)?'✓ Convite enviado · mandar de novo':'+ Convidar pro meu time de personal'}</button>`:'')+(W.coach?`<span class="ptchip" style="--pc:${W.coach.cor}">PERSONAL TRAINER · ${W.coach.n} ${W.coach.n===1?'aluno':'alunos'}</span>`:'')+(W.myCoach?`<span class="ptchip" style="--pc:${W.myCoach.cor}">Personal: ${esc(W.myCoach.nome)}</span>`:'');
+  $('pvCoach').innerHTML=(can?`<button class="ptinvb" id="pvPtInv">${(S.coach.invites||[]).includes(uid)?'✓ Convite enviado · mandar de novo':'+ Convidar pro meu time de personal'}</button>`:'')+(W.coach?`<span class="ptchip" style="--pc:${W.coach.cor}">PERSONAL TRAINER${W.coach.pending?'':' · '+W.coach.n+' '+(W.coach.n===1?'aluno':'alunos')}</span>`:'')+(W.myCoach?`<span class="ptchip" style="--pc:${W.myCoach.cor}">Personal: ${esc(W.myCoach.nome)}</span>`:'');
   if($('pvPtInv'))$('pvPtInv').onclick=async()=>{const c=S.coach;c.invites=[...new Set((c.invites||[]).filter(x=>x!==uid).concat(uid))].slice(-300);save(true);$('pvPtInv').textContent='Enviando…';
     try{await pushSave(true);pushTo(uid,'ptinv');$('pvPtInv').textContent='✓ Convite enviado';snack('Convite enviado. Quando aceitar, entra no seu time.')}catch(e){$('pvPtInv').textContent='Sem internet. Tenta de novo.'}}}catch(e){}}
 document.addEventListener('click',e=>{const pl=e.target.closest&&e.target.closest('#coachView [data-pl2]');if(pl){showPlayerId(pl.dataset.pl2);return}const t=e.target.closest&&e.target.closest('[data-ptpanel],[data-ptme],[data-ptnew],[data-ptp]');if(!t)return;
@@ -4641,13 +4641,13 @@ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#
   $('pOut2').onclick=async()=>{closeSheet();snack('Saindo…');const lim=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);try{await lim(syncNow(),4000)}catch(e){}try{await lim(pushOff(),2000)}catch(e){}wipeLocal(false);LB.rows=null;CO.own=null;render();go('home');gateAuth()}});
 /* admin: tornar alguém personal */
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#admPtGo');if(!b)return;b.disabled=true;b.textContent='Liberando…';
-  try{await admApi({action:'mkcoach',uid:b.dataset.uid});b.textContent='✓ Liberado';if($('admPtSt'))$('admPtSt').textContent='Liberado. Vira personal quando ele abrir o app atualizado.'}catch(e){b.disabled=false;b.textContent='Não deu: '+(e.message||'erro')}});
+  try{await admApi({action:'mkcoach',uid:b.dataset.uid});b.textContent='✓ Liberado';COACHL=0;coachList().then(()=>{try{if(LB.rows)drawBoard()}catch(e){}});if($('admPtSt'))$('admPtSt').textContent='Liberado. Vira personal quando ele abrir o app atualizado.'}catch(e){b.disabled=false;b.textContent='Não deu: '+(e.message||'erro')}});
 /* conta liberada pelo admin vira personal sozinha */
 async function ptGrantCheck(){if(!S.sb||S.coach||!navigator.onLine)return;CO.grantT=Date.now();
   try{const r=await sb('/rest/v1/payments?select=id,item,status&uid=eq.'+S.sb.uid+'&status=eq.ptinv');const it=(r||[]).map(x=>String(x.item||'')).filter(x=>/^ptinv:[0-9a-f]{12}-[0-9a-f]{12}$/.test(x)).pop();if(!it)return;
     const code=it.slice(6),j=await (await fetch('/api/coach?inv='+code,{headers:{Authorization:'Bearer '+await fresh()}})).json();if(!j.ok||j.used||S.coach)return;
     const nome=(S.name||'Personal').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,30)||'Personal';
-    S.coach={inv:code,id:'pt-'+ptRand(6),nome,cref:'',cor:'#7c3aed',t:Date.now(),plans:[],blocked:[],alunos:{},sent:[]};delete S.ptInv;save(true);try{await pushSave(true)}catch(e){}
+    S.coach={inv:code,id:'pt-'+code.slice(0,6),nome,cref:'',cor:'#7c3aed',t:Date.now(),plans:[],blocked:[],alunos:{},sent:[]};delete S.ptInv;save(true);try{await pushSave(true)}catch(e){}
     COACHU.add(S.sb.uid);COACHL=0;render();ptDot();
     sheet(`<h2>Você agora é personal trainer 🏋️</h2><p class="sm">A equipe FaceFit liberou seu painel. Na aba Personal você chama seus alunos, monta treinos, metas, dieta e avaliação física.</p><button class="btn" id="pgGo">Abrir meu painel</button>`);$('pgGo').onclick=()=>{closeSheet();CV.tab='conv';go('coach')}}catch(e){}}
 setInterval(()=>{if(S.sb&&!S.coach&&(!CO.grantT||Date.now()-CO.grantT>120000))ptGrantCheck()},4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.sb&&!S.coach&&Date.now()-(CO.grantT||0)>15000)ptGrantCheck()});

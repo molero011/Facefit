@@ -119,6 +119,17 @@ function invOk(code) {
   return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want));
 }
 let cache = { t: 0, data: null };
+// contas que o admin liberou como personal (convite deixado em payments com status 'ptinv')
+let grCache = { t: 0, v: [] };
+async function granted() {
+  if (Date.now() - grCache.t < 4000) return grCache.v;
+  try {
+    const r = await db('/rest/v1/payments?select=uid,item&status=eq.ptinv&order=created_at.asc&limit=2000'), m = new Map();
+    for (const x of r) { const code = String(x.item || '').slice(6); if (x.uid && invOk(code) && !m.has(x.uid)) m.set(x.uid, code); }
+    grCache = { t: Date.now(), v: [...m.entries()].map(([uid, code]) => ({ uid, code })) };
+  } catch (e) { grCache.t = Date.now(); }
+  return grCache.v;
+}
 function parseCoach(owner, c) {
   const id = String(c.id || ''), nome = txt(c.nome, 30);
   if (!PID.test(id) || nome.length < 2) return null;
@@ -136,6 +147,16 @@ async function build() {
   const coaches = new Map(), byOwner = new Map();
   const usedInv = new Map();
   for (const c of cand) { if (coaches.has(c.id) || byOwner.has(c.owner) || usedInv.has(c.inv)) continue; coaches.set(c.id, c); byOwner.set(c.owner, c); usedInv.set(c.inv, c.owner); }
+  grCache.t = 0;
+  const gr = (await granted()).filter(g => !byOwner.has(g.uid) && !usedInv.has(g.code) && !coaches.has('pt-' + g.code.slice(0, 6)));
+  if (gr.length) {
+    const ps = await db('/rest/v1/profiles?select=id,nick&id=in.(' + gr.map(g => g.uid).join(',') + ')');
+    const nk = new Map(ps.map(p => [p.id, p.nick]));
+    for (const g of gr) {
+      const c = { id: 'pt-' + g.code.slice(0, 6), owner: g.uid, inv: g.code, nome: txt(nk.get(g.uid), 30) || 'Personal', cref: '', cidade: '', preco: '', bio: '', cor: '#7c3aed', t: Date.now(), plans: [], blocked: new Set(), invites: new Set(), granted: true };
+      coaches.set(c.id, c); byOwner.set(c.owner, c); usedInv.set(c.inv, c.owner);
+    }
+  }
   const st = await dbAll('/rest/v1/saves?select=user_id,mc:data->>myCoach&data->>myCoach=not.is.null');
   const studentsOf = new Map(), coachOf = new Map(), uids = [];
   for (const s of st) {
@@ -269,10 +290,17 @@ module.exports = async (req, res) => {
       }
       return res.status(200).json(out);
     }
-    if (q.list) { const D = await data(false); return res.status(200).json([...D.coaches.values()].map(c => Object.assign(pub(c), { uid: c.owner, n: (D.studentsOf.get(c.id) || []).length }))); }
+    if (q.list) {
+      let D = await data(false);
+      if ((await granted()).some(g => !D.byOwner.has(g.uid)) && Date.now() - cache.t > 3000) D = await build();
+      const out = [...D.coaches.values()].map(c => Object.assign(pub(c), { uid: c.owner, n: (D.studentsOf.get(c.id) || []).length }));
+      return res.status(200).json(out);
+    }
     if (q.who) {
       const uid = String(q.who); if (!UUID.test(uid)) return res.status(400).json({ error: 'who' });
-      const D = await data(false), mine = D.byOwner.get(uid), cid = D.coachOf.get(uid), his = cid && D.coaches.get(cid);
+      let D = await data(false);
+      if (!D.byOwner.has(uid) && (await granted()).some(g => g.uid === uid) && Date.now() - cache.t > 3000) D = await build();
+      const mine = D.byOwner.get(uid), cid = D.coachOf.get(uid), his = cid && D.coaches.get(cid);
       return res.status(200).json({ coach: mine ? Object.assign(pub(mine), { n: (D.studentsOf.get(mine.id) || []).length }) : null, myCoach: his ? pub(his) : null });
     }
     const id = String(q.id || '').toLowerCase();
