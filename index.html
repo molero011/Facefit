@@ -4281,7 +4281,7 @@ async function coachNone(){const L=(S.ptConv||[]).filter(c=>!(S.ptDecl||[]).incl
      <button class="btn" id="ptDir" style="margin-top:6px">Ver personais e solicitar</button></div>
    ${S.ptInv?`<button class="card pth" data-ptnew="1" style="--pc:#7c3aed"><span class="ptav">+</span><div><small>VOCÊ RECEBEU UM CONVITE</small><b>Criar meu painel de personal</b><span>Alunos, treinos, metas, dieta e ranking</span></div><em>Criar</em></button>`:''}`);
   $('ptDir').onclick=ptDirectory;if($('rqChat'))$('rqChat').onclick=()=>ptChat(S.ptReq.o);
-  if($('rqX'))$('rqX').onclick=async()=>{S.ptReq=null;save(true);try{await pushSave(true)}catch(e){}coachNone();toast('Pedido cancelado.')};
+  if($('rqX'))$('rqX').onclick=async()=>{S.ptReq=null;save(true);try{await pushSave(true)}catch(e){}coachNone();snack('Pedido cancelado.')};
   document.querySelectorAll('[data-pcy]').forEach(b=>b.onclick=()=>{const c=L.find(x=>x.id===b.dataset.pcy);if(c)coachJoin(c)});
   document.querySelectorAll('[data-pcn]').forEach(b=>b.onclick=()=>{S.ptDecl=(S.ptDecl||[]).concat(b.dataset.pcn).slice(-50);save(true);ptDot();coachNone()});
   if(!CO.convT||Date.now()-CO.convT>20000){CO.convT=Date.now();await ptConvLoad(true);if($('v-coach').classList.contains('on')&&!S.coach&&!S.myCoach&&JSON.stringify(L)!==JSON.stringify((S.ptConv||[]).filter(c=>!(S.ptDecl||[]).includes(c.id))))coachNone()}}
@@ -4314,13 +4314,13 @@ function ptNext(ag){if(!ag||!ag.d||!ag.d.length)return null;const n=new Date(),[
 /* ---------- startup: link ?p=, metas, treinos registrados pelo personal ---------- */
 async function coachCfg(){coachList();
   if(S.ptInv&&!S.coach&&S.sb){try{const r=await fetch('/api/coach?inv='+encodeURIComponent(S.ptInv),{headers:{Authorization:'Bearer '+await fresh()}});const j=await r.json();
-    if(!j.ok||j.used){delete S.ptInv;save(true);toast(j.ok?'Esse convite de personal já foi usado.':'Convite de personal inválido.')}else{ptDot();if(!S.ptInvSeen&&S.onb){S.ptInvSeen=1;save(true);snack('Você recebeu um convite de personal. Abre a aba Personal pra criar seu painel.')}}}catch(e){}}
+    if(!j.ok||j.used){delete S.ptInv;save(true);snack(j.ok?'Esse convite de personal já foi usado.':'Convite de personal inválido.')}else{ptDot();if(!S.ptInvSeen&&S.onb){S.ptInvSeen=1;save(true);snack('Você recebeu um convite de personal. Abre a aba Personal pra criar seu painel.')}}}catch(e){}}
   if(!S.onb)return;
   if(S.coachPend&&S.coachPend!==S.myCoach){const id=S.coachPend;
     if(S.coach&&S.coach.id===id){delete S.coachPend;save(true);return}
     if(!S.sb){sheet(`<h2>Entrar no time do personal</h2><p class="sm">Crie sua conta (ou entre) e o link do personal já fica salvo. Ele vai montar seus treinos e acompanhar sua evolução.</p><button class="btn" data-close>Bora</button>`);return}
     let I;try{I=await coachGet(id,true)}catch(e){return}
-    if(I.gone){delete S.coachPend;save(true);toast('Esse link de personal não existe mais.');return}
+    if(I.gone){delete S.coachPend;save(true);snack('Esse link de personal não existe mais.');return}
     const c=I.coach;sheet(`<div style="text-align:left"><div class="pthd" style="--pc:${c.cor}"><span class="ptav">${esc(c.nome[0]||'P')}</span><div><small>PERSONAL TRAINER</small><b>${esc(c.nome)}</b>${c.cref?`<span>CREF ${esc(c.cref)}</span>`:''}</div></div>
       <h2 style="margin:14px 0 6px">Treinar com ${esc(c.nome.split(' ')[0])}?</h2><p class="sm" style="margin:0 0 8px">Ele vai montar seus treinos, metas e dieta, e acompanhar como você está comendo e treinando (o que você registra no app, peso e água).</p>
       ${S.myCoach?`<p class="sm" style="color:var(--rd);margin:0 0 8px">Você sai do seu personal atual (${esc((S.myCoachMeta||{}).nome||'')}).</p>`:''}<p class="sm" style="margin:0 0 12px">${I.n} ${I.n===1?'aluno':'alunos'} no time.</p>
@@ -4330,11 +4330,11 @@ async function coachCfg(){coachList();
   if(S.myCoach)coachLoad(true);if(S.coach)coachOwn(true);if(!S.coach&&!S.myCoach)ptConvLoad();ptDot()}
 async function coachJoin(c){if(!S.sb)return;const b=$('ptJoin');if(b){b.disabled=true;b.textContent='Entrando…'}
   if(S.cmeta&&S.cmeta.pt)delete S.cmeta;S.ptReq=null;S.ptJoinT=Date.now();S.myCoach=c.id;S.myCoachMeta={id:c.id,nome:c.nome,cor:c.cor,cref:c.cref,owner:c.owner};delete S.coachPend;S.ptPlans=[];S.ptMe=null;S.ptFr=null;save(true);
-  try{await pushSave(true)}catch(e){S.myCoach=null;save(true);toast('Sem internet. Tenta de novo.');if(b){b.disabled=false;b.textContent='Entrar no time'}return}
+  try{await pushSave(true)}catch(e){S.myCoach=null;save(true);snack('Sem internet. Tenta de novo.');if(b){b.disabled=false;b.textContent='Entrar no time'}return}
   await ptFriend(c.owner);pushTo(c.owner,'ptjoin');closeSheet();snack('Agora você treina com '+c.nome+' 💪');S.ptConv=[];ptDot();setTimeout(()=>coachLoad(true).then(()=>{coachRender();coachStudent()}),400)}
 async function ptFriend(uid){if(!S.sb||!uid||uid===S.sb.uid)return;try{await sb('/rest/v1/friends',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({user_id:S.sb.uid,friend_id:uid})})}catch(e){}}
 async function coachLeave(){sheet(`<h2>Sair do personal?</h2><p class="sm">Os treinos, metas e dieta dele somem do seu app. Seus treinos e XP continuam.</p><button class="btn red" id="ptOut">Sair</button><button class="btn g" data-close>Cancelar</button>`);
-  $('ptOut').onclick=async()=>{S.myCoach=null;S.myCoachMeta=null;S.ptPlans=[];S.ptMe=null;if(S.cmeta&&S.cmeta.pt)delete S.cmeta;save(true);try{await pushSave(true)}catch(e){}closeSheet();render();if($('v-coach').classList.contains('on'))coachView();toast('Você saiu do personal.')}}
+  $('ptOut').onclick=async()=>{S.myCoach=null;S.myCoachMeta=null;S.ptPlans=[];S.ptMe=null;if(S.cmeta&&S.cmeta.pt)delete S.cmeta;save(true);try{await pushSave(true)}catch(e){}closeSheet();render();if($('v-coach').classList.contains('on'))coachView();snack('Você saiu do personal.')}}
 /* aluno: baixa treinos, metas, agenda, dieta e o que o personal registrou */
 let COLT=0;async function coachLoad(force){if(!S.myCoach||!S.sb||!navigator.onLine)return;if(!force&&Date.now()-COLT<60000)return;COLT=Date.now();
   let I;try{I=await coachGet(S.myCoach,true)}catch(e){return}
@@ -4409,9 +4409,9 @@ async function coachPanel(tab){if(!S.coach)return coachCreate();tab=tab||'al';
   document.querySelectorAll('[data-pte]').forEach(b=>b.onclick=()=>planEditor(b.dataset.pte||null));
   document.querySelectorAll('[data-rqc]').forEach(b=>b.onclick=()=>ptChat(b.dataset.rqc));
   document.querySelectorAll('[data-rqn]').forEach(b=>b.onclick=()=>{c.reqDecl=(c.reqDecl||[]).concat(b.dataset.rqn).slice(-200);save(true);pushSave(true).catch(()=>{});coachPanel('rq')});
-  document.querySelectorAll('[data-rqa]').forEach(b=>b.onclick=async()=>{const u=b.dataset.rqa;c.invites=[...new Set((c.invites||[]).filter(x=>x!==u).concat(u))].slice(-300);save(true);b.textContent='Enviando…';try{await pushSave(true);pushTo(u,'ptinv');toast('Convite enviado. Quando ele aceitar, entra no seu time.')}catch(e){toast('Sem internet.')}b.textContent='✓ Convite enviado'});
-  if($('ptShare'))$('ptShare').onclick=()=>{const u=ptLink(c.id),t='Treina comigo no FaceFit! Entra no meu time de alunos: '+u;if(navigator.share)navigator.share({title:'FaceFit',text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);toast('Link copiado!')}};
-  if($('ptCopy'))$('ptCopy').onclick=()=>{try{navigator.clipboard.writeText(ptLink(c.id));toast('Link copiado!')}catch(e){toast(ptLink(c.id))}};
+  document.querySelectorAll('[data-rqa]').forEach(b=>b.onclick=async()=>{const u=b.dataset.rqa;c.invites=[...new Set((c.invites||[]).filter(x=>x!==u).concat(u))].slice(-300);save(true);b.textContent='Enviando…';try{await pushSave(true);pushTo(u,'ptinv');snack('Convite enviado. Quando ele aceitar, entra no seu time.')}catch(e){snack('Sem internet.')}b.textContent='✓ Convite enviado'});
+  if($('ptShare'))$('ptShare').onclick=()=>{const u=ptLink(c.id),t='Treina comigo no FaceFit! Entra no meu time de alunos: '+u;if(navigator.share)navigator.share({title:'FaceFit',text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);snack('Link copiado!')}};
+  if($('ptCopy'))$('ptCopy').onclick=()=>{try{navigator.clipboard.writeText(ptLink(c.id));snack('Link copiado!')}catch(e){snack(ptLink(c.id))}};
   if($('ptEdit'))$('ptEdit').onclick=coachEdit}
 function coachEdit(){const c=S.coach;let cor=c.cor;sheet(`<div style="text-align:left"><h2 style="margin:4px 0 10px">Seu perfil de personal</h2><input id="ptN" maxlength="30" value="${esc(c.nome)}"><input id="ptC" maxlength="20" placeholder="CREF (opcional)" value="${esc(c.cref||'')}" style="margin-top:8px">
    <input id="ptCi" maxlength="30" placeholder="Cidade (ex.: Londrina)" value="${esc(c.cidade||'')}" style="margin-top:8px"><input id="ptPr" maxlength="40" placeholder="Valor (ex.: a partir de R$ 150/mês)" value="${esc(c.preco||'')}" style="margin-top:8px">
@@ -4420,9 +4420,9 @@ function coachEdit(){const c=S.coach;let cor=c.cor;sheet(`<div style="text-align
    <button class="btn" id="ptOk" style="margin-top:12px">Salvar</button><button class="btn g" id="ptBk">Voltar</button><button class="cldel" id="ptDel">Apagar painel de personal</button></div>`);
   document.querySelectorAll('[data-ptc]').forEach(b=>b.onclick=()=>{cor=b.dataset.ptc;document.querySelectorAll('[data-ptc]').forEach(x=>x.classList.toggle('on',x===b))});
   $('ptBk').onclick=()=>coachPanel('conv');
-  $('ptOk').onclick=async()=>{const n=$('ptN').value.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();if(n.length<2||BADW.test(n+' '))return toast('Nome inválido.');c.nome=n.slice(0,30);c.cref=$('ptC').value.replace(/[^\p{L}\p{N}/ -]/gu,'').trim().slice(0,20);c.cidade=$('ptCi').value.replace(/[<>]/g,'').trim().slice(0,30);c.preco=$('ptPr').value.replace(/[<>]/g,'').trim().slice(0,40);c.bio=$('ptBio').value.replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,160);c.cor=cor;save(true);try{await pushSave(true)}catch(e){}render();coachPanel('conv')};
+  $('ptOk').onclick=async()=>{const n=$('ptN').value.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();if(n.length<2||BADW.test(n+' '))return snack('Nome inválido.');c.nome=n.slice(0,30);c.cref=$('ptC').value.replace(/[^\p{L}\p{N}/ -]/gu,'').trim().slice(0,20);c.cidade=$('ptCi').value.replace(/[<>]/g,'').trim().slice(0,30);c.preco=$('ptPr').value.replace(/[<>]/g,'').trim().slice(0,40);c.bio=$('ptBio').value.replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,160);c.cor=cor;save(true);try{await pushSave(true)}catch(e){}render();coachPanel('conv')};
   $('ptDel').onclick=()=>{sheet(`<h2>Apagar painel?</h2><p class="sm">Seus alunos perdem os treinos, metas e dieta que você montou. Não dá pra desfazer.</p><button class="btn red" id="ptDel2">Apagar</button><button class="btn g" id="ptBk2">Cancelar</button>`);$('ptBk2').onclick=coachEdit;
-    $('ptDel2').onclick=async()=>{S.coach=null;S.ptFor=null;CO.own=null;save(true);try{await pushSave(true)}catch(e){}if(S.sb)COACHU.delete(S.sb.uid);closeSheet();render();go('coach');toast('Painel apagado.')}}}
+    $('ptDel2').onclick=async()=>{S.coach=null;S.ptFor=null;CO.own=null;save(true);try{await pushSave(true)}catch(e){}if(S.sb)COACHU.delete(S.sb.uid);closeSheet();render();go('coach');snack('Painel apagado.')}}}
 
 /* ---------- um aluno: comida, água, treinos (com/sem você), peso, metas, dieta ---------- */
 async function alunoSheet(uid){sheet('<h2>Carregando aluno…</h2>');let A;try{A=await coachGet(S.coach.id,false,'&aluno='+uid)}catch(e){return sheet('<h2>Não deu agora</h2><p class="sm">Confere a internet e tenta de novo.</p><button class="btn" data-close>Ok</button>')}
@@ -4445,10 +4445,10 @@ async function alunoSheet(uid){sheet('<h2>Carregando aluno…</h2>');let A;try{A
   $('paGo').onclick=()=>ptTrain(uid,A.nick);$('paAv').onclick=()=>avSheet(uid,A.nick);$('paMeta').onclick=()=>metaEditor(uid,A.nick);$('paDiet').onclick=()=>dietEditor(uid,A.nick);$('paBk').onclick=()=>coachPanel('al');
   $('paChat').onclick=()=>ptChat(uid);$('paProf').onclick=()=>{closeSheet();showPlayer(uid)};
   $('paRm').onclick=()=>{sheet(`<h2>Tirar ${esc(A.nick)} do time?</h2><p class="sm">Ele perde seus treinos, metas e dieta. Os treinos e o XP dele continuam.</p><button class="btn red" id="paRm2">Tirar</button><button class="btn g" id="paBk2">Cancelar</button>`);$('paBk2').onclick=()=>alunoSheet(uid);
-    $('paRm2').onclick=async()=>{const c=S.coach;c.blocked=[...new Set((c.blocked||[]).concat(uid))].slice(-500);if(c.alunos)delete c.alunos[uid];save(true);try{await pushSave(true)}catch(e){}CO.own=null;toast('Aluno removido.');coachPanel('al')}}}
+    $('paRm2').onclick=async()=>{const c=S.coach;c.blocked=[...new Set((c.blocked||[]).concat(uid))].slice(-500);if(c.alunos)delete c.alunos[uid];save(true);try{await pushSave(true)}catch(e){}CO.own=null;snack('Aluno removido.');coachPanel('al')}}}
 async function ptChat(uid){closeSheet();await ptFriend(uid);go('soc');setTimeout(()=>openChat(uid),250)}
-async function ptSave(uid,msg){save(true);try{await pushSave(true)}catch(e){toast('Sem internet. Salvo aqui, envia quando voltar.');return}
-  if(uid)pushTo(uid,'coach');else{const L=(CO.own&&CO.own.students||[]).map(s=>s.id).slice(0,60);L.forEach((u,i)=>setTimeout(()=>pushTo(u,'coach'),i*150))}toast(msg||'Salvo e enviado pro aluno.')}
+async function ptSave(uid,msg){save(true);try{await pushSave(true)}catch(e){snack('Sem internet. Salvo aqui, envia quando voltar.');return}
+  if(uid)pushTo(uid,'coach');else{const L=(CO.own&&CO.own.students||[]).map(s=>s.id).slice(0,60);L.forEach((u,i)=>setTimeout(()=>pushTo(u,'coach'),i*150))}snack(msg||'Salvo e enviado pro aluno.')}
 function metaEditor(uid,nick){const c=S.coach;c.alunos=c.alunos||{};const M=Object.assign({},c.alunos[uid]||{}),ag=M.ag||{d:[],h:'18:00',l:''};const d=new Set(ag.d);
   const f=(id,lab,v,ph,u)=>`<div class="sted"><span>${lab}</span><input id="${id}" type="number" inputmode="numeric" value="${v||''}" placeholder="${ph}" style="width:110px;text-align:center"><em>${u}</em></div>`;
   sheet(`<div style="text-align:left"><h2 style="margin:2px 0 4px">Metas de ${esc(nick)}</h2><p class="sm" style="margin:0 0 10px">Deixa em branco o que for automático. As metas de comida e água substituem as do app pra ele.</p>
@@ -4501,7 +4501,7 @@ function avSheet(uid,nick,yr){const M=(S.coach.alunos||{})[uid]||{},L=M.av||[],y
   $('avNew').onclick=()=>avForm(uid,nick);$('avBk').onclick=()=>alunoSheet(uid);if($('avYr'))$('avYr').onclick=()=>avPDF(nick,L,null,yr)}
 function avView(uid,nick,i,own){const L=own?(((S.coach.alunos||{})[uid]||{}).av||[]):((S.ptMe||{}).av||[]),a=L[i];if(!a)return;const{prev,y0}=avBase(L,i);
   sheet(`<div style="text-align:left"><div class="hd" style="margin-bottom:6px"><h2 style="margin:0">Avaliação · ${avDate(a.d)}</h2><button data-close class="howx" aria-label="Fechar">×</button></div><p class="sm" style="margin:0 0 10px">${esc(nick)}${prev?' · comparando com '+avDate(prev.d):''}</p>
-   ${avGainHTML(avGains(a,prev),'DESDE A ÚLTIMA')}${y0?avGainHTML(avGains(a,y0),'NO ANO (desde '+avDate(y0.d)+')'):''}
+   ${avGainHTML(avGains(a,prev),'DESDE A ÚLTIMA')}${y0&&y0!==prev?avGainHTML(avGains(a,y0),'NO ANO (desde '+avDate(y0.d)+')'):''}
    ${avTable(L,i)}${a.n?`<div class="ptnota" style="margin-top:10px"><small>OBSERVAÇÕES</small>${esc(a.n).replace(/\n/g,'<br>')}</div>`:''}
    <button class="btn" id="avPdf" style="margin-top:12px">Exportar PDF</button>${own?'<button class="btn g" id="avEd">Editar</button>':''}<button class="btn g" id="avBk2">Voltar</button>${own?'<button class="cldel" id="avDel">Apagar avaliação</button>':''}</div>`);
   $('avPdf').onclick=()=>avPDF(nick,L,i);$('avBk2').onclick=()=>own?avSheet(uid,nick):closeSheet();
@@ -4522,7 +4522,7 @@ function avForm(uid,nick,i){const c=S.coach;c.alunos=c.alunos||{};const M=c.alun
     M.av=(M.av||[]).filter(x=>x!==old).concat(o).sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0).slice(-30);M.t=Date.now();ptSave(uid,'Avaliação salva e enviada pra '+nick+'.').then(()=>avView(uid,nick,M.av.indexOf(o),true))}}
 /* PDF: uma avaliação (com comparação) ou o ano inteiro em colunas */
 let JSPDF=null;function jspdf(){if(JSPDF)return JSPDF;JSPDF=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/lib/jspdf.umd.min.js';s.onload=()=>ok(window.jspdf.jsPDF);s.onerror=()=>{JSPDF=null;no(new Error('pdf'))};document.head.appendChild(s)});return JSPDF}
-async function avPDF(nick,L,i,yr){toast('Gerando PDF…');let J;try{J=await jspdf()}catch(e){return toast('Sem internet pra gerar o PDF agora.')}
+async function avPDF(nick,L,i,yr){snack('Gerando PDF…');let J;try{J=await jspdf()}catch(e){return snack('Sem internet pra gerar o PDF agora.')}
   const coach=S.coach?S.coach:S.myCoachMeta||{},cn=coach.nome||'',cref=coach.cref||'';const doc=new J({unit:'mm',format:'a4',orientation:yr?'landscape':'portrait'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
   const or=[255,85,0];let y=18;const t=(x,yy,s,o)=>doc.text(String(s),x,yy,o||{});
   doc.setFillColor(...or);doc.rect(0,0,W,8,'F');doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(20);t(14,y+4,'Avaliação física');doc.setFontSize(10);doc.setFont('helvetica','normal');doc.setTextColor(90);
@@ -4533,7 +4533,7 @@ async function avPDF(nick,L,i,yr){toast('Gerando PDF…');let J;try{J=await jspd
   if(!yr){const{a,prev,y0}=avBase(L,i);doc.setFontSize(11);cell(14,y,'Data: '+avDate(a.d),'left',true);y+=8;
     const G=avGains(a,prev),GY=y0?avGains(a,y0):[];doc.setFontSize(10);
     if(G.length){cell(14,y,'Desde a última ('+avDate(prev.d)+'):','left',true);y+=5.5;cell(14,y,G.map(g=>g.n+' '+avSign(g.d)+' '+(g.u||'cm')).join('   ·   '));y+=8}
-    if(GY.length){cell(14,y,'No ano (desde '+avDate(y0.d)+'):','left',true);y+=5.5;cell(14,y,GY.map(g=>g.n+' '+avSign(g.d)+' '+(g.u||'cm')).join('   ·   '));y+=8}
+    if(GY.length&&y0!==prev){cell(14,y,'No ano (desde '+avDate(y0.d)+'):','left',true);y+=5.5;cell(14,y,GY.map(g=>g.n+' '+avSign(g.d)+' '+(g.u||'cm')).join('   ·   '));y+=8}
     const X=[14,80,118,150,182];doc.setFillColor(245,245,245);doc.rect(12,y-5,W-24,8,'F');['Medida','Atual','Anterior','Diferença','No ano'].forEach((h,j)=>cell(X[j],y,h,'left',true));y+=8;
     for(const[k,n,u]of rows){const v=avVal(a,k);if(!v)continue;const p=prev&&avVal(prev,k),yv=y0&&avVal(y0,k);cell(X[0],y,n);cell(X[1],y,dec(v)+' '+u,'left',true);cell(X[2],y,p?dec(p)+' '+u:'-');cell(X[3],y,p?avSign(v-p)+' '+u:'-','left',true,clr(k,p?v-p:0));cell(X[4],y,yv?avSign(v-yv)+' '+u:'-','left',true,clr(k,yv?v-yv:0));
       doc.setDrawColor(230);doc.line(12,y+2.5,W-12,y+2.5);y+=8}
@@ -4548,7 +4548,7 @@ async function avPDF(nick,L,i,yr){toast('Gerando PDF…');let J;try{J=await jspd
   doc.save(fn)}
 /* lado do aluno: card na aba Personal */
 function avStudentHTML(){const L=(S.ptMe||{}).av||[];if(!L.length)return '';const i=L.length-1,{a,prev,y0}=avBase(L,i);
-  return `<div class="lbl" style="margin:14px 0 6px">Avaliação física</div><button class="card ptpc avc" data-avme="${i}"><b>Última: ${avDate(a.d)}${a.w?' · '+dec(a.w)+' kg':''}${a.bf?' · '+dec(a.bf)+'% gordura':''}</b><span>Toque pra ver as medidas e exportar PDF</span></button>${avGainHTML(avGains(a,prev),'DESDE A ÚLTIMA')}${y0?avGainHTML(avGains(a,y0),'NO ANO'):''}
+  return `<div class="lbl" style="margin:14px 0 6px">Avaliação física</div><button class="card ptpc avc" data-avme="${i}"><b>Última: ${avDate(a.d)}${a.w?' · '+dec(a.w)+' kg':''}${a.bf?' · '+dec(a.bf)+'% gordura':''}</b><span>Toque pra ver as medidas e exportar PDF</span></button>${avGainHTML(avGains(a,prev),'DESDE A ÚLTIMA')}${y0&&y0!==prev?avGainHTML(avGains(a,y0),'NO ANO'):''}
    ${L.length>1?`<div class="ptwd" style="margin-top:8px">${L.slice().reverse().slice(1,7).map(x=>`<button type="button" data-avme="${L.indexOf(x)}">${avDate(x.d)}</button>`).join('')}</div>`:''}`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-avme]');if(b)avView(null,S.name||'Você',+b.dataset.avme,false)});
 
@@ -4574,7 +4574,7 @@ function planEditor(pid){const c=S.coach;const old=pid&&(c.plans||[]).find(p=>p.
     document.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{rd();const r=+b.dataset.per;P.st.splice(r,1);P.bi=P.bi.filter(i=>i!==r&&i!==r-1).map(i=>i>r?i-1:i);draw()});
     document.querySelectorAll('[data-peb]').forEach(b=>b.onclick=()=>{rd();const i=+b.dataset.peb;P.bi=P.bi.includes(i)?P.bi.filter(x=>x!==i):P.bi.concat(i);draw()});
     document.querySelectorAll('[data-pto]').forEach(b=>b.onclick=()=>{rd();const v=b.dataset.pto;if(v==='all')P.to='all';else{let L=P.to==='all'?[]:P.to.slice();L=L.includes(v)?L.filter(x=>x!==v):L.concat(v);P.to=L.length?L:'all'}draw()});
-    $('pzAdd').onclick=()=>{rd();if(P.st.length>=30)return toast('Máximo de 30 exercícios.');exPick(fakeId,{st:P.st,coach:1},-1,setC)};
+    $('pzAdd').onclick=()=>{rd();if(P.st.length>=30)return snack('Máximo de 30 exercícios.');exPick(fakeId,{st:P.st,coach:1},-1,setC)};
     $('peBk').onclick=()=>{EXBACK=null;coachPanel('tr')};
     $('pzOk').onclick=()=>{rd();const n=P.n.replace(/[^\p{L}\p{N} ._/()+,-]/gu,'').replace(/\s+/g,' ').trim();if(n.length<2){$('peE').textContent='Dá um nome pro treino.';return}if(!P.st.length){$('peE').textContent='Coloca pelo menos um exercício.';return}
       P.n=n.slice(0,30);P.d=P.d.replace(/[^\p{L}\p{N} ._/()+,-]/gu,'').trim().slice(0,60);P.t=Date.now();P.bi=[...new Set(P.bi)].filter(i=>i<P.st.length-1);
@@ -4594,15 +4594,15 @@ function ptTrain(uid,nick){const L=(S.coach.plans||[]).filter(p=>p.to==='all'||p
    ${L.map(p=>`<button class="card ptpc" data-ptg="${esc(p.id)}" style="--pc:${p.c}"><b>${esc(p.n)}</b><span>${p.st.length} exercícios</span></button>`).join('')}
    <button class="btn g" data-ptg="">Treino livre (escolho na hora)</button><button class="btn g" data-close>Cancelar</button></div>`);
   document.querySelectorAll('[data-ptg]').forEach(b=>b.onclick=()=>ptStart(uid,nick,b.dataset.ptg||null))}
-function ptStart(uid,nick,pid){if(LV)return toast('Termina o exercício que está aberto primeiro.');
+function ptStart(uid,nick,pid){if(LV)return snack('Termina o exercício que está aberto primeiro.');
   S.ptFor={uid,nick:String(nick||'Aluno').slice(0,24),t:Date.now(),pl:pid?'pt:'+pid:null,prev:S.plq&&!/^pt:/.test(S.plq.id)?S.plq:null};
   if(pid){S.plq={id:'pt:'+pid,i:0,d:[]}}save(true);closeSheet();ptBar();go('play');snack('Treinando '+S.ptFor.nick+'. Tudo que você marcar vai pro perfil dele.');
   if(pid)setTimeout(()=>playSheet('pt:'+pid),350)}
-function ptStop(quiet){const f=S.ptFor;if(!f)return;if(S.plq&&f.pl&&S.plq.id===f.pl)S.plq=f.prev||null;else if(!S.plq&&f.prev)S.plq=f.prev;S.ptFor=null;save(true);ptBar();try{renderPlays()}catch(e){}if(!quiet)toast('Treino com '+f.nick+' encerrado.')}
-function ptCommit(a){const f=S.ptFor;a=Object.assign({id:Date.now(),t:Date.now(),day:TODAY()},a);a.base=Math.round(a.base*10)/10;if(a.base<1){toast('Pouco pra contar. Faz mais um pouco!');return null}
+function ptStop(quiet){const f=S.ptFor;if(!f)return;if(S.plq&&f.pl&&S.plq.id===f.pl)S.plq=f.prev||null;else if(!S.plq&&f.prev)S.plq=f.prev;S.ptFor=null;save(true);ptBar();try{renderPlays()}catch(e){}if(!quiet)snack('Treino com '+f.nick+' encerrado.')}
+function ptCommit(a){const f=S.ptFor;a=Object.assign({id:Date.now(),t:Date.now(),day:TODAY()},a);a.base=Math.round(a.base*10)/10;if(a.base<1){snack('Pouco pra contar. Faz mais um pouco!');return null}
   const keep=['type','label','base','min','kcal','reps','km','plan','done','info'],o={};keep.forEach(k=>{if(a[k]!=null)o[k]=a[k]});
   const c=S.coach;c.sent=(c.sent||[]).concat({id:a.id,to:f.uid,t:a.t,a:o}).slice(-150);save(true);
-  pushSave(true).then(()=>pushTo(f.uid,'ptlog')).catch(()=>toast('Sem internet: envia quando voltar.'));
+  pushSave(true).then(()=>pushTo(f.uid,'ptlog')).catch(()=>snack('Sem internet: envia quando voltar.'));
   let h=`<div class="pmh w"><span>ENVIADO PRO PERFIL DE ${esc(f.nick.toUpperCase())}</span></div><h3 style="font-size:20px;margin-top:10px">${esc(a.label)}</h3>
    <div class="lstat"><div><b>${a.kcal?fmt(a.kcal):'--'}</b><span>kcal</span></div><div><b>${a.min?clk(a.min*60000):'--'}</b><span>tempo</span></div><div><b>${a.km?dec(a.km,2):a.reps?fmt(a.reps):a.done||'--'}</b><span>${a.km?'km':a.reps?'reps':'séries'}</span></div></div><p class="sm">Ele recebe notificação e o XP entra no perfil dele.</p>`;
   h+=playAfter(a);if(f.pl&&!S.plq){S.ptFor.pl=null;h+='<p class="sm" style="color:var(--gr);font-weight:800">Treino do aluno completo! 🔥</p>';setTimeout(()=>ptStop(true),50)}
@@ -4630,13 +4630,13 @@ async function coachTag(uid){const el=$('pvCoach');if(!el)return;el.innerHTML=''
   if(!$('pvCoach'))return;const me=S.sb&&S.sb.uid,mine=S.coach&&W.myCoach&&W.myCoach.id===S.coach.id,can=S.coach&&uid!==me&&!W.coach&&!mine;
   $('pvCoach').innerHTML=(can?`<button class="ptinvb" id="pvPtInv">${(S.coach.invites||[]).includes(uid)?'✓ Convite enviado · mandar de novo':'+ Convidar pro meu time de personal'}</button>`:'')+(W.coach?`<span class="ptchip" style="--pc:${W.coach.cor}">PERSONAL TRAINER · ${W.coach.n} ${W.coach.n===1?'aluno':'alunos'}</span>`:'')+(W.myCoach?`<span class="ptchip" style="--pc:${W.myCoach.cor}">Personal: ${esc(W.myCoach.nome)}</span>`:'');
   if($('pvPtInv'))$('pvPtInv').onclick=async()=>{const c=S.coach;c.invites=[...new Set((c.invites||[]).filter(x=>x!==uid).concat(uid))].slice(-300);save(true);$('pvPtInv').textContent='Enviando…';
-    try{await pushSave(true);pushTo(uid,'ptinv');$('pvPtInv').textContent='✓ Convite enviado';toast('Convite enviado. Quando aceitar, entra no seu time.')}catch(e){$('pvPtInv').textContent='Sem internet. Tenta de novo.'}}}catch(e){}}
+    try{await pushSave(true);pushTo(uid,'ptinv');$('pvPtInv').textContent='✓ Convite enviado';snack('Convite enviado. Quando aceitar, entra no seu time.')}catch(e){$('pvPtInv').textContent='Sem internet. Tenta de novo.'}}}catch(e){}}
 document.addEventListener('click',e=>{const pl=e.target.closest&&e.target.closest('#coachView [data-pl2]');if(pl){showPlayerId(pl.dataset.pl2);return}const t=e.target.closest&&e.target.closest('[data-ptpanel],[data-ptme],[data-ptnew],[data-ptp]');if(!t)return;
   if(t.dataset.ptpanel||t.dataset.ptme){if(t.closest('#sheet'))closeSheet();go('coach')}else if(t.dataset.ptnew)coachCreate();else if(t.dataset.ptp!=null){closeSheet();setTimeout(()=>playSheet('pt:'+t.dataset.ptp),60)}});
 /* sair da conta direto pelo Perfil */
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#pOut')))return;if(!S.sb)return gateAuth();
   sheet('<h2>Sair da conta?</h2><p class="sm">Seu progresso fica salvo na nuvem. É só entrar de novo com o mesmo login.</p><button class="btn red" id="pOut2">Sair</button><button class="btn g" data-close>Cancelar</button>');
-  $('pOut2').onclick=async()=>{closeSheet();toast('Saindo…');const lim=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);try{await lim(syncNow(),4000)}catch(e){}try{await lim(pushOff(),2000)}catch(e){}wipeLocal(false);LB.rows=null;CO.own=null;render();go('home');gateAuth()}});
+  $('pOut2').onclick=async()=>{closeSheet();snack('Saindo…');const lim=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);try{await lim(syncNow(),4000)}catch(e){}try{await lim(pushOff(),2000)}catch(e){}wipeLocal(false);LB.rows=null;CO.own=null;render();go('home');gateAuth()}});
 /* admin: tornar alguém personal */
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#admPtGo');if(!b)return;b.disabled=true;b.textContent='Liberando…';
   try{await admApi({action:'mkcoach',uid:b.dataset.uid});b.textContent='✓ Liberado. Aparece quando ele abrir o app.'}catch(e){b.disabled=false;b.textContent='Não deu: '+(e.message||'erro')}});
@@ -4654,8 +4654,8 @@ setInterval(()=>{if(S.sb&&S.onb&&S.ptInv&&!S.coach&&!S.ptInvSeen&&!CO.invT){CO.i
 async function ptInvite(){sheet('<h2>Gerando convite…</h2>');let j;try{j=await admApi({action:'ptinv'})}catch(e){return sheet('<h2>Não deu</h2><p class="sm">'+admErr(e)+'</p><button class="btn" data-close>Ok</button>')}
   const u=location.origin+'/?pi='+j.code;sheet(`<div style="text-align:left"><h2 style="margin:4px 0 6px">Convite de personal</h2><p class="sm" style="margin:0 0 10px">Manda esse link só pro personal. Vale pra uma conta: quem abrir primeiro e criar o painel fica com ele.</p><div class="ptlink">${esc(u.replace(/^https?:\/\//,''))}</div>
    <button class="btn" id="piSh">Mandar link</button><button class="btn g" id="piCp">Copiar</button><button class="btn g" data-close>Fechar</button></div>`);
-  $('piSh').onclick=()=>{const t='Seu acesso de personal trainer no FaceFit: '+u;if(navigator.share)navigator.share({title:'FaceFit',text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(e){}toast('Link copiado!')}};
-  $('piCp').onclick=()=>{try{navigator.clipboard.writeText(u);toast('Link copiado!')}catch(e){toast(u)}}}
+  $('piSh').onclick=()=>{const t='Seu acesso de personal trainer no FaceFit: '+u;if(navigator.share)navigator.share({title:'FaceFit',text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(e){}snack('Link copiado!')}};
+  $('piCp').onclick=()=>{try{navigator.clipboard.writeText(u);snack('Link copiado!')}catch(e){snack(u)}}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#admPt'))ptInvite()});
 setTimeout(()=>coachCfg(),1400);setInterval(()=>{if(!document.hidden&&(S.myCoach||S.coach)){coachLoad(false);if(S.coach)coachOwn(false)}},90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.myCoach)coachLoad(false)});
 /* link de aluno (?p=) só pergunta depois do cadastro terminado */
