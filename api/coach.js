@@ -54,8 +54,10 @@ const int = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v || 0)));
 const num = (v, a, b, d) => { const x = Math.max(a, Math.min(b, +v || 0)); const m = Math.pow(10, d || 0); return Math.round(x * m) / m; };
 function cleanStep(x) {
   if (!Array.isArray(x)) return null;
-  if (x[0] === 'gym') { const n = txt(x[1], 40); if (!n) return null; const s = ['gym', n, int(x[2], 1, 10), int(x[3], 1, 100)]; if (+x[4] > 0) s.push(Math.min(500, Math.round(+x[4] * 10) / 10)); return s; }
-  if (x[0] === 'cal') return ['cal', int(x[1], 0, 200), int(x[2], 1, 10), int(x[3], 1, 600)];
+  // x[5] = {s:[[kg,reps],...], r: descanso em s, n: nota} (cada série com seu peso)
+  const ex = o => { if (!o || typeof o !== 'object' || !Array.isArray(o.s) || !o.s.length) return null; const r = { s: o.s.slice(0, 10).map(v => [num(Array.isArray(v) ? v[0] : 0, 0, 500, 1), int(Array.isArray(v) ? v[1] : 1, 1, 600)]), r: int(o.r || 60, 15, 600) }; if (o.n) r.n = txtL(o.n, 140).replace(/\n/g, ' '); return r; };
+  if (x[0] === 'gym') { const n = txt(x[1], 40); if (!n) return null; const s = ['gym', n, int(x[2], 1, 10), int(x[3], 1, 100)]; const e = ex(x[5]); if (+x[4] > 0 || e) s.push(+x[4] > 0 ? Math.min(500, Math.round(+x[4] * 10) / 10) : 0); if (e) { s[2] = e.s.length; s[3] = e.s[0][1]; s.push(e); } return s; }
+  if (x[0] === 'cal') { const s = ['cal', int(x[1], 0, 200), int(x[2], 1, 10), int(x[3], 1, 600)]; const e = ex(x[5]); if (e) { s[2] = e.s.length; s[3] = e.s[0][1]; s.push(0, e); } return s; }
   if (x[0] === 'run' || x[0] === 'tm') return [x[0]];
   return null;
 }

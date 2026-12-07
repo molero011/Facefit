@@ -19,7 +19,15 @@ async function db(path, opt = {}) {
   return t ? JSON.parse(t) : null;
 }
 
+// cache de quem é admin por token (evita 2 idas ao Supabase em cada clique do painel)
+const ADMC = new Map();
 async function whoIsAdmin(auth) {
+  const c = ADMC.get(auth); if (c && Date.now() - c.t < 300000) return c.id;
+  const id = await whoIsAdmin0(auth);
+  if (ADMC.size > 200) ADMC.clear(); ADMC.set(auth, { id, t: Date.now() });
+  return id;
+}
+async function whoIsAdmin0(auth) {
   const ur = await fetch(SB + '/auth/v1/user', { headers: { apikey: ANON, Authorization: auth } });
   if (!ur.ok) return null;
   const u = await ur.json();
