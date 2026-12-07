@@ -4074,18 +4074,18 @@ async function dayRecap(){try{const td=TODAY(),A=S.acts.filter(a=>a.day===td),T=
   g.fillStyle='#000';g.fillRect(0,0,W,H);
   const fw=t('Face',M,140,56,IN,800);t('Fit',M+fw,140,56,OR,800);t(new Date().toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'}),W-M,140,36,MU,600,'right');
   let rk=LB.srank||null;if(S.sb&&navigator.onLine){try{await Promise.race([(async()=>{try{await pushProfile()}catch(e){}const rr=await sb('/rest/v1/profiles?select=id&season=eq.'+seasonId()+'&order=season_xp.desc&limit=500');const k=rr.findIndex(r=>r.id===S.sb.uid);if(k>=0){rk=k+1;LB.srank=rk}})(),new Promise(r=>setTimeout(r,3000))])}catch(e){}}
-  let y=250;const nw=t('@'+(S.name||'jogador')+(T.placed?' · Nível '+T.l:''),M,y,40,MU,600,'left',F,rk?iw-330:iw);if(rk)t('#'+rk+' no ranking',W-M,y,40,OR,700,'right');
+  let y=250;const nw=t('@'+(S.name||'jogador'),M,y,40,MU,600,'left',F,rk?iw-330:iw);if(rk)t('#'+rk+' no ranking',W-M,y,40,OR,700,'right');
   const pts=T.placed&&T.delta>0?Math.round(T.delta):0,xp=Math.round(A.reduce((s,a)=>s+(a.xp||0),0)),hv='+'+fmt(pts||xp),hl=pts?'pontos':'XP';
   const hw=t(hv,M,y+220,230,OR,700,'left',N,iw-300);t(hl,M+hw+24,y+220,84,IN,700,'left',N);t('ganhos hoje',M,y+282,36,MU,600);
   y+=320;
-  if(T.placed){box(M,y,iw,120,30,BX);t('Nível '+T.l,M+36,y+52,32,MU,600);t(T.l>=MAXL?'Nível máximo':Math.round((T.frac||0)*100)+'% pro '+(T.l+1),W-M-36,y+52,32,MU,600,'right');bar(M+36,y+78,iw-72,T.frac,OR);y+=140}
+  
   const Gy=A.filter(a=>a.type==='gym'||a.type==='cal'),sets=Gy.reduce((s,a)=>s+(a.done||0),0),reps=Gy.reduce((s,a)=>s+(a.reps||0),0),vol=A.filter(a=>a.type==='gym').reduce((s,a)=>s+(a.vol||0),0),km=sumK(A),
     mins=Math.round(A.reduce((s,a)=>s+(a.min||0),0)),kc=Math.round(A.reduce((s,a)=>s+(a.kcal||0),0));
   const tl=[];if(sets)tl.push(['Séries / reps',sets+' / '+fmt(reps)]);else if(km>0)tl.push(['Corrida',dec(km,2)+' km']);else tl.push(['Treinos',String(A.length)]);
   tl.push(kc?['Calorias',fmt(kc)+' kcal']:['Exercícios',String(A.length)]);
   const tw=(iw-24)/2;tl.forEach((x,k)=>{const tx=M+k*(tw+24);box(tx,y,tw,160,30,BX);t(x[0],tx+30,y+52,30,MU,600);t(x[1],tx+30,y+130,68,IN,700,'left',N,tw-60)});y+=180;
   const wa=(S.water&&S.water[td])||0,C=calcBody(),goal=C?C.agua:0;
-  if(wa>0){box(M,y,iw,130,30,BX);t('💧 Água',M+36,y+56,32,MU,600);t(dec(wa/1000)+(goal?' / '+dec(goal/1000)+' L':' L'),W-M-36,y+62,58,IN,700,'right',N);if(goal)bar(M+36,y+90,iw-72,wa/goal,'#4aa8ff');y+=150}
+  if(wa>0){const hit=goal&&wa>=goal;box(M,y,iw,hit?130:110,30,BX);t('💧 Água',M+36,y+66,32,MU,600);t(dec(wa/1000)+' L'+(hit?' · meta batida ✓':' até agora'),W-M-36,y+70,hit?50:58,hit?'#4aa8ff':IN,700,'right',N,iw-260);if(hit)bar(M+36,y+94,iw-72,1,'#4aa8ff');y+=hit?150:130}
   const L=A.slice().sort((a,b)=>a.t-b.t),rowTxt=a=>{if(a.type==='run'||a.type==='tm')return(a.type==='tm'?'Esteira':'Corrida')+' · '+dec(a.km||0,2)+' km';const n=a.done||a.sets||0,r=n&&a.reps?Math.round(a.reps/n):0;return (n?n+'×'+(r||'?'):'')+(a.pr?' · recorde':'')},
     nm=a=>(a.type==='run'?'Corrida':a.type==='tm'?'Esteira':String(a.label||'').replace(/ \(.*\)/,'').replace(/ \/.*/,''));
   if(L.length){const maxR=L.length>4?3:4,rows=L.slice(0,maxR),extra=L.length-rows.length,hh=96+rows.length*62+62;box(M,y,iw,hh,30,BX);const grp=[...new Set(L.map(a=>a.type==='gym'?((GYMX.find(x=>x[0]===a.label)||[])[1]||'Academia'):a.type==='cal'?'Peso do corpo':'Cardio'))].join(' + ');t(grp.toUpperCase(),M+36,y+58,44,OR,700,'left',N,iw-72);let ry=y+70;
