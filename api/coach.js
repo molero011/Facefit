@@ -229,8 +229,8 @@ async function alunoDetail(uid) {
     if (L.length) food[d] = L.slice(0, 40).map(x => ({ n: txt(x && x.n, 40), q: txt(x && x.q, 40), k: int(x && x.k, 0, 5000), p: int(x && x.p, 0, 400), m: txt(x && x.m, 12) }));
     if (r.w && +r.w[d]) water[d] = int(r.w[d], 0, 15000);
   }
-  const since = days[days.length - 1];
-  const acts = (Array.isArray(r.a) ? r.a : []).filter(a => a && typeof a.day === 'string' && a.day >= since).slice(-80).map(a => ({
+  const since = brDay(Date.now() - 35 * 864e5);
+  const acts = (Array.isArray(r.a) ? r.a : []).filter(a => a && typeof a.day === 'string' && a.day >= since).slice(-200).map(a => ({
     day: a.day, t: +a.t || 0, type: TYPES.includes(a.type) ? a.type : 'gym', label: txt(a.label, 40), min: num(a.min, 0, 600, 1), kcal: int(a.kcal, 0, 5000),
     reps: int(a.reps, 0, 5000), km: num(a.km, 0, 100, 2), xp: int(a.xp, 0, 5000), info: txt(a.info, 80), pt: a.pt ? 1 : 0 }));
   const b = r.b && typeof r.b === 'object' ? { w: num(r.b.w, 0, 400, 1), h: int(r.b.h, 0, 260), age: int(r.b.age, 0, 120), sex: r.b.sex === 'f' ? 'f' : 'm', goal: txt(r.b.goal, 12) } : null;
