@@ -63,6 +63,7 @@ module.exports = async (req, res) => {
     const u = await fetch(SB + '/rest/v1/rpc/use_ai', { method: 'POST', headers: { apikey: ANON, Authorization: auth, 'content-type': 'application/json' }, body: '{}' });
     if (!u.ok) return res.status(401).json({ error: 'login' });
     const n = await u.json();
+    req.__n = n;
     let prem = false;
     const svc = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
     if (svc) {
@@ -70,6 +71,7 @@ module.exports = async (req, res) => {
         const ur = await fetch(SB + '/auth/v1/user', { headers: { apikey: ANON, Authorization: auth } });
         const uu = ur.ok ? await ur.json() : null;
         if (uu && uu.id) {
+          req.__uid = uu.id;
           const pr = await fetch(SB + '/rest/v1/profiles?select=premium_until&id=eq.' + uu.id, { headers: Object.assign({ apikey: svc }, svc.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + svc }) });
           const pp = pr.ok ? (await pr.json())[0] : null;
           prem = !!(pp && pp.premium_until && new Date(pp.premium_until) > new Date());
@@ -79,6 +81,20 @@ module.exports = async (req, res) => {
     req.__prem = prem;
     if (n > (prem ? PREM_DAILY : FREE_DAILY)) return res.status(429).json({ error: prem ? 'limit' : 'free', free: FREE_DAILY });
   } catch (e) { return res.status(500).json({ error: 'fail', detail: 'uso: ' + e.message }); }
+  // daqui pra frente, se der erro, devolve a leitura do dia (erro do servidor não conta como uso)
+  {
+    const svc = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+    const st0 = res.status.bind(res);
+    let back = false;
+    const refund = async () => {
+      if (back || !svc || !req.__uid || !(req.__n > 0)) return; back = true;
+      try {
+        const day = new Date().toISOString().slice(0, 10);
+        await fetch(SB + '/rest/v1/ai_usage?user_id=eq.' + req.__uid + '&day=eq.' + day + '&n=eq.' + req.__n, { method: 'PATCH', headers: Object.assign({ apikey: svc, 'content-type': 'application/json', Prefer: 'return=minimal' }, svc.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + svc }), body: JSON.stringify({ n: req.__n - 1 }) });
+      } catch (e) {}
+    };
+    res.status = code => { const r = st0(code); if (code >= 400) { const j0 = r.json.bind(r); r.json = async b => { await refund(); return j0(b); }; } return r; };
+  }
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const { mode, text, lang } = body || {};
