@@ -3128,8 +3128,8 @@ function annShow(){try{S.ann=S.ann||{};const a=S.ann[ANN.id]||0;if(a>=3||a===-1|
   let y0=null;el.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});el.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0<-25){y0=null;clearTimeout(t);bye()}},{passive:true})}catch(e){}}
 setTimeout(annShow,2500);
 /* ===== NOTAS DA ATUALIZAÇÃO (estilo patch do CS) ===== */
-const PN={id:'2026-12-05b',v:'05/12/2026 · 2',sec:[['TREINO',['Animações revisadas: postura, juntas e amplitude corrigidas em todos os exercícios.','Todos os bonequinhos agora se mexem, inclusive no treino da semana e nos Treinos prontos.']],['DIETA',['Mais frutas na lista de alimentos.']],['DIVERSOS',['Animações claras no modo claro.','Correções gerais.']]]};
-function pnSheet(){sheet(`<div class="pnw"><div class="pnh"><span>Notas da atualização</span><b>${PN.v}</b></div>${PN.sec.map(([t,L])=>`<div class="pns"><div class="pnt">[ ${t} ]</div><ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}<button class="btn" data-close>Bora</button></div>`)}
+const PN={id:'2026-12-07c',v:'07/12/2026',sec:[['NOVIDADES',['Resumo do dia pro story na Home.','Ajustar, pausar e retomar exercício.','Foto de rótulo e cardápio na dieta.','Correções no treino em andamento.']]]};
+function pnSheet(){sheet(`<div class="pnw"><div class="pnh"><span>Notas da atualização</span><b>${PN.v}</b></div>${PN.sec.map(([t,L])=>`<div class="pns"><div class="pnt">[ ${t} ]</div><ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}<button class="btn" data-close>Entendi</button></div>`)}
 function pnAuto(){try{if(!S.onb||S.pnSeen===PN.id)return;if(!S.pnSeen&&!S.acts.length&&!(S.food&&Object.keys(S.food).length)){S.pnSeen=PN.id;save(true);return}
   if($('mod').classList.contains('on')||document.querySelector('.stt.on,.intro.on,#gate.on,#onb.on,.annb'))return setTimeout(pnAuto,4000);S.pnSeen=PN.id;save(true);pnSheet()}catch(e){}}
 setTimeout(pnAuto,2600);
@@ -4076,15 +4076,8 @@ function renderXtra(){const aw=awayHTML();['awayHome','awayPlay'].forEach(k=>{co
     h.innerHTML=A.length?`<button class="card rdh" data-rdia="1"><span class="rdi">📸</span><div style="flex:1;min-width:0;text-align:left"><b>Resumo do dia</b><span>${A.length} ${A.length===1?'treino':'treinos'} hoje · +${fmt(pts||xp)} ${pts?'pontos':'XP'}</span></div><span class="rdgo">Gerar</span></button>`
       :`<div class="card rdh off"><span class="rdi">📸</span><div style="flex:1;min-width:0;text-align:left"><b>Resumo do dia</b><span>Treina hoje e gera o card pra postar no story.</span></div></div>`}}
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-awr]');if(r){e.preventDefault();resumeLive();return}const d=e.target.closest&&e.target.closest('[data-aws]');if(d){e.preventDefault();awaySheet()}});
-/* patch notes: aparece uma vez, fecha no "Entendi" */
-const PNOTE={v:'2026-12-07b',t:'Novidades',it:[['📸','Resumo do dia pro story na Home'],['⏸','Ajustar, pausar e retomar exercício'],['📷','Foto de rótulo e cardápio na dieta'],['🛠️','Correções no treino em andamento']]};
-function patchNotes(){let seen=false;try{seen=localStorage.getItem('ff_pn')===PNOTE.v}catch(e){}
-  try{const n0=(S.notifs||[]).length;S.notifs=(S.notifs||[]).filter(n=>n.title!=='Patch novo: resumo do dia');if(S.notifs.length!==n0){save(true);try{bellDraw()}catch(e){}}}catch(e){}
-  if(seen||S.pnSeen===PNOTE.v||!S.name){S.pnSeen=PNOTE.v;try{localStorage.setItem('ff_pn',PNOTE.v)}catch(e){}return}
-  if($('mod').classList.contains('on')||$('live').classList.contains('on')){setTimeout(patchNotes,4000);return}
-  sheet(`<div style="text-align:left"><h2 style="margin:4px 0 10px">${PNOTE.t}</h2>${PNOTE.it.map(x=>`<div class="pnr"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}<button class="btn" id="pnOk" style="margin-top:14px">Entendi</button></div>`);
-  $('pnOk').onclick=()=>{S.pnSeen=PNOTE.v;try{localStorage.setItem('ff_pn',PNOTE.v)}catch(e){}save(true);closeSheet()}}
-setTimeout(patchNotes,3000);
+/* limpa o aviso antigo do sininho (patch de 07/12) */
+setTimeout(()=>{try{const n0=(S.notifs||[]).length;S.notifs=(S.notifs||[]).filter(n=>n.title!=='Patch novo: resumo do dia');if(S.notifs.length!==n0){save(true);try{bellDraw()}catch(e){}}}catch(e){}},2000);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rdia]');if(b){e.preventDefault();dayRecap()}});
 async function dayRecap(){try{const td=TODAY(),A=S.acts.filter(a=>a.day===td),T=st(),W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   try{await Promise.all([document.fonts.load('700 120px "Barlow Condensed"'),document.fonts.load('600 40px "Barlow Condensed"')])}catch(e){}
