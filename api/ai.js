@@ -5,8 +5,11 @@ const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const FREE_DAILY = +(process.env.FREE_AI_DAILY || 1); // grátis: leituras de IA por dia
 const PREM_DAILY = 60; // Premium: "ilimitado" com trava anti-abuso
 const PROMPTS = {
-  food: `Você é nutricionista esportivo brasileiro. Analise a foto do prato e/ou a descrição do usuário.
+  food: `Você é nutricionista esportivo brasileiro. Analise as fotos e/ou a descrição do usuário.
+As fotos podem ser: o prato, a embalagem, o rótulo ou a tabela nutricional, ou o cardápio do restaurante.
 Identifique cada alimento e estime a porção em gramas (porções caseiras brasileiras), as calorias e a proteína.
+Se houver tabela nutricional, use os valores dela (calcule pela porção da tabela e pela quantidade que a pessoa comeu; se não souber, use 1 porção da tabela).
+Se houver cardápio, use os itens que o usuário disse que pediu, ou os que aparecem no prato; use as gramas do cardápio se tiver.
 Se o usuário informar gramas ou quantidades na descrição, use esses valores.
 Responda SOMENTE com JSON válido, sem texto fora dele, no formato:
 {"itens":[{"nome":"Arroz branco","gramas":150,"kcal":190,"prot":4}],"obs":"frase curta opcional"}
@@ -78,16 +81,19 @@ module.exports = async (req, res) => {
   } catch (e) { return res.status(500).json({ error: 'fail', detail: 'uso: ' + e.message }); }
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-  const { mode, image, text, lang } = body || {};
+  const { mode, text, lang } = body || {};
+  let images = Array.isArray(body && body.images) ? body.images.filter(x => typeof x === 'string').slice(0, 4) : [];
+  if (!images.length && body && body.image) images = [body.image];
+  const image = images[0];
   const LANGNOTE = lang === 'en' ? '\n\nIMPORTANT: write every "nome" and "obs" in natural American English (e.g. "White rice", "Grilled chicken breast"). Use typical US portions when there is no other reference. Keep the JSON keys exactly as shown.' : '';
   if (!PROMPTS[mode]) return res.status(400).json({ error: 'mode' });
   if ((mode === 'nutri' || mode === 'plan' || mode === 'planmeal') && !req.__prem) return res.status(402).json({ error: 'premium' });
   if (!image && !text) return res.status(400).json({ error: 'empty' });
-  if (image && image.length > 3_000_000) return res.status(413).json({ error: 'big' });
+  if (images.reduce((t, x) => t + x.length, 0) > 4_000_000) return res.status(413).json({ error: 'big' });
 
   const content = [];
-  if (image) {
-    const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(image);
+  for (const im of images) {
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(im);
     if (!m) return res.status(400).json({ error: 'image' });
     content.push({ type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } });
   }
@@ -100,7 +106,7 @@ module.exports = async (req, res) => {
   if (gkey) {
     // Google Gemini: tenta o modelo configurado e, se falhar, modelos reserva
     const parts = [];
-    if (image) { const m = /^data:(image\/\w+);base64,(.+)$/.exec(image); parts.push({ inline_data: { mime_type: m[1], data: m[2] } }); }
+    for (const im of images) { const m = /^data:(image\/\w+);base64,(.+)$/.exec(im); if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } }); }
     parts.push({ text: prompt });
     const models = [...new Set([process.env.GEMINI_MODEL, 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'].filter(Boolean))];
     for (const model of models) {
