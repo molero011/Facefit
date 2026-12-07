@@ -94,6 +94,16 @@ module.exports = async (req, res) => {
       payload = type === 'party'
         ? { title: 'Convite de party 🎮', body: nick + ' te chamou pra treinar junto. Rating e XP divididos!', tag: 'party-' + u.id, url: '/#play' }
         : { title: nick + ' começou o treino 🔥', body: ((pt.plan && pt.plan.label) || 'Treino da party') + '. Entra e começa junto!', tag: 'party-' + u.id, url: '/#play' };
+    } else if (type === 'coach' || type === 'ptlog' || type === 'ptjoin') {
+      // personal ↔ aluno: confere no backup que um é mesmo personal do outro
+      const coachUid = type === 'ptjoin' ? to : u.id, studUid = type === 'ptjoin' ? u.id : to;
+      const c = (await db('/rest/v1/saves?select=cid:data->coach->>id,cn:data->coach->>nome&user_id=eq.' + coachUid, svc))[0];
+      const s = (await db('/rest/v1/saves?select=mc:data->>myCoach&user_id=eq.' + studUid, svc))[0];
+      if (!c || !c.cid || !s || s.mc !== c.cid) return res.status(200).json({ sent: 0 });
+      const cn = String(c.cn || 'Seu personal').slice(0, 30);
+      payload = type === 'coach' ? { title: cn + ' atualizou seu treino 📋', body: 'Tem treino, meta ou dieta nova do seu personal. Toca pra ver.', tag: 'coach-' + u.id, url: '/#coach' }
+        : type === 'ptlog' ? { title: 'Treino registrado pelo seu personal ✅', body: cn + ' marcou seu treino. Já tá no seu perfil.', tag: 'ptlog-' + u.id, url: '/#coach' }
+        : { title: 'Aluno novo 🎉', body: nick + ' entrou no seu time de alunos.', tag: 'ptjoin-' + u.id, url: '/#coach' };
     } else return res.status(400).json({ error: 'type' });
     const subs = await db('/rest/v1/push_subs?select=endpoint,p256dh,auth&user_id=eq.' + to, svc);
     let sent = 0;
@@ -109,3 +119,5 @@ module.exports = async (req, res) => {
     return res.status(500).json({ error: 'geral' });
   }
 };
+
+module.exports.helpers = { vapid, sendPush, db };

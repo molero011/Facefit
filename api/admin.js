@@ -53,6 +53,12 @@ module.exports = async (req, res) => {
   if (!svcKey()) return res.status(503).json({ error: 'nokey' });
 
   try {
+    if (b.action === 'ptinv') {
+      // convite pra virar personal trainer: código assinado (sem tabela). Cada convite vale pra 1 personal.
+      const r = require('crypto').randomBytes(6).toString('hex');
+      const sig = require('crypto').createHmac('sha256', svcKey()).update('ptinv:' + r).digest('hex').slice(0, 12);
+      return res.status(200).json({ code: r + '-' + sig });
+    }
     if (b.action === 'search') {
       const q = String(b.q || '').trim().replace(/[%*,()]/g, '').slice(0, 30);
       if (!q) return res.status(200).json({ users: [] });

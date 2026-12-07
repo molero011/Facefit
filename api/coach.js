@@ -1,0 +1,266 @@
+// FaceFit: painel do personal trainer.
+// Nada de tabela nova: tudo fica no backup (saves.data) de cada um.
+//   personal: saves.data.coach = {id, nome, cref, cor, t, plans, blocked, alunos:{uid:{metas, agenda, dieta, nota}}, sent:[treinos registrados pelo personal]}
+//   aluno:    saves.data.myCoach = 'pt-xxxxxx'
+// GET /api/coach?list=1              → personais (uid, id, nome) pra marcar "PERSONAL" no app
+// GET /api/coach?who=UID             → se a pessoa é personal e/ou quem é o personal dela (pro perfil)
+// GET /api/coach?id=pt-xxxxxx        → dados públicos + ranking dos alunos
+//        com login do aluno: + treinos, metas, agenda, dieta e treinos registrados pelo personal
+//        com login do dono:  + painel (alunos com último treino, treinos com/sem personal, metas)
+// GET /api/coach?id=pt-xxxxxx&aluno=UID (só o dono) → como o aluno está comendo e treinando
+// GET /api/coach?inv=CODIGO         → convite de personal válido / já usado
+// GET /api/coach?cron=1              → lembrete diário "hoje tem treino" (Vercel Cron)
+const crypto = require('crypto');
+const SB = 'https://bdszxaogniwbfeotkqmh.supabase.co';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJkc3p4YW9nbml3YmZlb3RrcW1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzE4MTQsImV4cCI6MjExMTg0NzgxNH0.JblDy3LoGkqzETRbg3ztEtz93V71lz4tZCQ1B6_RJvw';
+
+const svcKey = () => process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || '';
+const SBU = () => process.env.FF_SB_URL || SB; // só pra teste local
+async function db(path) {
+  const k = svcKey();
+  const r = await fetch(SBU() + path, { headers: Object.assign({ apikey: k }, k.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + k }) });
+  if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 160));
+  return r.json();
+}
+async function dbAll(path) {
+  const out = [];
+  for (let off = 0; off < 100000; off += 1000) {
+    const rows = await db(path + '&order=user_id&limit=1000&offset=' + off);
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
+async function whoAmI(auth) {
+  if (!auth || !/^Bearer /.test(auth)) return null;
+  try {
+    const r = await fetch(SBU() + '/auth/v1/user', { headers: { apikey: ANON, Authorization: auth } });
+    if (!r.ok) return null;
+    const u = await r.json();
+    return u && u.id ? u.id : null;
+  } catch (e) { return null; }
+}
+const brNow = () => new Date(Date.now() - 3 * 3600e3);
+const brDay = t => { const d = new Date((t || Date.now()) - 3 * 3600e3); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); };
+const seasonId = () => { const d = brNow(); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+const plausible = p => (+p.season_xp || 0) <= brNow().getUTCDate() * 1500 + 2000;
+const PID = /^pt-[a-z0-9]{6}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const COLORS = ['#ff5500', '#7c3aed', '#0ea5e9', '#22c55e', '#eab308', '#ec4899', '#ef4444', '#14b8a6'];
+const txt = (s, n) => String(s || '').replace(/[^\p{L}\p{N} ._/()+,-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, n);
+const txtL = (s, n) => String(s || '').replace(/[<>\u0000-\u0009\u000b-\u001f]/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
+const int = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v || 0)));
+const num = (v, a, b, d) => { const x = Math.max(a, Math.min(b, +v || 0)); const m = Math.pow(10, d || 0); return Math.round(x * m) / m; };
+function cleanStep(x) {
+  if (!Array.isArray(x)) return null;
+  if (x[0] === 'gym') { const n = txt(x[1], 40); if (!n) return null; const s = ['gym', n, int(x[2], 1, 10), int(x[3], 1, 100)]; if (+x[4] > 0) s.push(Math.min(500, Math.round(+x[4] * 10) / 10)); return s; }
+  if (x[0] === 'cal') return ['cal', int(x[1], 0, 200), int(x[2], 1, 10), int(x[3], 1, 600)];
+  if (x[0] === 'run' || x[0] === 'tm') return [x[0]];
+  return null;
+}
+function cleanPlan(p) {
+  if (!p || typeof p !== 'object') return null;
+  const id = String(p.id || ''); if (!/^p[a-z0-9]{6}$/.test(id)) return null;
+  const st = (Array.isArray(p.st) ? p.st : []).slice(0, 30).map(cleanStep).filter(Boolean);
+  if (!st.length) return null;
+  const bi = (Array.isArray(p.bi) ? p.bi : []).map(i => int(i, 0, 29)).filter(i => i < st.length - 1);
+  const to = p.to === 'all' || !Array.isArray(p.to) ? 'all' : p.to.filter(u => UUID.test(String(u))).slice(0, 500);
+  return { id, n: txt(p.n, 30) || 'Treino', d: txt(p.d, 60), c: COLORS.includes(p.c) ? p.c : '#ff5500', st, bi: [...new Set(bi)], to, t: +p.t || 0 };
+}
+// metas, agenda e dieta que o personal definiu pra um aluno
+function cleanAluno(a) {
+  if (!a || typeof a !== 'object') return null;
+  const o = {};
+  if (+a.k) o.k = int(a.k, 1200, 5000);
+  if (+a.p) o.p = int(a.p, 30, 400);
+  if (+a.a) o.a = int(a.a, 1000, 6000);
+  if (+a.tm) o.tm = int(a.tm, 5, 1500);
+  if (+a.tr) o.tr = int(a.tr, 1, 7);
+  if (a.ag && Array.isArray(a.ag.d) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(a.ag.h || ''))) {
+    const d = [...new Set(a.ag.d.map(x => int(x, 0, 6)))].sort();
+    if (d.length) o.ag = { d, h: a.ag.h, l: txt(a.ag.l, 40) };
+  }
+  if (Array.isArray(a.dieta)) { const d = a.dieta.slice(0, 8).map(m => m && ({ m: txt(m.m, 24), t: txtL(m.t, 300) })).filter(m => m && m.m && m.t); if (d.length) o.dieta = d; }
+  if (a.nota) o.nota = txtL(a.nota, 300);
+  o.t = +a.t || 0;
+  return o;
+}
+const TYPES = ['gym', 'cal', 'run', 'tm'];
+// treino que o personal registrou no celular dele pro aluno
+function cleanSent(e) {
+  if (!e || typeof e !== 'object' || !UUID.test(String(e.to || '')) || !e.a || !TYPES.includes(e.a.type)) return null;
+  const a = e.a, t = +e.t || 0; if (!t || t > Date.now() + 600e3) return null;
+  const o = { type: a.type, label: txt(a.label, 40) || 'Treino', base: num(a.base, 1, 250, 1), min: num(a.min, 0, 180, 2), kcal: int(a.kcal, 0, 2000), info: txt(a.info, 80) };
+  if (+a.reps) o.reps = int(a.reps, 0, 3000);
+  if (+a.km) o.km = num(a.km, 0, 60, 2);
+  if (+a.plan) { o.plan = int(a.plan, 1, 10); o.done = int(a.done, 0, 10); }
+  return { id: int(e.id, 1, 9e15), to: e.to, t, day: brDay(t), a: o };
+}
+
+// só vira personal quem recebeu convite do Felipe ou do Wenzel (código assinado no painel admin)
+const INV = /^[0-9a-f]{12}-[0-9a-f]{12}$/;
+function invOk(code) {
+  code = String(code || ''); if (!INV.test(code)) return false;
+  const [r, sig] = code.split('-');
+  const want = crypto.createHmac('sha256', svcKey()).update('ptinv:' + r).digest('hex').slice(0, 12);
+  return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want));
+}
+let cache = { t: 0, data: null };
+function parseCoach(owner, c) {
+  const id = String(c.id || ''), nome = txt(c.nome, 30);
+  if (!PID.test(id) || nome.length < 2) return null;
+  const inv = String(c.inv || ''); if (!invOk(inv)) return null;
+  return { id, owner, inv, nome, cref: txt(c.cref, 20), cor: COLORS.includes(c.cor) ? c.cor : '#ff5500', t: +c.t || 0,
+    plans: (Array.isArray(c.plans) ? c.plans : []).slice(0, 40).map(cleanPlan).filter(Boolean),
+    blocked: new Set((Array.isArray(c.blocked) ? c.blocked : []).map(String)) };
+}
+async function build() {
+  const rows = await dbAll('/rest/v1/saves?select=user_id,co:data->coach&data->coach=not.is.null');
+  const cand = [];
+  for (const r of rows) { if (r.co && typeof r.co === 'object') { const c = parseCoach(r.user_id, r.co); if (c) cand.push(c); } }
+  cand.sort((a, b) => a.t - b.t);
+  const coaches = new Map(), byOwner = new Map();
+  const usedInv = new Map();
+  for (const c of cand) { if (coaches.has(c.id) || byOwner.has(c.owner) || usedInv.has(c.inv)) continue; coaches.set(c.id, c); byOwner.set(c.owner, c); usedInv.set(c.inv, c.owner); }
+  const st = await dbAll('/rest/v1/saves?select=user_id,mc:data->>myCoach&data->>myCoach=not.is.null');
+  const studentsOf = new Map(), coachOf = new Map(), uids = [];
+  for (const s of st) {
+    const c = coaches.get(s.mc); if (!c || c.blocked.has(s.user_id) || c.owner === s.user_id) continue;
+    if (!studentsOf.has(c.id)) studentsOf.set(c.id, []);
+    studentsOf.get(c.id).push(s.user_id); coachOf.set(s.user_id, c.id); uids.push(s.user_id);
+  }
+  const sid = seasonId(), prof = new Map();
+  for (let i = 0; i < uids.length; i += 120) {
+    const part = uids.slice(i, i + 120);
+    const ps = await db('/rest/v1/profiles?select=id,nick,season,season_xp,workouts&id=in.(' + part.join(',') + ')');
+    for (const p of ps) prof.set(p.id, { id: p.id, nick: p.nick || 'Aluno', xp: p.season === sid && plausible(p) ? Math.round(+p.season_xp || 0) : 0, workouts: +p.workouts || 0 });
+  }
+  cache = { t: Date.now(), data: { usedInv, coaches, byOwner, studentsOf, coachOf, prof } };
+  return cache.data;
+}
+async function data(fresh) {
+  if (cache.data && Date.now() - cache.t < (fresh ? 3000 : 60000)) return cache.data;
+  return build();
+}
+// o backup do personal, sempre fresco (metas/treinos acabaram de mudar)
+async function coachRow(owner) {
+  const r = (await db('/rest/v1/saves?select=co:data->coach&user_id=eq.' + owner))[0];
+  const c = r && r.co && typeof r.co === 'object' ? r.co : {};
+  const alunos = {};
+  if (c.alunos && typeof c.alunos === 'object') for (const u of Object.keys(c.alunos).slice(0, 500)) { if (UUID.test(u)) { const a = cleanAluno(c.alunos[u]); if (a) alunos[u] = a; } }
+  const sent = (Array.isArray(c.sent) ? c.sent : []).slice(-200).map(cleanSent).filter(Boolean);
+  // no máximo 4 treinos registrados pelo personal por aluno por dia
+  const cnt = {}, okSent = sent.filter(e => { const k = e.to + e.day; cnt[k] = (cnt[k] || 0) + 1; return cnt[k] <= 4; });
+  return { full: parseCoach(owner, c), alunos, sent: okSent };
+}
+const pub = c => ({ id: c.id, nome: c.nome, cref: c.cref, cor: c.cor, owner: c.owner });
+function ranking(D, c) {
+  return (D.studentsOf.get(c.id) || []).map(u => D.prof.get(u) || { id: u, nick: 'Aluno', xp: 0, workouts: 0 }).sort((a, b) => b.xp - a.xp);
+}
+// treinos de cada aluno nos últimos 7 dias (com e sem o personal)
+async function activity(uids) {
+  const out = new Map(); if (!uids.length) return out;
+  const since = new Date(Date.now() - 7 * 864e5).toISOString();
+  for (let i = 0; i < uids.length; i += 80) {
+    const part = uids.slice(i, i + 80);
+    const last = await db('/rest/v1/activities?select=user_id,t,label,type&user_id=in.(' + part.join(',') + ')&order=t.desc&limit=1000');
+    for (const a of last) { const o = out.get(a.user_id) || { last: null, label: '', week: 0 }; if (!o.last) { o.last = a.t; o.label = a.label || a.type; } if (a.t >= since) o.week++; out.set(a.user_id, o); }
+  }
+  return out;
+}
+// como o aluno está indo: comida, água, treinos (com/sem personal), peso. Sem fotos.
+async function alunoDetail(uid) {
+  const r = (await db('/rest/v1/saves?select=f:data->food,w:data->water,a:data->acts,b:data->body,ws:data->weights&user_id=eq.' + uid))[0] || {};
+  const days = []; for (let i = 0; i < 14; i++) days.push(brDay(Date.now() - i * 864e5));
+  const food = {}, water = {};
+  for (const d of days) {
+    const L = r.f && Array.isArray(r.f[d]) ? r.f[d] : [];
+    if (L.length) food[d] = L.slice(0, 40).map(x => ({ n: txt(x && x.n, 40), q: txt(x && x.q, 40), k: int(x && x.k, 0, 5000), p: int(x && x.p, 0, 400), m: txt(x && x.m, 12) }));
+    if (r.w && +r.w[d]) water[d] = int(r.w[d], 0, 15000);
+  }
+  const since = days[days.length - 1];
+  const acts = (Array.isArray(r.a) ? r.a : []).filter(a => a && typeof a.day === 'string' && a.day >= since).slice(-80).map(a => ({
+    day: a.day, t: +a.t || 0, type: TYPES.includes(a.type) ? a.type : 'gym', label: txt(a.label, 40), min: num(a.min, 0, 600, 1), kcal: int(a.kcal, 0, 5000),
+    reps: int(a.reps, 0, 5000), km: num(a.km, 0, 100, 2), xp: int(a.xp, 0, 5000), info: txt(a.info, 80), pt: a.pt ? 1 : 0 }));
+  const b = r.b && typeof r.b === 'object' ? { w: num(r.b.w, 0, 400, 1), h: int(r.b.h, 0, 260), age: int(r.b.age, 0, 120), sex: r.b.sex === 'f' ? 'f' : 'm', goal: txt(r.b.goal, 12) } : null;
+  const weights = (Array.isArray(r.ws) ? r.ws : []).slice(-12).map(x => ({ day: txt(x && x.day, 10), kg: num(x && x.kg, 0, 400, 1) }));
+  return { food, water, acts, body: b, weights };
+}
+
+// lembrete diário (Vercel Cron). Com CRON_SECRET na Vercel, só a Vercel consegue chamar.
+let cronDay = '';
+async function cron(req, res) {
+  const sec = process.env.CRON_SECRET, auth = req.headers && (req.headers.authorization || '');
+  const ua = String((req.headers && req.headers['user-agent']) || '');
+  if (sec ? auth !== 'Bearer ' + sec : !/vercel-cron/i.test(ua)) return res.status(401).json({ error: 'cron' });
+  const today = brDay();
+  if (cronDay === today) return res.status(200).json({ sent: 0, again: true });
+  cronDay = today;
+  const P = require('./push.js').helpers; const svc = svcKey(), K = P.vapid(svc);
+  const D = await build(), wd = brNow().getUTCDay();
+  let sent = 0;
+  for (const c of D.coaches.values()) {
+    const studs = D.studentsOf.get(c.id) || []; if (!studs.length) continue;
+    const row = await coachRow(c.owner);
+    for (const u of studs) {
+      const a = row.alunos[u]; if (!a || !a.ag || !a.ag.d.includes(wd)) continue;
+      const subs = await P.db('/rest/v1/push_subs?select=endpoint,p256dh,auth&user_id=eq.' + u, svc);
+      const payload = { title: 'Hoje tem treino às ' + a.ag.h + ' 💪', body: (a.ag.l ? a.ag.l + ' · ' : '') + c.nome + ' tá te esperando.', tag: 'ptag-' + today, url: '/#coach' };
+      for (const s of subs) { try { const st = await P.sendPush(s, payload, K); if (st >= 200 && st < 300) sent++; } catch (e) {} }
+    }
+  }
+  return res.status(200).json({ sent });
+}
+
+module.exports = async (req, res) => {
+  if (req.method !== 'GET') return res.status(405).json({ error: 'method' });
+  const q = req.query || {};
+  try {
+    if (!svcKey()) return res.status(503).json({ error: 'nokey' });
+    if (q.cron || /vercel-cron/i.test(String((req.headers && req.headers['user-agent']) || ''))) return await cron(req, res);
+    if (q.inv) {
+      // o app confere o convite antes de mostrar "Criar meu painel"
+      const code = String(q.inv); if (!invOk(code)) return res.status(200).json({ ok: false });
+      const me = await whoAmI(req.headers && (req.headers.authorization || req.headers.Authorization));
+      const D = await data(true), u = D.usedInv.get(code);
+      return res.status(200).json({ ok: true, used: !!u && u !== me });
+    }
+    if (q.list) { const D = await data(false); return res.status(200).json([...D.coaches.values()].map(c => ({ uid: c.owner, id: c.id, nome: c.nome }))); }
+    if (q.who) {
+      const uid = String(q.who); if (!UUID.test(uid)) return res.status(400).json({ error: 'who' });
+      const D = await data(false), mine = D.byOwner.get(uid), cid = D.coachOf.get(uid), his = cid && D.coaches.get(cid);
+      return res.status(200).json({ coach: mine ? Object.assign(pub(mine), { n: (D.studentsOf.get(mine.id) || []).length }) : null, myCoach: his ? pub(his) : null });
+    }
+    const id = String(q.id || '').toLowerCase();
+    if (!PID.test(id)) return res.status(400).json({ error: 'id' });
+    let D = await data(!!q.fresh), c = D.coaches.get(id);
+    if (!c && Date.now() - cache.t > 5000) { D = await build(); c = D.coaches.get(id); }
+    if (!c) return res.status(404).json({ error: 'coach' });
+    const me = await whoAmI(req.headers && (req.headers.authorization || req.headers.Authorization));
+    if (me && me !== c.owner && D.coachOf.get(me) !== c.id && Date.now() - cache.t > 1000) { D = await build(); c = D.coaches.get(id) || c; }
+    const rk = ranking(D, c), out = { coach: pub(c), n: rk.length, ranking: rk.slice(0, 100).map(s => ({ id: s.id, nick: s.nick, xp: s.xp })) };
+    if (q.aluno) {
+      const u = String(q.aluno);
+      if (!me || me !== c.owner) return res.status(403).json({ error: 'dono' });
+      if (!UUID.test(u) || D.coachOf.get(u) !== c.id) return res.status(404).json({ error: 'aluno' });
+      return res.status(200).json(Object.assign({ id: u, nick: (D.prof.get(u) || {}).nick || 'Aluno' }, await alunoDetail(u)));
+    }
+    if (me && me === c.owner) {
+      const row = await coachRow(c.owner), act = await activity(rk.map(s => s.id));
+      const withPt = {}; for (const e of row.sent) if (e.t > Date.now() - 7 * 864e5) withPt[e.to] = (withPt[e.to] || 0) + 1;
+      out.owner = true;
+      out.students = rk.map(s => Object.assign({}, s, act.get(s.id) || { last: null, label: '', week: 0 }, { withPt: withPt[s.id] || 0 }));
+      out.plans = row.full ? row.full.plans : c.plans;
+      out.alunos = row.alunos;
+    } else if (me && D.coachOf.get(me) === c.id) {
+      const row = await coachRow(c.owner), plans = row.full ? row.full.plans : c.plans;
+      out.student = true;
+      out.plans = plans.filter(p => p.to === 'all' || p.to.includes(me)).map(p => ({ id: p.id, n: p.n, d: p.d, c: p.c, st: p.st, bi: p.bi, t: p.t }));
+      out.me = row.alunos[me] || null;
+      out.sent = row.sent.filter(e => e.to === me && e.t > Date.now() - 14 * 864e5).map(e => ({ id: e.id, t: e.t, day: e.day, a: e.a }));
+    }
+    return res.status(200).json(out);
+  } catch (e) {
+    return res.status(500).json({ error: 'fail', detail: String(e.message || e).slice(0, 200) });
+  }
+};
