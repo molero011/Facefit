@@ -322,7 +322,7 @@ html.light .ov{background:#000;color:#f4f4f4}
 .plrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px 16px;padding:2px 16px 4px}.plrow::-webkit-scrollbar{display:none}
 .plc{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 12px;border-radius:16px;border:1px solid var(--ln);background:radial-gradient(130% 120% at 0% 0%,color-mix(in srgb,var(--pc) 22%,transparent),var(--c1) 70%);color:var(--ink);cursor:pointer;min-height:150px}
 .plc b{font-size:15px;line-height:1.2;margin-top:auto}.plc span{font-size:11px;color:var(--mut)}.plc em{font-style:normal;font-size:12px;font-weight:900;color:var(--gr)}.plic{display:flex;gap:4px;color:var(--pc);margin-bottom:8px}
-.plcur{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.plhead{padding:14px;border-radius:14px;margin-bottom:8px;background:radial-gradient(130% 120% at 0% 0%,color-mix(in srgb,var(--pc) 25%,transparent),transparent 70%);border:1px solid var(--ln)}
+.plcur{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.plsteps{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.plsp{font:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--ln);background:var(--c3);color:var(--ink)}.plsp.on{border-color:var(--or);color:var(--or)}.plsp.ok{background:none;color:var(--mut);opacity:.7}.plhead{padding:14px;border-radius:14px;margin-bottom:8px;background:radial-gradient(130% 120% at 0% 0%,color-mix(in srgb,var(--pc) 25%,transparent),transparent 70%);border:1px solid var(--ln)}
 .plst{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}.plst .exi{width:44px;height:44px;border-radius:12px;background:var(--c3);color:var(--or)}.pln{width:22px;font-weight:900;color:var(--mut);text-align:center}
 .plnext{display:flex;gap:10px;align-items:center;margin:12px 0;padding:10px 12px;border-radius:14px;border:1px solid var(--pc);background:color-mix(in srgb,var(--pc) 12%,transparent)}.plnext .exi{color:var(--pc)}.plnext small{display:block;font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--pc)}.plend{margin:12px 0;padding:12px;border-radius:14px;border:1px solid var(--pc);color:var(--ink);font-size:15px}
 .mcd{position:fixed;inset:0;z-index:80;background:radial-gradient(80% 60% at 50% 40%,#2a0f00,#000 70%);display:grid;place-items:center;animation:mcdin .25s ease}.mcdin{text-align:center;color:#fff;padding:20px}.mcdtag{font-size:12px;font-weight:900;letter-spacing:.16em;color:var(--or)}.mcdic{color:var(--or);margin:18px auto 8px;width:64px}.mcd h2{margin:4px 0;font-size:26px}.mcd p{margin:2px 0;color:#bbb;font-weight:700}.mcdx{color:var(--gr)!important;font-weight:900!important;margin-top:16px!important}
@@ -2752,7 +2752,7 @@ function commit(a){const s0=st(),gd0=gatesDone();a=Object.assign({id:Date.now(),
   if(s1.lock&&!s0.lock)h+=`<p style="color:var(--rd);font-weight:800">Nível travado no ${s1.l}. Missão obrigatória: ${s1.lock[1]}</p>`;
   const gNew=GATES.filter(g=>gIsDone(g)&&!gd0.includes(g[0]));if(gNew.length){gNew.forEach(g=>notify('gate','Missão obrigatória concluída','Nível '+g[0]+': '+g[1]+' · +'+fmt(GREW(g[0]))+' FitPoints'));gNew.forEach(g=>{h+=`<div class="gwin"><div class="lbl" style="color:var(--gr)">🔓 Missão obrigatória do Nível ${g[0]} concluída</div><b>${g[1]}</b><div class="grew" style="margin-top:6px">🎁 +${fmt(GREW(g[0]))} FitPoints</div></div>`})}
   if(s0.lock&&!s1.lock)h+=`<p style="color:var(--gr);font-weight:800">Missão obrigatória cumprida! Nível liberado.</p>`;
-  h+=playAfter(a);
+  h+=playAfter(a);if(rdOn())h+='<button class="btn g" data-rdia="1">📸 Resumo do dia pro story</button>';
   if(a.party)h+=`<div class="ptw" id="ptWait"><b>🎮 Party</b><span>Esperando ${esc(PT.on||'seu amigo')} terminar pra dividir rating e XP (+10% de bônus).</span></div>`;
   sheet(h+'<button class="btn" data-close>Fechou</button>');setTimeout(postMatchAnim,60);return a}
 
@@ -3443,11 +3443,11 @@ const stPic=x=>x[0]==='cal'?CALPIC[x[1]]:x[0]==='gym'?gymPic(x[1]):'x:run';
 const stTxt=x=>x[0]==='cal'?`${x[2]} × ${x[3]}${CAL[x[1]][2]?' s':''}`:x[0]==='gym'?`${x[2]} × ${x[3]}`:x[0]==='tm'?'20–30 min':'3 km';
 function stBase(x){if(x[0]==='cal')return x[2]*x[3]*CAL[x[1]][1];if(x[0]==='gym'){const kg=S.prs[x[1]]?S.prs[x[1]]*.85:20;return x[2]*(1.5+x[3]*.12)*(1+Math.min(kg/W(),1.5)*.4)}if(x[0]==='tm')return runBase(3.5,25)*.85;return runBase(3,20)}
 function playXP(p){let before=S.acts.filter(a=>a.day===TODAY()).reduce((a,x)=>a+x.base,0),t=0;p.st.forEach(x=>{const b=stBase(x);t+=fatigue(before,b);before+=b});return Math.round(t*(1+Math.min(streak(),10)*.03)*(onFire()?1.1:1))}
-function renderPlays(){const el=$('plays');if(!el)return;const cur=S.plq&&getPlay(S.plq.id);
-  el.innerHTML=weekHTML()+`${cur?`<div class="card plcur" style="border-color:${cur.c}"><div style="flex:1;min-width:0"><span class="lbl" style="color:${cur.c}">Em andamento · ${S.plq.i+1}/${cur.st.length}</span><b style="display:block;font-size:17px">${esc(cur.n)}</b><span class="sm" style="margin:0">Próximo: ${esc(stName(cur.st[S.plq.i]))} · ${stTxt(cur.st[S.plq.i])}</span></div><button class="btn" id="plCont" style="width:auto;margin:0;padding:10px 14px">Continuar</button><button class="ptx" id="plStop">Parar</button></div>`:''}
+function renderPlays(){const el=$('plays');if(!el)return;const cur=S.plq&&getPlay(S.plq.id),pd=cur?plDone(cur):[];
+  el.innerHTML=weekHTML()+`${cur?`<div class="card plcur" style="border-color:${cur.c}"><div style="flex:1;min-width:0"><span class="lbl" style="color:${cur.c}">Em andamento · ${Math.min(pd.length+1,cur.st.length)}/${cur.st.length}</span><b style="display:block;font-size:17px">${esc(cur.n)}</b><span class="sm" style="margin:0">Próximo: ${esc(stName(cur.st[S.plq.i]))} · ${stTxt(cur.st[S.plq.i])}</span></div><button class="btn" id="plCont" style="width:auto;margin:0;padding:10px 14px">Continuar</button><button class="ptx" id="plStop">Parar</button><div class="plsteps">${cur.st.map((x,k)=>pd.includes(k)?`<span class="plsp ok">✓ ${esc(stName(x))}</span>`:`<button class="plsp${k===S.plq.i?' on':''}" data-plj="${k}">${esc(stName(x))}</button>`).join('')}</div></div>`:''}
    <button class="plban" id="plOpen"><div class="plbic">${['push','squat','bench'].map(k=>picSVG(k,22)).join('')}</div><div style="flex:1;min-width:0;text-align:left"><b>Treinos prontos</b><span>${PLAYS.length} treinos montados · um toque e começa</span></div><span class="plarr">›</span></button>`;
   $('plOpen').onclick=openPlays;bindWeek();
-  if($('plCont'))$('plCont').onclick=()=>playStep();if($('plStop'))$('plStop').onclick=()=>{S.plq=null;save(true);renderPlays()}}
+  if($('plCont'))$('plCont').onclick=()=>playStep();el.querySelectorAll('[data-plj]').forEach(b=>b.onclick=()=>{const k=+b.dataset.plj;if(!S.plq||plDone(cur).includes(k))return;S.plq.i=k;save(true);renderPlays()});if($('plStop'))$('plStop').onclick=()=>{S.plq=null;save(true);renderPlays()}}
 function openPlays(){sheet(`<div style="text-align:left"><div class="hd" style="margin-bottom:4px"><h2 style="margin:0">Treinos prontos</h2><button data-close aria-label="Fechar" style="background:none;border:0;color:var(--mut);font-size:26px;line-height:1;padding:0 4px">×</button></div><p class="sm" style="margin:0 0 12px">Escolha um e o app monta tudo: exercícios, séries e reps.</p><div class="plgrid">${PLAYS.map(p=>`<button class="plc" data-play="${p.id}" style="--pc:${p.c}"><div class="plic">${[...new Set(p.st.map(stPic))].slice(0,3).map(k=>picSVG(k,22)).join('')}</div><b>${esc(p.n)}</b><span>${esc(p.d)}</span><em>~${fmt(playXP(p))} XP</em></button>`).join('')}</div></div>`);
   document.querySelectorAll('#sheet [data-play]').forEach(b=>b.onclick=()=>playSheet(b.dataset.play))}
 function playSheet(id){const p=getPlay(id);if(!p)return;const ck=custKey(id);
@@ -3493,14 +3493,25 @@ function exPick(id,p,idx,setC){const cur=idx>=0?p.st[idx]:null,mode=cur?cur[0]:(
       if(ban&&cur){S.exBan=[...new Set((S.exBan||[]).concat(exKey(cur)))];snack('🚫 '+stName(cur)+' não vai mais aparecer nos treinos.')}
       if((S.exBan||[]).includes(exKey(nx)))S.exBan=S.exBan.filter(k=>k!==exKey(nx));
       const st=p.st.slice();if(idx>=0)st[idx]=nx;else st.push(nx);setC(st)})};draw()}
-function playStep(){const p=S.plq&&getPlay(S.plq.id);if(!p)return;const x=p.st[S.plq.i];if(!x){S.plq=null;save(true);renderPlays();return}
+function playStep(){const p=S.plq&&getPlay(S.plq.id);if(!p)return;if(plNextPend(p,S.plq.i)<0){S.plq=null;save(true);renderPlays();return}const x=p.st[S.plq.i];if(!x){S.plq=null;save(true);renderPlays();return}
   const tab=document.querySelector('#playTabs [data-p="'+x[0]+'"]');if(tab)tab.click();const setv=(id,v)=>{const e=$(id);if(e){e.value=v;e.dispatchEvent(new Event('change'))}};
   if(x[0]==='cal'){setv('cEx',x[1]);setv('cSt',x[2]);setv('cRp',x[3])}if(x[0]==='gym'){setv('gEx',x[1]);setv('gSt',x[2]);setv('gRp',x[3]);if(x[4])setv('gKg',outKg(x[4]));else{const ck=isPrem()&&coachKg(x[1]);if(ck)setv('gKg',outKg(ck.kg));else if(S.prs[x[1]])setv('gKg',outKg(Math.round(S.prs[x[1]]*.85/2.5)*2.5))}}
   markGrids();const go={cal:'calGo',gym:'gymGo',run:'runGo',tm:'tmGo'}[x[0]];setTimeout(()=>$(go)&&$(go).click(),150)}
-function playAfter(a){const p=S.plq&&getPlay(S.plq.id);if(!p)return '';const x=p.st[S.plq.i];if(!x||x[0]!==a.type)return '';S.plq.i++;save(true);
-  const nx=p.st[S.plq.i];if(!nx){if(/^wk-/.test(S.plq.id)){S.wkDone=S.wkDone||{};S.wkDone[S.plq.id.slice(3)]=1}S.plq=null;save(true);setTimeout(renderPlays,0);return `<div class="plend" style="--pc:${p.c}">🏁 <b>${esc(p.n)}</b> completo! ${p.st.length} de ${p.st.length}</div>`}
+/* etapas feitas do treino em andamento. Treino antigo (só com i): deduz pelas atividades de hoje */
+function stMatch(x,a){if(!x||!a||x[0]!==a.type)return false;if(x[0]==='gym')return a.label===x[1];if(x[0]==='cal')return !!CAL[x[1]]&&a.label===CAL[x[1]][0];return true}
+function plDone(p){const q=S.plq;if(!Array.isArray(q.d)){const td=S.acts.filter(a=>a.day===TODAY()),used=new Set();q.d=[];
+    for(let j=0;j<Math.min(q.i,p.st.length);j++){const k=td.findIndex((a,ix)=>!used.has(ix)&&stMatch(p.st[j],a));if(k>=0){used.add(k);q.d.push(j)}}}
+  q.d=[...new Set(q.d.filter(j=>j>=0&&j<p.st.length))];if(!(q.i>=0&&q.i<p.st.length)||q.d.includes(q.i)){const f=p.st.findIndex((x,k)=>!q.d.includes(k));q.i=f<0?0:f}return q.d}
+function plNextPend(p,from){const d=plDone(p);for(let k=0;k<p.st.length;k++){const j=(from+k)%p.st.length;if(!d.includes(j))return j}return -1}
+function playAfter(a){const p=S.plq&&getPlay(S.plq.id);if(!p)return '';const d=plDone(p),cx=p.st[S.plq.i];
+  let j=cx&&!d.includes(S.plq.i)&&stMatch(cx,a)?S.plq.i:p.st.findIndex((x,k)=>!d.includes(k)&&stMatch(x,a));
+  if(j<0){save(true);setTimeout(()=>{renderPlays();if($('plNext'))$('plNext').onclick=()=>{closeSheet();playStep()}},30);
+    return cx&&cx[0]===a.type?`<div class="plnext" style="--pc:${p.c}"><span class="exi">${picSVG(stPic(cx),28)}</span><div style="flex:1;min-width:0;text-align:left"><small>FORA DO TREINO · CONTINUA: ${d.length+1}/${p.st.length}</small><b>${esc(stName(cx))} · ${stTxt(cx)}</b></div><button class="btn" id="plNext" style="width:auto;margin:0;padding:10px 14px">Bora</button></div>`:''}
+  d.push(j);const nj=plNextPend(p,j+1);
+  if(nj<0){if(/^wk-/.test(S.plq.id)){S.wkDone=S.wkDone||{};S.wkDone[S.plq.id.slice(3)]=1}S.plq=null;save(true);setTimeout(renderPlays,0);return `<div class="plend" style="--pc:${p.c}">🏁 <b>${esc(p.n)}</b> completo! ${p.st.length} de ${p.st.length}</div>`}
+  S.plq.i=nj;save(true);const nx=p.st[nj];
   setTimeout(()=>{renderPlays();if($('plNext'))$('plNext').onclick=()=>{closeSheet();playStep()}},30);
-  return `<div class="plnext" style="--pc:${p.c}"><span class="exi">${picSVG(stPic(nx),28)}</span><div style="flex:1;min-width:0;text-align:left"><small>PRÓXIMO · ${S.plq.i+1}/${p.st.length}</small><b>${esc(stName(nx))} · ${stTxt(nx)}</b></div><button class="btn" id="plNext" style="width:auto;margin:0;padding:10px 14px">Bora</button></div>`}
+  return `<div class="plnext" style="--pc:${p.c}"><span class="exi">${picSVG(stPic(nx),28)}</span><div style="flex:1;min-width:0;text-align:left"><small>PRÓXIMO · ${d.length+1}/${p.st.length}</small><b>${esc(stName(nx))} · ${stTxt(nx)}</b></div><button class="btn" id="plNext" style="width:auto;margin:0;padding:10px 14px">Bora</button></div>`}
 /* contagem de início de partida */
 let cdPass=false;
 function beep(f,d){try{const C=beep.c=beep.c||new (window.AudioContext||window.webkitAudioContext)(),o=C.createOscillator(),g=C.createGain();o.frequency.value=f;o.type='square';g.gain.setValueAtTime(.06,C.currentTime);g.gain.exponentialRampToValueAtTime(.0001,C.currentTime+d);o.connect(g).connect(C.destination);o.start();o.stop(C.currentTime+d)}catch(e){}}
@@ -3995,6 +4006,36 @@ function seasonRecap(){const id=seasonId(),A=S.acts.filter(a=>(a.day||'').starts
   t('facefit.top',M,H-80,30,'#5a5a5a',700,'left',4);t('Bora subir junto?',W-M,H-80,30,'#ff5500',800,'right');
   c.toBlob(b=>{const url=URL.createObjectURL(b);sheet(`<div class="lk" style="color:#e2b85c">Season Recap</div><img src="${url}" style="width:100%;max-width:280px;border-radius:18px;margin:14px auto;display:block;box-shadow:0 20px 60px rgba(0,0,0,.6)" alt="Recap"><button class="btn pgold" id="rcShare">Compartilhar no story</button><a class="btn g" href="${url}" download="facefit-recap.png" style="display:block;text-decoration:none">Baixar imagem</a><button class="btn g" data-close>Fechar</button>`);
     $('rcShare').onclick=async()=>{try{const f=new File([b],'facefit-recap.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:'Meu recap no FaceFit 🔥'});else snack('Seu aparelho não compartilha direto. Use Baixar imagem.')}catch(e){}}},'image/png')}
+/* ===== RESUMO DO DIA (story) — por enquanto só admin. Pra liberar pra todo mundo: RDIA_ALL=true ===== */
+const RDIA_ALL=true;const rdOn=()=>RDIA_ALL||ADM;
+setTimeout(()=>{try{if(!S.pnRdia&&S.name){S.pnRdia=1;notify('new','Patch novo: resumo do dia','Terminou o treino? Toca em "📸 Resumo do dia" e posta no story. E agora, se pular um exercício sem querer, dá pra voltar nele pelo card "Em andamento".')}}catch(e){}},2500);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rdia]');if(b){e.preventDefault();dayRecap()}});
+async function dayRecap(){try{const td=TODAY(),A=S.acts.filter(a=>a.day===td),T=st(),W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  try{await Promise.all([document.fonts.load('700 120px "Barlow Condensed"'),document.fonts.load('600 40px "Barlow Condensed"')])}catch(e){}
+  const F='-apple-system,"SF Pro Display","Segoe UI",system-ui,sans-serif',N='"Barlow Condensed",'+F,M=84,OR='#ff5500',MU='#8c8c8c',BX='#151515',IN='#f4f4f4',U=IMP?'lb':'kg';
+  const t=(txt,x,y,sz,col,w,al,fam,maxW)=>{g.font=`${w||700} ${sz}px ${fam||F}`;if(maxW)while(sz>20&&g.measureText(txt).width>maxW){sz-=4;g.font=`${w||700} ${sz}px ${fam||F}`}g.fillStyle=col;g.textAlign=al||'left';g.fillText(txt,x,y);return g.measureText(txt).width};
+  const box=(x,y,w,h,r,fill,stroke)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.lineWidth=4;g.strokeStyle=stroke;g.stroke()}};
+  const bar=(x,y,w,f,col)=>{box(x,y,w,14,7,'#242424');box(x,y,Math.max(14,w*Math.min(1,Math.max(0,f||0))),14,7,col)};
+  g.fillStyle='#000';g.fillRect(0,0,W,H);
+  const fw=t('Face',M,150,56,IN,800);t('Fit',M+fw,150,56,OR,800);
+  t(new Date().toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'}),W-M,150,36,MU,600,'right');
+  let y=290;t('@'+(S.name||'jogador')+(T.placed?' · Nível '+T.l:''),M,y,40,MU,600,'left',F,W-2*M);
+  const pts=T.placed&&T.delta>0?Math.round(T.delta):0,xp=Math.round(A.reduce((s,a)=>s+(a.xp||0),0)),hv='+'+fmt(pts||xp),hl=pts?'pontos':'XP';
+  const hw=t(hv,M,y+250,260,OR,700,'left',N,W-2*M-300);t(hl,M+hw+24,y+250,90,IN,700,'left',N);t('ganhos hoje',M,y+320,38,MU,600);
+  y+=380;const iw=W-2*M;
+  if(T.placed){box(M,y,iw,130,32,BX);t('Nível '+T.l,M+36,y+56,34,MU,600);t(T.l>=MAXL?'Nível máximo':Math.round((T.frac||0)*100)+'% pro '+(T.l+1),W-M-36,y+56,34,MU,600,'right');bar(M+36,y+84,iw-72,T.frac,OR);y+=160}
+  const Gy=A.filter(a=>a.type==='gym'||a.type==='cal'),R=A.filter(a=>a.type==='run'||a.type==='tm'),sets=Gy.reduce((s,a)=>s+(a.done||0),0),reps=Gy.reduce((s,a)=>s+(a.reps||0),0),vol=A.filter(a=>a.type==='gym').reduce((s,a)=>s+(a.vol||0),0),km=sumK(A),rmin=R.reduce((s,a)=>s+(a.min||0),0);
+  const tl=[];if(sets)tl.push(['Séries / reps',sets+' / '+fmt(reps)]);if(vol>0)tl.push(['Volume',fmt(outKg(vol))+' '+U]);if(km>0){tl.push(['Corrida',dec(km,2)+' km']);if(rmin>0)tl.push(['Pace',paceStr(rmin/km)])}if(!tl.length)tl.push(['Treinos',String(A.length)]);
+  const tw=(iw-24)/2;tl.slice(0,4).forEach((x,k)=>{const tx=M+(k%2)*(tw+24),ty=y+Math.floor(k/2)*194;box(tx,ty,tw,170,32,BX);t(x[0],tx+32,ty+56,32,MU,600);t(x[1],tx+32,ty+140,76,IN,700,'left',N,tw-64)});
+  y+=Math.ceil(Math.min(4,tl.length)/2)*194+6;
+  const wa=(S.water&&S.water[td])||0,C=calcBody(),goal=C?C.agua:0;
+  if(wa>0){box(M,y,iw,150,32,BX);t('💧 Água',M+36,y+62,34,MU,600);t(dec(wa/1000)+(goal?' / '+dec(goal/1000)+' L':' L'),W-M-36,y+70,66,IN,700,'right',N);if(goal)bar(M+36,y+104,iw-72,wa/goal,'#4aa8ff');y+=180}
+  const pr=A.filter(a=>a.pr&&a.kg).slice(-1)[0];
+  if(pr&&y<H-330){box(M,y,iw,150,32,'#0e0e0e',OR);t('🏆 Novo recorde',M+36,y+62,32,'#ff7a1a',700);t(pr.label+' · '+dec(outKg(pr.kg),0)+' '+U,M+36,y+118,40,IN,600,'left',F,iw-72)}
+  const sk=streak();if(sk>0)t('🔥 '+sk+(sk===1?' dia':' dias'),M,H-90,40,IN,700);t('facefit.top',W-M,H-90,36,MU,700,'right');
+  c.toBlob(b=>{if(!b)return;const url=URL.createObjectURL(b);sheet(`<div class="lk" style="color:var(--or)">Resumo do dia</div><img src="${url}" style="width:100%;max-width:280px;border-radius:18px;margin:14px auto;display:block" alt="Resumo do dia"><button class="btn" id="rdShare">Postar no story</button><a class="btn g" href="${url}" download="facefit-resumo.png" style="display:block;text-decoration:none">Salvar imagem</a><button class="btn g" data-close>Agora não</button>`);
+    $('rdShare').onclick=async()=>{try{const f=new File([b],'facefit-resumo.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:'Meu treino de hoje no FaceFit 🔥'});else snack('Seu aparelho não compartilha direto. Use Salvar imagem.')}catch(e){}}},'image/png')}
+  catch(e){snack('Não deu pra montar o resumo agora.')}}
 setTimeout(()=>{premSync();renderPremCta()},800);
 
 /* ===== APARÊNCIA ===== */
