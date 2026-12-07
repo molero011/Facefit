@@ -101,14 +101,15 @@ module.exports = async (req, res) => {
 
   const prompt = PROMPTS[mode] + LANGNOTE + (text ? `\n\nDescrição do usuário: ${String(text).slice(0, mode === 'plan' || mode === 'planmeal' ? 900 : 400)}` : '');
   const parse = out => { const t = String(out || '').replace(/```(?:json)?/gi, ''); const s = t.indexOf('{'), e = t.lastIndexOf('}'); if (s < 0 || e < s) throw new Error('parse'); return JSON.parse(t.slice(s, e + 1)); };
-  const maxTok = mode === 'plan' ? 8192 : mode === 'nutri' ? 4096 : 2048;
+  const maxTok = mode === 'plan' ? 8192 : mode === 'nutri' || mode === 'food' ? 6144 : 2048;
+  const errs = [];
   let lastErr = null;
   if (gkey) {
     // Google Gemini: tenta o modelo configurado e, se falhar, modelos reserva
     const parts = [];
     for (const im of images) { const m = /^data:(image\/\w+);base64,(.+)$/.exec(im); if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } }); }
     parts.push({ text: prompt });
-    const models = [...new Set([process.env.GEMINI_MODEL, 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'].filter(Boolean))];
+    const models = [...new Set([process.env.GEMINI_MODEL, 'gemini-flash-lite-latest', 'gemini-flash-latest'].filter(Boolean))];
     for (const model of models) {
       try {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -116,14 +117,14 @@ module.exports = async (req, res) => {
           body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: maxTok, temperature: (mode === 'nutri' || mode === 'plan' || mode === 'planmeal') ? 0.8 : 0.2 } })
         });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) { lastErr = { code: r.status === 429 ? 'glimit' : 'ai', detail: model + ': ' + (j && j.error && j.error.message || r.status) }; console.error('gemini', lastErr.detail); continue; }
+        if (!r.ok) { lastErr = { code: r.status === 429 ? 'glimit' : 'ai', detail: model + ': ' + (j && j.error && j.error.message || r.status) }; console.error('gemini', lastErr.detail); errs.push(lastErr.detail); continue; }
         const c = (j.candidates || [])[0];
         const out = (c && c.content && c.content.parts || []).map(p => p.text || '').join('');
-        if (!out) { lastErr = { code: 'ai', detail: model + ': resposta vazia (' + (c && c.finishReason || (j.promptFeedback && j.promptFeedback.blockReason) || 'sem motivo') + ')' }; continue; }
-        try { return res.status(200).json(parse(out)); } catch (e) { lastErr = { code: 'parse', detail: model + ': ' + (c && c.finishReason || 'json inválido') }; continue; }
-      } catch (e) { lastErr = { code: 'fail', detail: model + ': ' + e.message }; }
+        if (!out) { lastErr = { code: 'ai', detail: model + ': resposta vazia (' + (c && c.finishReason || (j.promptFeedback && j.promptFeedback.blockReason) || 'sem motivo') + ')' }; errs.push(lastErr.detail); continue; }
+        try { return res.status(200).json(parse(out)); } catch (e) { lastErr = { code: 'parse', detail: model + ': ' + (c && c.finishReason || 'json inválido') }; errs.push(lastErr.detail); continue; }
+      } catch (e) { lastErr = { code: 'fail', detail: model + ': ' + e.message }; errs.push(lastErr.detail); }
     }
-    if (!key) return res.status(lastErr && lastErr.code === 'glimit' ? 429 : 502).json({ error: lastErr ? lastErr.code : 'ai', detail: lastErr && lastErr.detail });
+    if (!key) return res.status(lastErr && lastErr.code === 'glimit' ? 429 : 502).json({ error: lastErr ? lastErr.code : 'ai', detail: errs.join(' | ').slice(0, 400) || (lastErr && lastErr.detail) });
   }
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
