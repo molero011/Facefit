@@ -264,7 +264,7 @@ async function alunoDetail(uid) {
   const since = brDay(Date.now() - 35 * 864e5);
   const acts = (Array.isArray(r.a) ? r.a : []).filter(a => a && typeof a.day === 'string' && a.day >= since).slice(-200).map(a => ({
     day: a.day, t: +a.t || 0, type: TYPES.includes(a.type) ? a.type : 'gym', label: txt(a.label, 40), min: num(a.min, 0, 600, 1), kcal: int(a.kcal, 0, 5000),
-    reps: int(a.reps, 0, 5000), km: num(a.km, 0, 100, 2), xp: int(a.xp, 0, 5000), info: txt(a.info, 80), pt: a.pt ? 1 : 0 }));
+    reps: int(a.reps, 0, 5000), km: num(a.km, 0, 100, 2), xp: int(a.xp, 0, 5000), info: txt(a.info, 80), pt: a.pt ? 1 : 0, kg: num(a.kg, 0, 1000, 1), sets: int(a.sets, 0, 50) }));
   const b = r.b && typeof r.b === 'object' ? { w: num(r.b.w, 0, 400, 1), h: int(r.b.h, 0, 260), age: int(r.b.age, 0, 120), sex: r.b.sex === 'f' ? 'f' : 'm', goal: txt(r.b.goal, 12) } : null;
   const weights = (Array.isArray(r.ws) ? r.ws : []).slice(-12).map(x => ({ day: txt(x && x.day, 10), kg: num(x && x.kg, 0, 400, 1) }));
   return { food, water, acts, body: b, weights };
