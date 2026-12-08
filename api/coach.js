@@ -126,6 +126,11 @@ function invOk(code) {
   const want = crypto.createHmac('sha256', svcKey()).update('ptinv:' + r).digest('hex').slice(0, 12);
   return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want));
 }
+// exercícios criados pelo personal (com tutorial feito pela IA)
+const GRP = ['Peito', 'Costas', 'Perna', 'Ombro', 'Bíceps', 'Tríceps', 'Core'];
+function cleanExs(L) {
+  return (Array.isArray(L) ? L : []).slice(0, 80).map(e => e && typeof e === 'object' && txt(e.n, 40) ? { n: txt(e.n, 40), g: GRP.includes(e.g) ? e.g : 'Peito', mu: txt(e.mu, 30), eq: txt(e.eq, 20), b: txt(e.b, 40), steps: (Array.isArray(e.steps) ? e.steps : []).slice(0, 5).map(x => txtL(x, 160)).filter(Boolean), tip: txtL(e.tip, 160), x: num(e.x, 0.5, 1.8, 2) || 1 } : null).filter(Boolean);
+}
 let cache = { t: 0, data: null };
 // contas que o admin liberou como personal (convite deixado em payments com status 'ptinv')
 let grCache = { t: 0, v: [] };
@@ -145,7 +150,7 @@ function parseCoach(owner, c) {
   return { id, owner, inv, nome, cref: txt(c.cref, 20), cidade: txt(c.cidade, 30), preco: txt(c.preco, 40), bio: txtL(c.bio, 160).replace(/\n/g, ' '), cor: COLORS.includes(c.cor) ? c.cor : '#ff5500', t: +c.t || 0,
     plans: (Array.isArray(c.plans) ? c.plans : []).slice(0, 40).map(cleanPlan).filter(Boolean),
     blocked: new Set((Array.isArray(c.blocked) ? c.blocked : []).map(String)),
-    invites: new Set((Array.isArray(c.invites) ? c.invites : []).slice(-300).map(String).filter(u => UUID.test(u))), rankOn: c.rankOn !== false, invT: c.invT && typeof c.invT === 'object' ? c.invT : {} };
+    invites: new Set((Array.isArray(c.invites) ? c.invites : []).slice(-300).map(String).filter(u => UUID.test(u))), exs: cleanExs(c.exs), rankOn: c.rankOn !== false, invT: c.invT && typeof c.invT === 'object' ? c.invT : {} };
 }
 async function build() {
   const rows = await dbAll('/rest/v1/saves?select=user_id,co:data->coach&data->coach=not.is.null');
@@ -353,6 +358,7 @@ module.exports = async (req, res) => {
       out.rankOn = row.full ? row.full.rankOn : true;
       out.plans = row.full ? row.full.plans : c.plans;
       out.alunos = row.alunos;
+      out.exs = row.full ? row.full.exs : [];
       out.reqs = await requests(c, D);
     } else if (me && D.coachOf.get(me) === c.id) {
       const row = await coachRow(c.owner), plans = row.full ? row.full.plans : c.plans;
@@ -360,6 +366,7 @@ module.exports = async (req, res) => {
       if (row.full && !row.full.rankOn) { out.ranking = []; out.rankOff = true; }
       out.plans = plans.filter(p => p.to === 'all' || p.to.includes(me)).map(p => ({ id: p.id, n: p.n, d: p.d, c: p.c, st: p.st, bi: p.bi, t: p.t }));
       out.me = row.alunos[me] || null;
+      out.exs = row.full ? row.full.exs : [];
       out.sent = row.sent.filter(e => e.to === me && e.t > Date.now() - 14 * 864e5).map(e => ({ id: e.id, t: e.t, day: e.day, a: e.a }));
     }
     out.auth = !!me;
