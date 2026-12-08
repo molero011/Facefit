@@ -83,7 +83,7 @@ function cleanAluno(a) {
     const d = [...new Set(a.ag.d.map(x => int(x, 0, 6)))].sort();
     if (d.length) o.ag = { d, h: a.ag.h, l: txt(a.ag.l, 40) };
   }
-  if (Array.isArray(a.dieta)) { const d = a.dieta.slice(0, 8).map(m => m && ({ m: txt(m.m, 24), t: txtL(m.t, 300) })).filter(m => m && m.m && m.t); if (d.length) o.dieta = d; }
+  if (Array.isArray(a.dieta)) { const d = a.dieta.slice(0, 8).map(m => { if (!m) return null; const r = { m: txt(m.m, 24), t: txtL(m.t, 300) }; if (+m.k) r.k = int(m.k, 0, 3000); if (+m.p) r.p = int(m.p, 0, 300); if (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(m.h || ''))) r.h = m.h; return r; }).filter(m => m && m.m && m.t); if (d.length) o.dieta = d; }
   if (a.nota) o.nota = txtL(a.nota, 300);
   if (Array.isArray(a.av)) {
     // avaliação física: peso, % de gordura e medidas (cm)
