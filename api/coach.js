@@ -312,8 +312,8 @@ module.exports = async (req, res) => {
       if (!me) return res.status(401).json({ error: 'login' });
       let D = await data(false);
       if (Date.now() - cache.t > 8000) D = await build();
-      const mine = D.coachOf.get(me);
-      return res.status(200).json([...D.coaches.values()].filter(c => c.invites.has(me) && c.id !== mine && c.owner !== me).map(pub));
+      // o app filtra o personal atual (assim não some convite se o servidor ainda achar que é aluno)
+      return res.status(200).json([...D.coaches.values()].filter(c => c.invites.has(me) && c.owner !== me).map(pub));
     }
     if (q.list) {
       let D = await data(false);

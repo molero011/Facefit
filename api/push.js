@@ -102,9 +102,9 @@ module.exports = async (req, res) => {
       payload = { title: 'Pedido de aluno 🙋', body: nick + ' quer treinar com você: ' + String(q.rq.msg || '').slice(0, 90), tag: 'ptreq-' + u.id, url: '/#coach' };
     } else if (type === 'ptinv') {
       // personal convidou alguém pelo perfil
-      const c = (await db('/rest/v1/saves?select=inv:data->coach->invites,code:data->coach->>inv,cn:data->coach->>nome&user_id=eq.' + u.id, svc))[0];
+      const c = (await db('/rest/v1/saves?select=inv:data->coach->invites,code:data->coach->>inv,cid:data->coach->>id,cn:data->coach->>nome&user_id=eq.' + u.id, svc))[0];
       if (!c || !Array.isArray(c.inv) || !c.inv.includes(to) || !require('./coach.js').invOk(c.code)) return res.status(200).json({ sent: 0 });
-      payload = { title: 'Convite de personal 🏋️', body: String(c.cn || nick).slice(0, 30) + ' quer te colocar no time de alunos dele. Toca pra ver.', tag: 'ptinv-' + u.id, url: '/#coach' };
+      payload = { title: 'Convite de personal 🏋️', body: String(c.cn || nick).slice(0, 30) + ' quer te colocar no time de alunos dele. Toca pra aceitar.', tag: 'ptinv-' + u.id, url: '/#ptjoin=' + String(c.cid || '') };
     } else if (type === 'coach' || type === 'ptlog' || type === 'ptjoin') {
       // personal ↔ aluno: confere no backup que um é mesmo personal do outro
       const coachUid = type === 'ptjoin' ? to : u.id, studUid = type === 'ptjoin' ? u.id : to;
