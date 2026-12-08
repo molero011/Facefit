@@ -3037,7 +3037,7 @@ function renderPerfil(T){try{const pn=$('apItems')&&$('apItems').closest('.pn');
   $('eName').value=S.name;$('eCty').value=S.country||'BR';if(B){$('eSex').value=B.sex;$('eAge').value=B.age;$('eH').value=outCm(B.h);$('eW').value=outKg(B.w);$('eGoal').value=B.goal}}
 
 /* ================= registrar treino ================= */
-function commit(a){if(ptOn())return ptCommit(a);const s0=st(),gd0=gatesDone();a=Object.assign({id:Date.now(),t:Date.now(),day:TODAY()},a);a.base=Math.round(a.base*10)/10;
+function commit(a){const pf=LASTPF&&Date.now()-LASTPF.t<8000?LASTPF.v:(ptOn()?S.ptFor:null);LASTPF=null;if(pf&&pf.uid&&S.coach)return ptCommit(a,pf);const s0=st(),gd0=gatesDone();a=Object.assign({id:Date.now(),t:Date.now(),day:TODAY()},a);a.base=Math.round(a.base*10)/10;
   if(a.base<1){toast('Pouco pra ganhar XP. Treina mais um pouco!');return null}
   a.rating=rateOf(a);a.win=a.plan?(a.done>=a.plan&&!a.sus):a.rating>=.9;a.xp=finalXP(a.base);if(PT.p&&PT.p.status==='live'&&PT.p.plan&&PT.p.plan.type===a.type&&S.party&&S.party.r!==PT.p.round){a.party={id:PT.p.id,r:PT.p.round};S.party.r=PT.p.round;setTimeout(()=>partySubmit(a),50)}const used=false;S.acts.push(a);
   const got=checkMissions(),placed=tryPlace();const s1=st();a.eloA=s1.elo;a.lvA=s1.l;save();render();
@@ -3063,9 +3063,9 @@ async function wake(on){try{if(on&&'wakeLock' in navigator&&!wl){wl=await naviga
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&LV){wake(true);drawLive()}});
 const lms=L=>L.acc+(L.run?Date.now()-L.st:0);
 function persist(){S.live=LV;save()}
-function openLive(L){LV=L;setTimeout(()=>presPing(true),300);persist();$('live').classList.add('on');document.body.style.overflow='hidden';wake(true);clearInterval(tickI);tickI=setInterval(tick,500);
+function openLive(L){if(L.ptFor===undefined)L.ptFor=ptOn()?{uid:S.ptFor.uid,nick:S.ptFor.nick}:null;LV=L;setTimeout(()=>presPing(true),300);persist();$('live').classList.add('on');document.body.style.overflow='hidden';wake(true);clearInterval(tickI);tickI=setInterval(tick,500);
   if(L.k==='run'&&L.run)startGPS();drawLive()}
-function closeLive(){clearInterval(tickI);stopGPS();LV=null;setTimeout(()=>presPing(true),300);S.live=null;save();$('live').classList.remove('on');document.body.style.overflow='';wake(false)}
+let LASTPF=null;function closeLive(){LASTPF=LV?{v:LV.ptFor===undefined?(ptOn()?S.ptFor:null):LV.ptFor,t:Date.now()}:null;clearInterval(tickI);stopGPS();LV=null;setTimeout(()=>presPing(true),300);S.live=null;save();$('live').classList.remove('on');document.body.style.overflow='';wake(false)}
 function hav(a,b){const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;const x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 let gpsAcc=null,lastDraw=0;
 function startGPS(){if(watch!==null||!('geolocation' in navigator))return;watch=navigator.geolocation.watchPosition(onPos,err=>{gpsAcc=-1;tick()},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
@@ -3105,10 +3105,10 @@ function drawLive(warn){const L=LV,el=$('live');if(!L)return;
     $('wBack').onclick=()=>drawLive();$('wYes').onclick=()=>setDone(true);return}
   if(L.rs){el.innerHTML=`<div class="ltop"><div class="lk">${lockIco} Descanso</div><span class="gps">Série ${L.set} de ${L.sets}</span></div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center"><h2 style="text-align:center;font-size:24px;font-weight:900;margin:0 0 4px">${esc(L.name)}</h2><div class="clock" id="lvRest" style="font-size:100px">0:00</div><p class="sm" style="text-align:center">Descanso sugerido de ${L.restT} s · mínimo de 20 s</p>
-    ${L.k2==='gym'?`<div class="r2"><div><label for="nKg">Carga da próxima (kg)</label><input id="nKg" type="number" inputmode="decimal" value="${outKg(L.kg)}"></div><div><label for="nRp">Reps da próxima</label><input id="nRp" type="number" inputmode="numeric" value="${L.reps}"></div></div>`:''}</div>
+    ${L.k2==='gym'&&L.pt?`<p class="sm" style="text-align:center;margin:8px 0 0">Próxima: <b style="color:var(--ink)">${dec(outKg(L.kg),L.kg%1?1:0)} ${IMP?'lb':'kg'} × ${L.reps}</b> · do seu personal</p>`:''}${L.k2==='gym'&&!L.pt?`<div class="r2"><div><label for="nKg">Carga da próxima (kg)</label><input id="nKg" type="number" inputmode="decimal" value="${outKg(L.kg)}"></div><div><label for="nRp">Reps da próxima</label><input id="nRp" type="number" inputmode="numeric" value="${L.reps}"></div></div>`:''}</div>
     <button class="btn big" id="lvNext" disabled>Libera em 20 s</button><button class="btn g" id="lvEdit">${L.pt?'💬 Pedir ajuste ao personal':'✎ Ajustar séries, reps e carga'}</button><button class="btn g" id="lvStop" style="background:none;color:var(--mut)">Sair / encerrar exercício</button>`;
     $('lvEdit').onclick=()=>{if(L.pt)return ptAskLive();if(L.k2==='gym'){L.kg=Math.max(0,inKg(num($('nKg').value)));L.reps=Math.max(1,Math.round(num($('nRp').value))||L.reps);persist()}liveEdit()};
-    $('lvNext').onclick=()=>{if(L.k2==='gym'){L.kg=Math.max(0,inKg(num($('nKg').value)));L.reps=Math.max(1,Math.round(num($('nRp').value))||L.reps)}L.rest+=Date.now()-L.rs;L.rs=null;L.ss=Date.now();persist();drawLive()};
+    $('lvNext').onclick=()=>{if(L.k2==='gym'&&!L.pt&&$('nKg')){L.kg=Math.max(0,inKg(num($('nKg').value)));L.reps=Math.max(1,Math.round(num($('nRp').value))||L.reps)}L.rest+=Date.now()-L.rs;L.rs=null;L.ss=Date.now();persist();drawLive()};
     $('lvStop').onclick=askStop;tick();return}
   el.innerHTML=`<div class="ltop"><div class="lk">${lockIco} Exercício travado</div><span class="gps ok">Série ${L.set} de ${L.sets}</span></div>
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center"><h2 style="font-size:28px;font-weight:900;margin-bottom:0">${esc(L.name)}</h2>${liveRig(L)}
@@ -3964,7 +3964,7 @@ function altsOf(x){if(x[0]==='gym'){const g=exGroup(x);return GYMX.filter(y=>y[1
   if(x[0]==='cal'){const t=CAL[x[1]][2];return CAL.map((c,i)=>['cal',i,x[2],c[2]===t?x[3]:c[2]?30:12]).filter(y=>!HIDEX.has(y[1]))}return[['tm'],['run']]}
 function applyBan(st){const ban=new Set((S.exBan||[]).concat([...HIDEX].map(i=>'c:'+i))),used=new Set(st.map(exKey));const out=[];st.forEach(x=>{if(!ban.has(exKey(x))){out.push(x);return}
   const alt=altsOf(x).find(y=>exGroup(y)===exGroup(x)&&!ban.has(exKey(y))&&!used.has(exKey(y)));if(alt){used.add(exKey(alt));out.push(alt)}});return out}
-function getPlay(id){const p=getPlay0(id);if(!p)return null;const c=ptLocked(id)?null:(S.plCust||{})[custKey(id)];return Object.assign({},p,{st:applyBan(c?c.map(x=>x.slice()):p.st.map(x=>x.slice())),cust:!!c})}
+function getPlay(id){const p=getPlay0(id);if(!p)return null;const c=ptLocked(id)?null:(S.plCust||{})[custKey(id)];return Object.assign({},p,{st:ptLocked(id)?p.st.map(x=>x.slice()):applyBan(c?c.map(x=>x.slice()):p.st.map(x=>x.slice())),cust:!!c})}
 function getPlay0(id){if(!id)return null;if(/^wk-/.test(id)){if(!S.week)return null;const day=id.slice(3),dw=new Date(day+'T12:00:00').getDay(),fs=dayF(S.week.days[dw]);if(!fs.length)return null;const st=mergeSt(S.week.mode,fs);
   return{id,n:'Treino de '+fNames(fs),d:WDL[dw]+' · '+(S.week.mode==='home'?'em casa':'academia'),c:'#ff5500',st}}if(/^pt:/.test(id)){const k=id.slice(3),pl=(S.ptPlans||[]).find(x=>x.id===k)||((S.coach&&S.coach.plans)||[]).find(x=>x.id===k);if(!pl||!pl.st||!pl.st.length)return null;return{id,n:pl.n,d:pl.d||'Treino do seu personal',c:pl.c||'#ff5500',st:pl.st.map(x=>x.slice()),bi:pl.bi||[]}}
   return PLAYS.find(p=>p.id===id)}
@@ -4555,6 +4555,7 @@ async function coachCfg(){coachList();
   if(!S.onb)return;
   if(S.coachPend&&S.coachPend!==S.myCoach){const id=S.coachPend;
     if(S.coach&&S.coach.id===id){delete S.coachPend;save(true);return}
+    if(S.myCoach&&S.myCoach!==id&&!(S.ptLeave&&Date.now()-S.ptLeave.t>3*864e5)){delete S.coachPend;save(true);sheet(`<h2>Você já tem personal</h2><p class="sm">Pra entrar em outro time, primeiro peça pro ${esc((S.myCoachMeta||{}).nome||'seu personal')} te liberar.</p><button class="btn" id="cpLv">Pedir pra sair do time atual</button><button class="btn g" data-close>Agora não</button>`);$('cpLv').onclick=ptLeaveReq;return}
     if(!S.sb){sheet(`<h2>Entrar no time do personal</h2><p class="sm">Crie sua conta (ou entre) e o link do personal já fica salvo. Ele vai montar seus treinos e acompanhar sua evolução.</p><button class="btn" data-close>Bora</button>`);return}
     let I;try{I=await coachGet(id,true)}catch(e){return}
     if(I.gone){delete S.coachPend;save(true);snack('Esse link de personal não existe mais.');return}
@@ -4565,7 +4566,7 @@ async function coachCfg(){coachList();
     $('ptJoin').onclick=()=>coachJoin(c);$('ptNo').onclick=()=>{delete S.coachPend;save(true);closeSheet()};return}
   if(S.coachPend===S.myCoach&&S.coachPend){delete S.coachPend;save(true)}
   if(S.myCoach)coachLoad(true);if(S.coach)coachOwn(true);if(!S.coach&&!S.myCoach)ptConvLoad();ptDot()}
-async function coachJoin(c){if(!S.sb)return;const b=$('ptJoin');if(b){b.disabled=true;b.textContent='Entrando…'}
+async function coachJoin(c){if(!S.sb)return;if(S.myCoach&&S.myCoach!==c.id&&!(S.ptLeave&&Date.now()-S.ptLeave.t>3*864e5))return ptLeaveReq();const b=$('ptJoin');if(b){b.disabled=true;b.textContent='Entrando…'}
   if(S.cmeta&&S.cmeta.pt)delete S.cmeta;S.ptReq=null;S.ptJoinT=Date.now();S.myCoach=c.id;S.myCoachMeta={id:c.id,nome:c.nome,cor:c.cor,cref:c.cref,owner:c.owner};delete S.coachPend;S.ptPlans=[];S.ptMe=null;S.ptFr=null;save(true);
   try{await pushSave(true)}catch(e){S.myCoach=null;save(true);snack('Sem internet. Tenta de novo.');if(b){b.disabled=false;b.textContent='Entrar no time'}return}
   await ptFriend(c.owner);pushTo(c.owner,'ptjoin');closeSheet();snack('Agora você treina com '+c.nome+' 💪');S.ptConv=[];ptDot();setTimeout(()=>coachLoad(true).then(()=>{coachRender();coachStudent()}),400)}
@@ -4575,6 +4576,7 @@ async function coachLeave(){sheet(`<h2>Sair do personal?</h2><p class="sm">Os tr
 /* aluno: baixa treinos, metas, agenda, dieta e o que o personal registrou */
 let COLT=0;async function coachLoad(force){if(!S.myCoach||!S.sb||!navigator.onLine)return;if(!force&&Date.now()-COLT<60000)return;COLT=Date.now();
   let I;try{I=await coachGet(S.myCoach,true)}catch(e){return}
+  if(!I.gone&&!I.auth)return;
   if(I.gone||!I.student){if(I.gone||Date.now()-(S.ptJoinT||0)>120000){const n=(S.myCoachMeta||{}).nome||'Seu personal';S.myCoach=null;S.myCoachMeta=null;S.ptPlans=[];S.ptMe=null;S.ptLeave=null;if(S.cmeta&&S.cmeta.pt)delete S.cmeta;save(true);render();snack(n+' te tirou do time. Você pode entrar no time de outro personal.')}return}
   const c=I.coach;S.myCoachMeta={id:c.id,nome:c.nome,cor:c.cor,cref:c.cref,owner:c.owner};
   const old=JSON.stringify([S.ptPlans,S.ptMe,!!I.rankOff]);S.ptPlans=I.plans||[];S.ptMe=I.me||null;S.ptRank=I.ranking||[];S.ptRankOff=!!I.rankOff;
@@ -4605,7 +4607,7 @@ function coachRender(){const me=S.myCoachMeta&&S.myCoach?S.myCoachMeta:null,ag=S
     :!S.ptInv?'':`<button class="card pth pt0" data-ptnew="1"><span class="ptav">+</span><div><small>É PERSONAL TRAINER?</small><b>Montar meu painel de personal</b><span>Alunos, treinos, metas, dieta e ranking</span></div><em>Criar</em></button>`;
   ptBar()}
 function ptBarX(){}
-function ptBar(){try{ptRankTab()}catch(e){}let b=$('ptBar');if(!ptOn()){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='ptBar';document.body.appendChild(b)}
+function ptBar(){try{ptRankTab()}catch(e){}let b=$('ptBar');if(!ptOn()){if(S.ptFor&&!LV&&!S.live)ptStop(true);if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='ptBar';document.body.appendChild(b)}
   b.innerHTML=`<span>🧑‍🏫 Treinando <b>${esc(S.ptFor.nick)}</b> · vai pro perfil dele</span><button id="ptBarX">Encerrar</button>`;$('ptBarX').onclick=()=>ptStop()}
 
 /* ---------- virar personal ---------- */
@@ -4661,7 +4663,7 @@ async function coachPanel(tab){if(!S.coach)return coachCreate();tab=tab||'al';
   document.querySelectorAll('[data-pte]').forEach(b=>b.onclick=()=>planEditor(b.dataset.pte||null));
   document.querySelectorAll('[data-rqc]').forEach(b=>b.onclick=()=>ptChat(b.dataset.rqc));
   document.querySelectorAll('[data-rqn]').forEach(b=>b.onclick=()=>{c.reqDecl=(c.reqDecl||[]).concat(b.dataset.rqn).slice(-200);save(true);pushSave(true).catch(()=>{});coachPanel('rq')});
-  document.querySelectorAll('[data-rqa]').forEach(b=>b.onclick=async()=>{const u=b.dataset.rqa;c.invites=[...new Set((c.invites||[]).filter(x=>x!==u).concat(u))].slice(-300);save(true);b.textContent='Enviando…';try{await pushSave(true);pushTo(u,'ptinv');snack('Convite enviado. Quando ele aceitar, entra no seu time.')}catch(e){snack('Sem internet.')}b.textContent='✓ Convite enviado'});
+  document.querySelectorAll('[data-rqa]').forEach(b=>b.onclick=async()=>{const u=b.dataset.rqa;c.blocked=(c.blocked||[]).filter(x=>x!==u);c.invites=[...new Set((c.invites||[]).filter(x=>x!==u).concat(u))].slice(-300);save(true);b.textContent='Enviando…';try{await pushSave(true);pushTo(u,'ptinv');snack('Convite enviado. Quando ele aceitar, entra no seu time.')}catch(e){snack('Sem internet.')}b.textContent='✓ Convite enviado'});
   if($('ptShare'))$('ptShare').onclick=()=>{const u=ptLink(c.id),t='Treina comigo no FaceFit! Entra no meu time de alunos: '+u;if(navigator.share)navigator.share({title:'FaceFit',text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);snack('Link copiado!')}};
   if($('ptCopy'))$('ptCopy').onclick=()=>{try{navigator.clipboard.writeText(ptLink(c.id));snack('Link copiado!')}catch(e){snack(ptLink(c.id))}};
   if($('ptEdit'))$('ptEdit').onclick=coachEdit}
@@ -4674,7 +4676,7 @@ function coachEdit(){const c=S.coach;let cor=c.cor;sheet(`<div style="text-align
   $('ptBk').onclick=()=>coachPanel('conv');
   $('ptOk').onclick=async()=>{const n=$('ptN').value.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();if(n.length<2||BADW.test(n+' '))return snack('Nome inválido.');c.nome=n.slice(0,30);c.cref=$('ptC').value.replace(/[^\p{L}\p{N}/ -]/gu,'').trim().slice(0,20);c.cidade=$('ptCi').value.replace(/[<>]/g,'').trim().slice(0,30);c.preco=$('ptPr').value.replace(/[<>]/g,'').trim().slice(0,40);c.bio=$('ptBio').value.replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,160);c.cor=cor;save(true);try{await pushSave(true)}catch(e){}render();coachPanel('conv')};
   $('ptDel').onclick=()=>{sheet(`<h2>Apagar painel?</h2><p class="sm">Seus alunos perdem os treinos, metas e dieta que você montou. Não dá pra desfazer.</p><button class="btn red" id="ptDel2">Apagar</button><button class="btn g" id="ptBk2">Cancelar</button>`);$('ptBk2').onclick=coachEdit;
-    $('ptDel2').onclick=async()=>{S.coach=null;S.ptFor=null;CO.own=null;save(true);try{await pushSave(true)}catch(e){}if(S.sb)COACHU.delete(S.sb.uid);closeSheet();render();go('coach');snack('Painel apagado.')}}}
+    $('ptDel2').onclick=async()=>{if(S.coach&&S.coach.inv)S.ptGrantOff=S.coach.inv;S.coach=null;S.ptFor=null;CO.own=null;save(true);try{await pushSave(true)}catch(e){}if(S.sb)COACHU.delete(S.sb.uid);closeSheet();render();go('coach');snack('Painel apagado.')}}}
 
 /* ---------- um aluno: comida, água, treinos (com/sem você), peso, metas, dieta ---------- */
 /* frequência: quantas vezes foi, média por semana, faltas nos dias marcados, calendário de 4 semanas */
@@ -4881,9 +4883,9 @@ function ptConvBind(){const L=S.ptConv||[];document.querySelectorAll('[data-pcy]
 /* aba "Personal" dentro do Ranking (no lugar dos clãs) */
 const ptRankOn=()=>!!(S.coach||(S.myCoach&&!S.ptRankOff));
 function ptRankTab(){const b=document.querySelector('#rankTabs [data-t=p]');if(b)b.style.display=ptRankOn()?'':'none';if(LB.tab==='p'&&!ptRankOn()||LB.tab==='c')LB.tab='f'}
-let PTB=0;async function ptBoard(){const el=$('lbList');if(!el||LB.tab!=='p')return;Q('#rankTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='p'));$('rankCta').innerHTML='';
+let PTB=0,PTBL=0;async function ptBoard(){const el=$('lbList');if(!el||LB.tab!=='p')return;Q('#rankTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='p'));$('rankCta').innerHTML='';
   const own=!!S.coach,R=own?((CO.own&&CO.own.ranking)||null):(S.ptRank||null),nm=own?S.coach.nome:(S.myCoachMeta||{}).nome,on=own?(CO.own?CO.own.rankOn!==false:S.coach.rankOn!==false):true;
-  if(!R){el.innerHTML='<div class="nload"><i></i>Carregando o time…</div>';if(own)await coachOwn(true);else await coachLoad(true);if(LB.tab==='p')ptBoard();return}
+  if(!R){if(PTBL)return;PTBL=1;el.innerHTML='<div class="nload"><i></i>Carregando o time…</div>';try{if(own)await coachOwn(true);else await coachLoad(true)}catch(e){}PTBL=0;if(LB.tab!=='p')return;if(own?(CO.own&&CO.own.ranking):S.ptRank)return ptBoard();el.innerHTML='<p class="sm" style="text-align:center;margin:20px 0">Sem conexão agora. Tenta de novo daqui a pouco.</p>';return}
   const ids=R.map(r=>r.id),need=ids.filter(i=>!(NS.prof&&NS.prof[i]));if(need.length&&Date.now()-PTB>5000){PTB=Date.now();profs(need).then(()=>{if(LB.tab==='p')ptBoard()}).catch(()=>{})}
   el.innerHTML=`<div class="ptrkh"><div><small>RANKING DO TIME</small><b>${esc(nm||'Personal')}</b><span>${R.length} ${R.length===1?'aluno':'alunos'} · XP da season</span></div>${own?`<label class="ptsw"><input type="checkbox" id="ptRkOn"${on?' checked':''}><i></i><span>${on?'Alunos veem':'Só você vê'}</span></label>`:''}</div>
    ${R.length?R.map((r,i)=>{const p=(NS.prof&&NS.prof[r.id])||{};return `<button class="ptrr${S.sb&&r.id===S.sb.uid?' me':''}" data-pl2="${r.id}"><em class="${i<3?'m'+i:''}">${i+1}</em>${avaHTML(42,p.frame,p.photo||'',r.nick)}<b>${esc(r.nick)}</b><span>${fmt(r.xp)}<small> XP</small></span></button>`}).join(''):'<p class="sm" style="text-align:center;margin:20px 0">Ainda ninguém no time.</p>'}`;
@@ -4956,18 +4958,18 @@ function ptTrain(uid,nick){const L=(S.coach.plans||[]).filter(p=>p.to==='all'||p
    ${L.map(p=>`<button class="card ptpc" data-ptg="${esc(p.id)}" style="--pc:${p.c}"><b>${esc(p.n)}</b><span>${p.st.length} exercícios</span></button>`).join('')}
    <button class="btn g" data-ptg="">Treino livre (escolho na hora)</button><button class="btn g" data-close>Cancelar</button></div>`);
   document.querySelectorAll('[data-ptg]').forEach(b=>b.onclick=()=>ptStart(uid,nick,b.dataset.ptg||null))}
-function ptStart(uid,nick,pid){if(LV)return snack('Termina o exercício que está aberto primeiro.');
+function ptStart(uid,nick,pid){if(LV||S.live)return snack('Termina ou descarta o exercício que está parado primeiro.');
   S.ptFor={uid,nick:String(nick||'Aluno').slice(0,24),t:Date.now(),pl:pid?'pt:'+pid:null,prev:S.plq&&!/^pt:/.test(S.plq.id)?S.plq:null};
   if(pid){S.plq={id:'pt:'+pid,i:0,d:[]}}save(true);closeSheet();ptBar();go('play');snack('Treinando '+S.ptFor.nick+'. Tudo que você marcar vai pro perfil dele.');
   if(pid)setTimeout(()=>playSheet('pt:'+pid),350)}
 function ptStop(quiet){const f=S.ptFor;if(!f)return;if(S.plq&&f.pl&&S.plq.id===f.pl)S.plq=f.prev||null;else if(!S.plq&&f.prev)S.plq=f.prev;S.ptFor=null;save(true);ptBar();try{renderPlays()}catch(e){}if(!quiet)snack('Treino com '+f.nick+' encerrado.')}
-function ptCommit(a){const f=S.ptFor;a=Object.assign({id:Date.now(),t:Date.now(),day:TODAY()},a);a.base=Math.round(a.base*10)/10;if(a.base<1){snack('Pouco pra contar. Faz mais um pouco!');return null}
+function ptCommit(a,pf){const f=Object.assign({},S.ptFor||{},pf||{});a=Object.assign({id:Date.now(),t:Date.now(),day:TODAY()},a);a.base=Math.round(a.base*10)/10;if(a.base<1){snack('Pouco pra contar. Faz mais um pouco!');return null}
   const keep=['type','label','base','min','kcal','reps','km','plan','done','info'],o={};keep.forEach(k=>{if(a[k]!=null)o[k]=a[k]});
   const c=S.coach;c.sent=(c.sent||[]).concat({id:a.id,to:f.uid,t:a.t,a:o}).slice(-150);save(true);
   pushSave(true).then(()=>pushTo(f.uid,'ptlog')).catch(()=>snack('Sem internet: envia quando voltar.'));
   let h=`<div class="pmh w"><span>ENVIADO PRO PERFIL DE ${esc(f.nick.toUpperCase())}</span></div><h3 style="font-size:20px;margin-top:10px">${esc(a.label)}</h3>
    <div class="lstat"><div><b>${a.kcal?fmt(a.kcal):'--'}</b><span>kcal</span></div><div><b>${a.min?clk(a.min*60000):'--'}</b><span>tempo</span></div><div><b>${a.km?dec(a.km,2):a.reps?fmt(a.reps):a.done||'--'}</b><span>${a.km?'km':a.reps?'reps':'séries'}</span></div></div><p class="sm">Ele recebe notificação e o XP entra no perfil dele.</p>`;
-  h+=playAfter(a);if(f.pl&&!S.plq){S.ptFor.pl=null;h+='<p class="sm" style="color:var(--gr);font-weight:800">Treino do aluno completo! 🔥</p>';setTimeout(()=>ptStop(true),50)}
+  h+=playAfter(a);if(f.pl&&!S.plq&&S.ptFor){S.ptFor.pl=null;h+='<p class="sm" style="color:var(--gr);font-weight:800">Treino do aluno completo! 🔥</p>';setTimeout(()=>ptStop(true),50)}
   sheet(h+'<button class="btn" data-close>Fechou</button>');return a}
 
 /* ---------- tela do aluno ---------- */
@@ -4985,7 +4987,7 @@ async function coachStudent(){const me=S.myCoachMeta;if(!me||!S.myCoach)return c
     ${M.tr||M.tm?`<div class="ptk" style="margin-top:10px">${M.tr?`<div class="${days>=M.tr?'ok':''}"><b>${days}/${M.tr}</b><span>treinos na semana</span></div>`:''}${M.tm?`<div class="${tmMin>=M.tm?'ok':''}"><b>${tmMin}/${M.tm}</b><span>min de esteira na semana</span></div>`:''}</div>`:''}</div>
    ${M.dieta?`<div class="ptsec"><h3>Dieta do personal${dk.k?`<em>${fmt(dk.k)} kcal${dk.p?' · '+fmt(dk.p)+' g prot':''}</em>`:''}</h3>${M.dieta.map(x=>`<div class="ptml2"><div><b>${esc(x.m)}</b>${x.h?`<small>${esc(x.h)}</small>`:''}</div><p>${esc(x.t).replace(/\n/g,'<br>')}</p>${x.k||x.p?`<span>${x.k?fmt(x.k)+' kcal':''}${x.k&&x.p?' · ':''}${x.p?fmt(x.p)+' g proteína':''}</span>`:''}</div>`).join('')}</div>`:''}
    ${(M.av||[]).length?`<div class="ptsec">${avStudentHTML().replace('<div class="lbl" style="margin:14px 0 6px">Avaliação física</div>','<h3>Avaliação física</h3>')}</div>`:''}
-   ${S.ptRankOff?'':`<div class="ptsec"><h3>Ranking do time${my>=0?`<em>você é #${my+1}</em>`:''}</h3>`}${rk.length?`<div class="ptrk2">${rk.slice(0,30).map((r,i)=>`<button data-pl2="${r.id}" class="${S.sb&&r.id===S.sb.uid?'me':''}"><em class="${i<3?'m'+i:''}">${i+1}</em><b>${esc(r.nick)}</b><span>${fmt(r.xp)} XP</span></button>`).join('')}</div>`:'<p class="sm">Carregando…</p>'}${S.ptRankOff?'':'</div>'}
+   ${S.ptRankOff?'':`<div class="ptsec"><h3>Ranking do time${my>=0?`<em>você é #${my+1}</em>`:''}</h3>`}${S.ptRankOff?'':rk.length?`<div class="ptrk2">${rk.slice(0,30).map((r,i)=>`<button data-pl2="${r.id}" class="${S.sb&&r.id===S.sb.uid?'me':''}"><em class="${i<3?'m'+i:''}">${i+1}</em><b>${esc(r.nick)}</b><span>${fmt(r.xp)} XP</span></button>`).join('')}</div>`:'<p class="sm">Carregando…</p>'}${S.ptRankOff?'':'</div>'}
    <button class="btn" id="psChat" style="margin-top:6px">💬 Falar com o personal / tirar dúvida</button><button class="cldel" id="psOut">${S.ptLeave&&S.ptLeave.c===S.myCoach?'Pedido de saída enviado · ver':'Pedir pra sair do time'}</button></div>`);
   $('psChat').onclick=$('psChat2').onclick=()=>ptChat(me.owner);$('psOut').onclick=ptLeaveReq;ptConvBind()}
 function coachOpen(){go('coach')}
@@ -4996,7 +4998,7 @@ async function coachTag(uid){const el=$('pvCoach');if(!el)return;el.innerHTML=''
      <div class="ptpst"><div><b>${W.coach.n||0}</b><small>${(W.coach.n||0)===1?'aluno':'alunos'}</small></div>${W.coach.preco?`<div><b>${esc(W.coach.preco)}</b><small>valor</small></div>`:''}</div>
      ${uid!==me&&!S.coach&&S.myCoach!==W.coach.id&&W.coach.id?`<button class="ptpreq" id="pvPtReq">${S.ptReq&&S.ptReq.to===W.coach.id?'✓ Pedido enviado':'Solicitar treino com ele'}</button>`:''}</div>`:'')+(W.myCoach?`<span class="ptchip" style="--pc:${W.myCoach.cor}">Personal: ${esc(W.myCoach.nome)}</span>`:'');
   if($('pvPtReq'))$('pvPtReq').onclick=()=>{closePv();ptRequest(Object.assign({},W.coach,{uid:W.coach.owner}))};
-  if($('pvPtInv'))$('pvPtInv').onclick=async()=>{const c=S.coach;c.invites=[...new Set((c.invites||[]).filter(x=>x!==uid).concat(uid))].slice(-300);save(true);$('pvPtInv').textContent='Enviando…';
+  if($('pvPtInv'))$('pvPtInv').onclick=async()=>{const c=S.coach;c.blocked=(c.blocked||[]).filter(x=>x!==uid);c.invites=[...new Set((c.invites||[]).filter(x=>x!==uid).concat(uid))].slice(-300);save(true);$('pvPtInv').textContent='Enviando…';
     try{await pushSave(true);pushTo(uid,'ptinv');$('pvPtInv').textContent='✓ Convite enviado';snack('Convite enviado. Quando aceitar, entra no seu time.')}catch(e){$('pvPtInv').textContent='Sem internet. Tenta de novo.'}}}catch(e){}}
 document.addEventListener('click',e=>{const pl=e.target.closest&&e.target.closest('#coachView [data-pl2]');if(pl){showPlayerId(pl.dataset.pl2);return}const t=e.target.closest&&e.target.closest('[data-ptpanel],[data-ptme],[data-ptnew],[data-ptp]');if(!t)return;
   if(t.dataset.ptpanel||t.dataset.ptme){if(t.closest('#sheet'))closeSheet();go('coach')}else if(t.dataset.ptnew)coachCreate();else if(t.dataset.ptp!=null){closeSheet();setTimeout(()=>playSheet('pt:'+t.dataset.ptp),60)}});
@@ -5010,7 +5012,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 /* conta liberada pelo admin vira personal sozinha */
 async function ptGrantCheck(){if(!S.sb||S.coach||!navigator.onLine)return;CO.grantT=Date.now();
   try{const r=await sb('/rest/v1/payments?select=id,item,status&uid=eq.'+S.sb.uid+'&status=eq.ptinv');const it=(r||[]).map(x=>String(x.item||'')).filter(x=>/^ptinv:[0-9a-f]{12}-[0-9a-f]{12}$/.test(x)).pop();if(!it)return;
-    const code=it.slice(6),j=await (await fetch('/api/coach?inv='+code,{headers:{Authorization:'Bearer '+await fresh()}})).json();if(!j.ok||j.used||S.coach)return;
+    const code=it.slice(6);if(code===S.ptGrantOff)return;const j=await (await fetch('/api/coach?inv='+code,{headers:{Authorization:'Bearer '+await fresh()}})).json();if(!j.ok||j.used||S.coach)return;
     const nome=(S.name||'Personal').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,30)||'Personal';
     S.coach={inv:code,id:'pt-'+code.slice(0,6),nome,cref:'',cor:'#7c3aed',t:Date.now(),plans:[],blocked:[],alunos:{},sent:[]};delete S.ptInv;save(true);try{await pushSave(true)}catch(e){}
     COACHU.add(S.sb.uid);COACHL=0;render();ptDot();

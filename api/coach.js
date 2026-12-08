@@ -156,7 +156,13 @@ async function build() {
   const usedInv = new Map();
   for (const c of cand) { if (coaches.has(c.id) || byOwner.has(c.owner) || usedInv.has(c.inv)) continue; coaches.set(c.id, c); byOwner.set(c.owner, c); usedInv.set(c.inv, c.owner); }
   grCache.t = 0;
-  const gr = (await granted()).filter(g => !byOwner.has(g.uid) && !usedInv.has(g.code) && !coaches.has('pt-' + g.code.slice(0, 6)));
+  let gr = (await granted()).filter(g => !byOwner.has(g.uid) && !usedInv.has(g.code) && !coaches.has('pt-' + g.code.slice(0, 6)));
+  const grSkip = new Set((await granted()).map(g => g.uid).filter(u => !gr.some(g => g.uid === u) && !byOwner.has(u)));
+  if (gr.length) {
+    const off = await db('/rest/v1/saves?select=user_id,g:data->>ptGrantOff&user_id=in.(' + gr.map(g => g.uid).join(',') + ')');
+    const offM = new Map(off.map(r => [r.user_id, r.g]));
+    gr = gr.filter(g => { if (offM.get(g.uid) === g.code) { grSkip.add(g.uid); return false; } return true; });
+  }
   if (gr.length) {
     const ps = await db('/rest/v1/profiles?select=id,nick&id=in.(' + gr.map(g => g.uid).join(',') + ')');
     const nk = new Map(ps.map(p => [p.id, p.nick]));
@@ -178,7 +184,7 @@ async function build() {
     const ps = await db('/rest/v1/profiles?select=id,nick,season,season_xp,workouts&id=in.(' + part.join(',') + ')');
     for (const p of ps) prof.set(p.id, { id: p.id, nick: p.nick || 'Aluno', xp: p.season === sid && plausible(p) ? Math.round(+p.season_xp || 0) : 0, workouts: +p.workouts || 0 });
   }
-  cache = { t: Date.now(), data: { usedInv, coaches, byOwner, studentsOf, coachOf, prof } };
+  cache = { t: Date.now(), data: { grSkip, usedInv, coaches, byOwner, studentsOf, coachOf, prof } };
   return cache.data;
 }
 async function data(fresh) {
@@ -193,7 +199,7 @@ async function coachRow(owner) {
   if (c.alunos && typeof c.alunos === 'object') for (const u of Object.keys(c.alunos).slice(0, 500)) { if (UUID.test(u)) { const a = cleanAluno(c.alunos[u]); if (a) alunos[u] = a; } }
   const sent = (Array.isArray(c.sent) ? c.sent : []).slice(-200).map(cleanSent).filter(Boolean);
   // no máximo 4 treinos registrados pelo personal por aluno por dia
-  const cnt = {}, okSent = sent.filter(e => { const k = e.to + e.day; cnt[k] = (cnt[k] || 0) + 1; return cnt[k] <= 4; });
+  const cnt = {}, okSent = sent.filter(e => { const k = e.to + e.day; cnt[k] = (cnt[k] || 0) + 1; return cnt[k] <= 30; });
   return { full: parseCoach(owner, c), alunos, sent: okSent };
 }
 // resumo de hoje de cada aluno (comida, proteína, água, peso, dias treinados no mês) e pedido de saída
@@ -217,7 +223,7 @@ async function requests(c, D) {
   const rows = await db('/rest/v1/saves?select=user_id,rq:data->ptReq&data->ptReq->>to=eq.' + c.id + '&limit=200');
   const out = [];
   for (const r of rows) {
-    const q = r.rq; if (!q || typeof q !== 'object' || r.user_id === c.owner || c.blocked.has(r.user_id) || D.coachOf.get(r.user_id) === c.id) continue;
+    const q = r.rq; if (!q || typeof q !== 'object' || r.user_id === c.owner || D.coachOf.get(r.user_id) === c.id) continue;
     out.push({ id: r.user_id, msg: txtL(q.msg, 300), t: +q.t || 0 });
   }
   if (out.length) {
@@ -264,7 +270,8 @@ let cronDay = '';
 async function cron(req, res) {
   const sec = process.env.CRON_SECRET, auth = req.headers && (req.headers.authorization || '');
   const ua = String((req.headers && req.headers['user-agent']) || '');
-  if (sec ? auth !== 'Bearer ' + sec : !/vercel-cron/i.test(ua)) return res.status(401).json({ error: 'cron' });
+  const hh = new Date().getUTCHours();
+  if (sec ? auth !== 'Bearer ' + sec : (!/vercel-cron/i.test(ua) || hh < 9 || hh > 11)) return res.status(401).json({ error: 'cron' });
   const today = brDay();
   if (cronDay === today) return res.status(200).json({ sent: 0, again: true });
   cronDay = today;
@@ -300,31 +307,24 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, used: !!u && u !== me });
     }
     if (q.convites) {
-      // convites que personais mandaram pra mim pelo meu perfil
+      // convites que personais mandaram pra mim pelo meu perfil (lido do backup de cada personal)
       const me = await whoAmI(req.headers && (req.headers.authorization || req.headers.Authorization));
       if (!me) return res.status(401).json({ error: 'login' });
-      const D = await data(false), mine = D.coachOf.get(me);
-      // busca direto quem tem meu id nos convites (sem esperar o cache)
-      const rows = await db('/rest/v1/saves?select=user_id,co:data->coach&data->coach->invites=cs.' + encodeURIComponent(JSON.stringify([me])) + '&limit=20');
-      const out = [];
-      for (const r of rows) {
-        const c = r.co && typeof r.co === 'object' ? parseCoach(r.user_id, r.co) : null; if (!c) continue;
-        const k = D.coaches.get(c.id); if (k && k.owner !== c.owner) continue; // id de outro personal
-        if (c.id === mine || c.owner === me || c.blocked.has(me) || !c.invites.has(me)) continue;
-        out.push(pub(c));
-      }
-      return res.status(200).json(out);
+      let D = await data(false);
+      if (Date.now() - cache.t > 8000) D = await build();
+      const mine = D.coachOf.get(me);
+      return res.status(200).json([...D.coaches.values()].filter(c => c.invites.has(me) && c.id !== mine && c.owner !== me).map(pub));
     }
     if (q.list) {
       let D = await data(false);
-      if ((await granted()).some(g => !D.byOwner.has(g.uid)) && Date.now() - cache.t > 3000) D = await build();
+      if ((await granted()).some(g => !D.byOwner.has(g.uid) && !D.grSkip.has(g.uid)) && Date.now() - cache.t > 3000) D = await build();
       const out = [...D.coaches.values()].map(c => Object.assign(pub(c), { uid: c.owner, n: (D.studentsOf.get(c.id) || []).length }));
       return res.status(200).json(out);
     }
     if (q.who) {
       const uid = String(q.who); if (!UUID.test(uid)) return res.status(400).json({ error: 'who' });
       let D = await data(false);
-      if (!D.byOwner.has(uid) && (await granted()).some(g => g.uid === uid) && Date.now() - cache.t > 3000) D = await build();
+      if (!D.byOwner.has(uid) && !D.grSkip.has(uid) && (await granted()).some(g => g.uid === uid) && Date.now() - cache.t > 3000) D = await build();
       const mine = D.byOwner.get(uid), cid = D.coachOf.get(uid), his = cid && D.coaches.get(cid);
       return res.status(200).json({ coach: mine ? Object.assign(pub(mine), { n: (D.studentsOf.get(mine.id) || []).length }) : null, myCoach: his ? pub(his) : null });
     }
@@ -334,10 +334,11 @@ module.exports = async (req, res) => {
     if (!c && Date.now() - cache.t > 5000) { D = await build(); c = D.coaches.get(id); }
     if (!c) return res.status(404).json({ error: 'coach' });
     const me = await whoAmI(req.headers && (req.headers.authorization || req.headers.Authorization));
-    if (me && me !== c.owner && D.coachOf.get(me) !== c.id && Date.now() - cache.t > 1000) { D = await build(); c = D.coaches.get(id) || c; }
+    if (me && me !== c.owner && D.coachOf.get(me) !== c.id && Date.now() - cache.t > (q.fresh ? 2000 : 15000)) { D = await build(); c = D.coaches.get(id) || c; }
     const rk = ranking(D, c), out = { coach: pub(c), n: rk.length, ranking: rk.slice(0, 100).map(s => ({ id: s.id, nick: s.nick, xp: s.xp })) };
-    if (!(me && (me === c.owner || D.coachOf.get(me) === c.id))) { const fc = (await coachRow(c.owner)).full; if (fc && !fc.rankOn) { out.ranking = []; out.rankOff = true; } }
+    if (!(me && (me === c.owner || D.coachOf.get(me) === c.id))) { out.ranking = []; }
     if (q.aluno) {
+      if (Date.now() - cache.t > 3000) { D = await build(); c = D.coaches.get(id) || c; }
       const u = String(q.aluno);
       if (!me || me !== c.owner) return res.status(403).json({ error: 'dono' });
       if (!UUID.test(u) || D.coachOf.get(u) !== c.id) return res.status(404).json({ error: 'aluno' });
@@ -361,8 +362,11 @@ module.exports = async (req, res) => {
       out.me = row.alunos[me] || null;
       out.sent = row.sent.filter(e => e.to === me && e.t > Date.now() - 14 * 864e5).map(e => ({ id: e.id, t: e.t, day: e.day, a: e.a }));
     }
+    out.auth = !!me;
     return res.status(200).json(out);
   } catch (e) {
     return res.status(500).json({ error: 'fail', detail: String(e.message || e).slice(0, 200) });
   }
 };
+
+module.exports.invOk = invOk;
