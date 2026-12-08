@@ -145,7 +145,7 @@ function parseCoach(owner, c) {
   return { id, owner, inv, nome, cref: txt(c.cref, 20), cidade: txt(c.cidade, 30), preco: txt(c.preco, 40), bio: txtL(c.bio, 160).replace(/\n/g, ' '), cor: COLORS.includes(c.cor) ? c.cor : '#ff5500', t: +c.t || 0,
     plans: (Array.isArray(c.plans) ? c.plans : []).slice(0, 40).map(cleanPlan).filter(Boolean),
     blocked: new Set((Array.isArray(c.blocked) ? c.blocked : []).map(String)),
-    invites: new Set((Array.isArray(c.invites) ? c.invites : []).slice(-300).map(String).filter(u => UUID.test(u))), rankOn: c.rankOn !== false };
+    invites: new Set((Array.isArray(c.invites) ? c.invites : []).slice(-300).map(String).filter(u => UUID.test(u))), rankOn: c.rankOn !== false, invT: c.invT && typeof c.invT === 'object' ? c.invT : {} };
 }
 async function build() {
   const rows = await dbAll('/rest/v1/saves?select=user_id,co:data->coach&data->coach=not.is.null');
@@ -313,7 +313,7 @@ module.exports = async (req, res) => {
       let D = await data(false);
       if (Date.now() - cache.t > 8000) D = await build();
       // o app filtra o personal atual (assim não some convite se o servidor ainda achar que é aluno)
-      return res.status(200).json([...D.coaches.values()].filter(c => c.invites.has(me) && c.owner !== me).map(pub));
+      return res.status(200).json([...D.coaches.values()].filter(c => c.invites.has(me) && c.owner !== me).map(c => Object.assign(pub(c), { t: +c.invT[me] || 0 })));
     }
     if (q.list) {
       let D = await data(false);
