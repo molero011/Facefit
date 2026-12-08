@@ -494,7 +494,7 @@ html.light .pprice>div{background:#fff8e6}
 
 .pst2{border-color:#3a2e00;padding:18px}.pst2h{display:flex;align-items:center;gap:8px;margin-bottom:4px}.pst2h b{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#e2b85c}.pdotg{width:8px;height:8px;border-radius:50%;background:#e2b85c;box-shadow:0 0 10px #e2b85c}
 .pchip{background:transparent;border:1px solid var(--ln);color:var(--mut);border-radius:20px;font:700 12px var(--ff);padding:6px 12px;cursor:pointer;white-space:nowrap}.pchip.on{border-color:var(--ink);color:var(--ink)}.pchip.gold{border-color:#5c4720;color:#e2b85c}
-.pchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px 0 2px}.pchips::-webkit-scrollbar{display:none}
+.osmdk{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}.pchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px 0 2px}.pchips::-webkit-scrollbar{display:none}.pchip{flex:0 0 auto;white-space:nowrap}
 .pblk{padding:18px 0;border-bottom:1px solid var(--ln)}.pbt{display:flex;flex-direction:column;gap:2px}.pbt span{font-size:15px;font-weight:800}.pbt small{font-size:12px;color:var(--mut)}
 .pbig{display:flex;align-items:baseline;gap:6px;margin:10px 0 4px;font-size:34px;font-weight:900;letter-spacing:-.02em}.pbig small{font-size:14px;color:var(--mut);font-weight:700}.pbig em{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;color:var(--mut)}.pbig em.up{color:var(--gr)}.pbig em.dn{color:var(--rd)}
 .spk{display:block;width:100%;height:74px}.spkl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:4px}.spk0{font-size:13px;color:var(--mut);padding:10px 0 2px}
@@ -1003,9 +1003,9 @@ html.light #splash{--bg:#f2f2f4;--neu:#16110d;background:radial-gradient(120% 70
   <div id="trainNow"></div>
   <div id="partyCard"></div>
   <div id="plays"></div>
-  <div class="tabs ptabs" id="playTabs"><button class="on" data-p="run"><i class="tic" data-pic="run"></i>Corrida</button><button data-p="gym"><i class="tic" data-pic="bench"></i>Academia</button><button data-p="cal"><i class="tic" data-pic="push"></i>Exercícios</button><button data-p="tm"><i class="tic" data-pic="tm"></i>Esteira</button><button data-p="out"><i class="tic" data-pic="out"></i>Ar livre</button></div>
+  <div class="tabs ptabs" id="playTabs"><button data-p="run" style="display:none"><i class="tic" data-pic="run"></i>Corrida</button><button class="on" data-p="gym"><i class="tic" data-pic="bench"></i>Academia</button><button data-p="cal"><i class="tic" data-pic="push"></i>Exercícios</button><button data-p="tm"><i class="tic" data-pic="tm"></i>Esteira</button><button data-p="out"><i class="tic" data-pic="out"></i>Ar livre</button></div>
 
-  <div class="pn on" id="p-run">
+  <div class="pn" id="p-run">
     <div class="card"><div class="lbl">Corrida na rua</div><h3 style="font-size:22px;margin:6px 0">GPS, mapa e calorias</h3>
       <p class="sm" style="margin:0">O app grava o trajeto, mede km, pace e calorias, e desenha o mapa no fim. Funciona sem internet: o GPS do iPhone é por satélite.</p>
       <div class="estx" id="estR"></div><button class="btn big" id="runGo">Iniciar corrida</button></div>
@@ -1013,7 +1013,7 @@ html.light #splash{--bg:#f2f2f4;--neu:#16110d;background:radial-gradient(120% 70
       <p class="sm">12 XP por km + 0,5 por minuto. Pace abaixo de 6:00 dá ×1,2; abaixo de 5:00, ×1,4; abaixo de 4:30, ×1,6.<br>Ex.: 3 km em 20 min ≈ 46 XP · 5 km em 28 min ≈ 89 XP.<br>Sem GPS vale só metade e fica marcada como não verificada.</p></div>
   </div>
 
-  <div class="pn" id="p-gym"><div class="card">
+  <div class="pn on" id="p-gym"><div class="card">
     <div class="lbl">Musculação</div>
     <label for="gEx" class="exl">Exercício</label><select id="gEx" class="exsel"></select><div class="gchips" id="gChips"></div><div class="exgrid" id="gGrid"></div><button class="howrow" id="gHow" type="button"></button>
     <div class="r3"><div><label for="gKg">Carga (kg)</label><input id="gKg" type="number" inputmode="decimal" min="0" value="20"></div><div><label for="gRp">Reps</label><input id="gRp" type="number" inputmode="numeric" min="1" value="10"></div><div><label for="gSt">Séries</label><input id="gSt" type="number" inputmode="numeric" min="1" max="10" value="4"></div></div>
@@ -1028,7 +1028,7 @@ html.light #splash{--bg:#f2f2f4;--neu:#16110d;background:radial-gradient(120% 70
     <div class="estx" id="estC"></div><button class="btn big" id="calGo">Começar (trava a tela)</button>
     <p class="sm">Apertou "série feita" rápido demais? O app desconfia e só conta as reps possíveis no tempo.</p></div></div>
 
-  <div class="pn" id="p-tm"><div class="tmmodes"><div class="card tmm">
+  <div class="pn" id="p-tm"><div class="tmmodes"><div class="card tmm" style="display:none">
     <div class="lbl">⏱ Modo cronômetro</div><h3 style="font-size:22px;margin:6px 0">Aperta e começa</h3>
     <p class="sm" style="margin:0">O tempo é contado pelo app (não dá pra digitar). No fim você coloca km e inclinação do painel e pode tirar foto como prova.</p>
     <div class="estx" id="estT"></div><button class="btn big" id="tmGo">Iniciar esteira</button>
@@ -1036,7 +1036,7 @@ html.light #splash{--bg:#f2f2f4;--neu:#16110d;background:radial-gradient(120% 70
     <div class="card tmm tmph"><div class="lbl">📷 Modo foto</div><h3 style="font-size:22px;margin:6px 0">Já terminou? Manda a foto</h3>
     <p class="sm" style="margin:0">Tira uma foto do painel da esteira no fim do treino. A IA lê tempo, distância, inclinação e calorias e já registra.</p>
     <button class="btn big g" id="tmPhB">📷 Enviar foto do painel</button><input id="tmPh" type="file" accept="image/*" style="display:none">
-    <p class="sm">Vale 90% do modo cronômetro. Cada foto só conta uma vez.</p></div></div></div>
+    <p class="sm">Cada foto só conta uma vez.</p></div></div></div>
 
   <div class="pn" id="p-out"><div class="card">
     <div class="lbl">Atividade ao ar livre</div>
@@ -2878,7 +2878,7 @@ function misSheet(k){const[t,p,id]=k.split('|');const m=(t==='d'?DAILY.concat(FI
   if($('misGo'))$('misGo').onclick=()=>{closeSheet();const[w,arg]=(m[6]||'play').split(':');
     if(w==='food')return document.querySelector('[data-food]')?.click();if(w==='water')return waterSheet();
     if(w==='corpo'){go('diet');return}
-    go('play');const tab={run:'run',tm:'tm',out:'out',cal:'cal',gym:'gym'}[w];if(tab)document.querySelector('#playTabs [data-p='+tab+']').click();
+    go('play');const tab={run:'tm',tm:'tm',out:'out',cal:'cal',gym:'gym'}[w];if(tab)document.querySelector('#playTabs [data-p='+tab+']').click();
     if(w==='cal'&&arg){const i=CAL.findIndex(c=>c[0]===arg);if(i>=0){$('cEx').value=i;$('cEx').dispatchEvent(new Event('change'))}}
     if(w==='out'&&arg)$('oEx').value=arg}}
 document.body.addEventListener('click',e=>{const mm=e.target.closest('[data-mm]');if(mm){e.stopPropagation();if(setMisMode(mm.dataset.mm)){render();toast(mm.dataset.mm==='casa'?'Missões de casa':'Missões de academia')}return}const x=e.target.closest('[data-rr]');if(x){e.stopPropagation();rrSheet(x.dataset.rr);return}const rp=e.target.closest('[data-repair]');if(rp){e.stopPropagation();repSheet();return}const r=e.target.closest('[data-mis]');if(r)misSheet(r.dataset.mis)});
@@ -3312,7 +3312,7 @@ function showAct(id){const a=S.acts.find(x=>String(x.id)===String(id));if(!a)ret
   h+=`<button class="btn g" data-close>Fechar</button><button class="btn" style="background:none;color:var(--rd)" id="dDel">Apagar treino</button>`;sheet(h);
   $('dDel').onclick=()=>sheet(`<h2>Apagar treino?</h2><p class="sm">O XP dele sai dos seus pontos.</p><button class="btn r" id="dOk">Apagar</button><button class="btn g" data-close>Cancelar</button>`)||($('dOk').onclick=()=>{if(a.sy)(S.delQ=S.delQ||[]).push(a.id);S.acts=S.acts.filter(x=>x.id!==a.id);recheckClaims();if(S.place&&!S.place.test&&new Set(S.acts.map(x=>x.day)).size<3)S.place=null;save();closeSheet();render()});
   if(hasP&&navigator.onLine)loadLeaflet().then(()=>{const el=$('dMap');if(!el||!window.L)return;el.innerHTML='';const m=window.L.map(el,{zoomControl:false,attributionControl:true});
-    window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(m);
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{className:'osmdk',attribution:'© OpenStreetMap',maxZoom:19}).addTo(m);
     const ll=a.path.map(p=>[p[0],p[1]]);const pl=window.L.polyline(ll,{color:'#ff5500',weight:5}).addTo(m);window.L.circleMarker(ll[0],{radius:7,color:'#000',fillColor:'#32d74b',fillOpacity:1}).addTo(m);window.L.circleMarker(ll[ll.length-1],{radius:7,color:'#ff5500',fillColor:'#fff',fillOpacity:1}).addTo(m);m.fitBounds(pl.getBounds(),{padding:[24,24]})}).catch(()=>{})}
 document.body.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&!e.target.closest('#sheet'))showAct(a.dataset.act);
   const ws=e.target.closest('[data-wsheet]');if(ws){waterSheet();return}
@@ -3783,7 +3783,7 @@ function partyPlan(type){const sel=id=>{const e=$(id);return e&&e.selectedOption
   if(type==='cal')return{type,ex:$('cEx').value,rp:$('cRp').value,st:$('cSt').value,label:`${sel('cEx')} · ${$('cSt').value}×${$('cRp').value}`};
   if(type==='out')return{type,ex:$('oEx').value,label:sel('oEx')};
   return{type,label:type==='run'?'Corrida na rua':'Esteira'}}
-function partyApplyPlan(pl){const tab=document.querySelector('#playTabs [data-p="'+pl.type+'"]');if(tab)tab.click();
+function partyApplyPlan(pl){const tab=document.querySelector('#playTabs [data-p="'+(pl.type==='run'?'tm':pl.type)+'"]');if(tab)tab.click();
   const setv=(id,v)=>{const e=$(id);if(e&&v!=null){e.value=v;e.dispatchEvent(new Event('change'));e.dispatchEvent(new Event('input'))}};
   if(pl.type==='gym'){setv('gEx',pl.ex);setv('gRp',pl.rp);setv('gSt',pl.st)}if(pl.type==='cal'){setv('cEx',pl.ex);setv('cRp',pl.rp);setv('cSt',pl.st)}if(pl.type==='out')setv('oEx',pl.ex)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!PGO[b.id]||!S.party||!PT.p)return;const p=PT.p,me=S.sb&&S.sb.uid;if(!['lobby','live'].includes(p.status))return;
@@ -3927,7 +3927,7 @@ function playSheet(id){EXBACK=null;if(ptLocked(id))return ptPlaySheet(id);const 
   document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>stEdit(id,p,+b.dataset.ed,setC));
   $('plAdd').onclick=()=>exPick(id,p,-1,setC);
   if($('plRst'))$('plRst').onclick=()=>{delete S.plCust[ck];save(true);renderPlays();playSheet(id)};
-  $('plGo').onclick=()=>{if(!(S.plq&&S.plq.id===id))S.plq={id,i:0};save(true);closeSheet();renderPlays();playStep()}}
+  $('plGo').onclick=()=>{if(!(S.plq&&S.plq.id===id))S.plq={id,i:0,t:Date.now()};save(true);closeSheet();renderPlays();playStep()}}
 function stEdit(id,p,i,setC){const x=p.st[i].slice(),gym=x[0]==='gym',tsec=x[0]==='cal'&&CAL[x[1]][2];let v={s:+x[2]||3,r:+x[3]||10,k:gym?(x[4]?outKg(x[4]):S.prs[x[1]]?outKg(Math.round(S.prs[x[1]]*.85/2.5)*2.5):0):0};const U=IMP?'lb':'kg';
   const row=(k,lab,step,min,max,unit)=>`<div class="sted"><span>${lab}</span><div class="stp"><button type="button" data-k="${k}" data-d="-${step}">−</button><input id="se_${k}" type="number" inputmode="decimal" value="${v[k]}" min="${min}" max="${max}"><button type="button" data-k="${k}" data-d="${step}">+</button></div><em>${unit}</em></div>`;
   sheet(`<div style="text-align:left"><h2 style="margin:2px 0 4px">${esc(stName(x))}</h2><p class="sm" style="margin:0 0 14px">Ajuste do seu jeito. Vale pra esse treino.</p>
@@ -3984,13 +3984,14 @@ function exPick(id,p,idx,setC){const multi=!!p.coach&&idx<0,sel=[];const cur=idx
     list();mbar()};draw()}
 
 function playStep(){const p=S.plq&&getPlay(S.plq.id);if(!p)return;if(plNextPend(p,S.plq.i)<0){S.plq=null;save(true);renderPlays();return}const x=p.st[S.plq.i];if(!x){S.plq=null;save(true);renderPlays();return}
-  const tab=document.querySelector('#playTabs [data-p="'+x[0]+'"]');if(tab)tab.click();const setv=(id,v)=>{const e=$(id);if(e){e.value=v;e.dispatchEvent(new Event('change'))}};
+  const tab=document.querySelector('#playTabs [data-p="'+(x[0]==='run'?'tm':x[0])+'"]');if(tab)tab.click();const setv=(id,v)=>{const e=$(id);if(e){e.value=v;e.dispatchEvent(new Event('change'))}};
   if(x[0]==='cal'){setv('cEx',x[1]);setv('cSt',x[2]);setv('cRp',x[3])}if(x[0]==='gym'){setv('gEx',x[1]);setv('gSt',x[2]);setv('gRp',x[3]);if(x[4])setv('gKg',outKg(x[4]));else{const ck=isPrem()&&coachKg(x[1]);if(ck)setv('gKg',outKg(ck.kg));else if(S.prs[x[1]])setv('gKg',outKg(Math.round(S.prs[x[1]]*.85/2.5)*2.5))}}
   markGrids();PSTEP=(x[0]==='gym'||x[0]==='cal')&&stVar(x)?{name:x[0]==='gym'?x[1]:CAL[x[1]][0],o:x[5],t:Date.now()}:null;const go={cal:'calGo',gym:'gymGo',run:'runGo',tm:'tmGo'}[x[0]];setTimeout(()=>$(go)&&$(go).click(),150)}
 /* etapas feitas do treino em andamento. Treino antigo (só com i): deduz pelas atividades de hoje */
 function stMatch(x,a){if(!x||!a||x[0]!==a.type)return false;if(x[0]==='gym')return a.label===x[1];if(x[0]==='cal')return !!CAL[x[1]]&&a.label===CAL[x[1]][0];return true}
-function plDone(p){const q=S.plq;if(!Array.isArray(q.d)){const td=S.acts.filter(a=>a.day===TODAY()),used=new Set();q.d=[];
-    for(let j=0;j<Math.min(q.i,p.st.length);j++){const k=td.findIndex((a,ix)=>!used.has(ix)&&stMatch(p.st[j],a));if(k>=0){used.add(k);q.d.push(j)}}}
+function plDone(p){const q=S.plq;if(!Array.isArray(q.d))q.d=[];
+  {/* o progresso vem dos exercícios salvos hoje: se algo zerou a lista (tela travou, recarregou), ela volta sozinha */const td=S.acts.filter(a=>a.day===TODAY()&&(!q.t||(a.t||0)>=q.t-60000)),used=new Set(),r=[];
+    for(let j=0;j<p.st.length;j++){const k=td.findIndex((a,ix)=>!used.has(ix)&&stMatch(p.st[j],a));if(k>=0){used.add(k);r.push(j)}}if(r.length>q.d.length)q.d=r}
   q.d=[...new Set(q.d.filter(j=>j>=0&&j<p.st.length))];if(!(q.i>=0&&q.i<p.st.length)||q.d.includes(q.i)){const f=p.st.findIndex((x,k)=>!q.d.includes(k));q.i=f<0?0:f}return q.d}
 /* registrou o exercício errado: passa o registro de hoje pro exercício certo (XP e séries continuam iguais) */
 const stLab=x=>x[0]==='gym'?x[1]:x[0]==='cal'&&CAL[x[1]]?CAL[x[1]][0]:null;
@@ -4076,7 +4077,7 @@ function weekHTML(){const W2=S.week;if(!W2)return `<button class="plban wkban" i
   else today=`<div class="wkt"><span class="exi">${fAn(f[0],40)}</span><div style="flex:1;min-width:0"><b>Hoje: ${esc(fNames(f))}</b><span>${tp.st.length} ${tp.st.length===1?'etapa':'exercícios'} · ~${fmt(playXP(tp))} XP${done?' · <b style="color:var(--gr)">feito ✓</b>':''}</span></div><div class="wkbtn"><button class="btn g" id="wkSee" style="margin:0">Ver treino</button><button class="btn" id="wkGo" style="margin:0">${done?'Treinar de novo':'Começar'}</button></div></div>`;
   return `<div class="card wkc"><div class="hd"><div class="lbl" style="color:var(--or)">📅 Treino da semana · ${W2.mode==='home'?'em casa':'academia'}</div><button class="ptx" id="wkEdit">Editar</button></div><div class="wkdays">${pills}</div>${today}</div>`}
 function bindWeek(){if($('wkNew'))$('wkNew').onclick=openWeek;if($('wkEdit'))$('wkEdit').onclick=openWeek;const id='wk-'+TODAY();
-  if($('wkSee'))$('wkSee').onclick=()=>playSheet(id);if($('wkGo'))$('wkGo').onclick=()=>{S.plq={id,i:0};save(true);renderPlays();playStep()}}
+  if($('wkSee'))$('wkSee').onclick=()=>playSheet(id);if($('wkGo'))$('wkGo').onclick=()=>{if(!(S.plq&&S.plq.id===id))S.plq={id,i:0,t:Date.now()};save(true);renderPlays();playStep()}}
 function openWeek(){const D=JSON.parse(JSON.stringify(S.week||{mode:'gym',days:{}}));WORD.forEach(d=>D.days[d]=dayF(D.days[d]));
   const draw=()=>{sheet(`<div style="text-align:left"><div class="hd" style="margin-bottom:4px"><h2 style="margin:0">Treino da semana</h2><button data-close aria-label="Fechar" style="background:none;border:0;color:var(--mut);font-size:26px;line-height:1;padding:0 4px">×</button></div>
    <p class="sm" style="margin:0 0 12px">Escolha onde você treina e o que quer fazer em cada dia. Dá pra marcar mais de um por dia. O app monta os exercícios.</p>
@@ -4942,7 +4943,7 @@ function ptPlaySheet(id){const p=getPlay(id);if(!p)return;const me=S.myCoachMeta
      <span>${ptSetsTxt(x)}</span>${o.r?`<span>Descanso de ${restTxt(o.r)}</span>`:''}${o.n?`<span class="ptexn"><b>Nota:</b> ${esc(o.n)}</span>`:''}</div>${x[0]==='gym'||x[0]==='cal'?`<button class="ptask" data-pask="${i}">Pedir ajuste</button>`:''}</div>`}).join('')}
    ${estLine(playXP(p),'somando todas as etapas')}<button class="btn big" id="plGo">${go?'Continuar treino':'Começar treino'}</button><button class="btn g" data-close>Agora não</button></div>`);
   document.querySelectorAll('[data-pask]').forEach(b=>b.onclick=()=>ptAsk(p,p.st[+b.dataset.pask],()=>ptPlaySheet(id)));
-  $('plGo').onclick=()=>{if(!(S.plq&&S.plq.id===id))S.plq={id,i:0};save(true);closeSheet();renderPlays();playStep()}}
+  $('plGo').onclick=()=>{if(!(S.plq&&S.plq.id===id))S.plq={id,i:0,t:Date.now()};save(true);closeSheet();renderPlays();playStep()}}
 /* pedido de ajuste: vai como mensagem no chat do personal */
 function ptAsk(p,x,back){const me=S.myCoachMeta;if(!me||!me.owner||!S.sb)return snack('Você precisa estar no time de um personal.');const nm=stName(x);let pick='';
   const ops=['Tá leve, quero subir a carga','Tá pesado, quero baixar','Quero trocar o exercício','Quero mudar séries ou reps','Senti dor ou desconforto'];
@@ -5100,7 +5101,7 @@ function ptTrain(uid,nick){const L=(S.coach.plans||[]).filter(p=>p.to==='all'||p
   document.querySelectorAll('[data-ptg]').forEach(b=>b.onclick=()=>ptStart(uid,nick,b.dataset.ptg||null))}
 function ptStart(uid,nick,pid){if(LV||S.live)return snack('Termina ou descarta o exercício que está parado primeiro.');
   S.ptFor={uid,nick:String(nick||'Aluno').slice(0,24),t:Date.now(),pl:pid?'pt:'+pid:null,prev:S.plq&&!/^pt:/.test(S.plq.id)?S.plq:null};
-  if(pid){S.plq={id:'pt:'+pid,i:0,d:[]}}save(true);closeSheet();ptBar();go('play');snack('Treinando '+S.ptFor.nick+'. Tudo que você marcar vai pro perfil dele.');
+  if(pid){S.plq={id:'pt:'+pid,i:0,d:[],t:Date.now()}}save(true);closeSheet();ptBar();go('play');snack('Treinando '+S.ptFor.nick+'. Tudo que você marcar vai pro perfil dele.');
   if(pid)setTimeout(()=>playSheet('pt:'+pid),350)}
 function ptStop(quiet){const f=S.ptFor;if(!f)return;if(S.plq&&f.pl&&S.plq.id===f.pl)S.plq=f.prev||null;else if(!S.plq&&f.prev)S.plq=f.prev;S.ptFor=null;save(true);ptBar();try{renderPlays()}catch(e){}if(!quiet)snack('Treino com '+f.nick+' encerrado.')}
 function ptCommit(a,pf){const f=Object.assign({},S.ptFor||{},pf||{});a=Object.assign({id:Date.now(),t:Date.now(),day:TODAY()},a);a.base=Math.round(a.base*10)/10;if(a.base<1){snack('Pouco pra contar. Faz mais um pouco!');return null}
