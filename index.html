@@ -2838,7 +2838,7 @@ $('mod').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.tar
 const toast=m=>sheet(`<p style="font-size:17px">${esc(m)}</p><button class="btn" data-close>Ok</button>`);
 
 /* ================= render ================= */
-function render(){try{renderXtra()}catch(e){}const T=st();{const n=$('navAva');n.style.backgroundImage=S.photo?`url(${S.photo})`:'';n.textContent=S.photo?'':(S.name||'?')[0].toUpperCase()}const af=$('hAva').querySelector('.avfire');if(af)af.remove();if(onFire())$('hAva').insertAdjacentHTML('beforeend','<span class="avfire">'+FLAME+'</span>');
+function render(){try{renderXtra()}catch(e){}try{const rt=document.querySelector('#playTabs [data-p="run"]');if(rt)rt.style.display=isAdm()?'':'none'}catch(e){}const T=st();{const n=$('navAva');n.style.backgroundImage=S.photo?`url(${S.photo})`:'';n.textContent=S.photo?'':(S.name||'?')[0].toUpperCase()}const af=$('hAva').querySelector('.avfire');if(af)af.remove();if(onFire())$('hAva').insertAdjacentHTML('beforeend','<span class="avfire">'+FLAME+'</span>');
   const ph=S.photo?`url(${S.photo})`:'';{const a=$('hAva');a.style.backgroundImage=ph;a.firstChild&&a.firstChild.nodeType===3&&a.removeChild(a.firstChild);if(!S.photo)a.insertAdjacentText('afterbegin',(S.name||'?')[0].toUpperCase())}
   $('fpTop').textContent=fmt(coins());$('fpBig').textContent=fmt(coins());
   const vOn=v=>{const e=$('v-'+v);return !e||e.classList.contains('on')};renderHome(T);if(vOn('track'))renderTrack();renderMis(T);renderCorpo();if(vOn('shop'))renderShop();if(vOn('more'))renderPerfil(T)}
@@ -3161,19 +3161,24 @@ const lms=L=>L.acc+(L.run?Date.now()-L.st:0);
 function persist(){S.live=LV;save()}
 function openLive(L){if(L.ptFor===undefined)L.ptFor=ptOn()?{uid:S.ptFor.uid,nick:S.ptFor.nick}:null;LV=L;setTimeout(()=>presPing(true),300);persist();$('live').classList.add('on');document.body.style.overflow='hidden';wake(true);clearInterval(tickI);tickI=setInterval(tick,500);
   if(L.k==='run'&&L.run)startGPS();drawLive()}
-let LASTPF=null;function closeLive(){LASTPF=LV?{v:LV.ptFor===undefined?(ptOn()?S.ptFor:null):LV.ptFor,t:Date.now()}:null;clearInterval(tickI);stopGPS();LV=null;setTimeout(()=>presPing(true),300);S.live=null;save();$('live').classList.remove('on');document.body.style.overflow='';wake(false)}
+let LASTPF=null;function closeLive(){LASTPF=LV?{v:LV.ptFor===undefined?(ptOn()?S.ptFor:null):LV.ptFor,t:Date.now()}:null;clearInterval(tickI);stopGPS();if(LMAP){try{LMAP.m.remove()}catch(e){}LMAP=null}LV=null;setTimeout(()=>presPing(true),300);S.live=null;save();$('live').classList.remove('on');document.body.style.overflow='';wake(false)}
 function hav(a,b){const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;const x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 let gpsAcc=null,lastDraw=0;
 function startGPS(){if(watch!==null||!('geolocation' in navigator))return;watch=navigator.geolocation.watchPosition(onPos,err=>{gpsAcc=-1;tick()},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
 function stopGPS(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null}
-function onPos(p){if(!LV||LV.k!=='run')return;const c=p.coords;gpsAcc=c.accuracy;if(c.accuracy>30||!LV.run){if(!LV.run)LV.last=null;return}
+function onPos(p){if(!LV||LV.k!=='run')return;const c=p.coords;gpsAcc=c.accuracy;if(c.accuracy>40||!LV.run){if(!LV.run)LV.last=null;return}
   const pt=[+c.latitude.toFixed(6),+c.longitude.toFixed(6),Math.round(p.timestamp/1000)];
-  if(LV.last){const d=hav(LV.last,pt),h=(pt[2]-LV.last[2])/3600;if(d<.006)return;if(h<=0||d/h>22){LV.last=pt;return}LV.dist+=d}
+  if(LV.last){const d=hav(LV.last,pt),dt=pt[2]-LV.last[2],h=dt/3600;
+    /* parado: o GPS "anda" dentro da margem de erro. Só conta quando sai dela */if(d<Math.max(.008,c.accuracy*.6/1000))return;if(h<=0||d/h>22){LV.last=pt;return}
+    LV.dist+=d;LV.mt=(LV.mt||0)+Math.min(dt,20)*1000;LV.mv=Date.now()}
   LV.last=pt;LV.path.push(pt);if(LV.path.length>4000)LV.path=LV.path.filter((_,i)=>i%2===0);if(LV.path.length%5===0)persist()}
 function tick(){if(!LV)return;const ms=lms(LV);const e=$('lvClock');if(e)e.textContent=clk(ms);
-  if(LV.k==='run'){const km=LV.dist,min=ms/60000;$('lvKm').textContent=dec(km,2);$('lvPace').textContent=km>.05?paceStr(min/km):'--';$('lvKc').textContent=fmt(W()*km);
+  if(LV.k==='run'){const km=LV.dist,P=LV.path,n=P.length;$('lvKm').textContent=dec(km,2);
+    /* pace atual: últimos ~60 s andando. Parado há 15 s = pausa automática */const still=LV.run&&n>1&&Date.now()-(LV.mv||0)>15000;let cur='--';
+    if(!still&&n>1){let d=0,i=n-1;while(i>0&&P[n-1][2]-P[i-1][2]<=60){d+=hav(P[i-1],P[i]);i--}const t=(P[n-1][2]-P[i][2])/60;if(d>.03&&t>0)cur=paceStr(t/d)}
+    $('lvPace').textContent=cur;const av=$('lvAvg');if(av)av.textContent=km>.1&&LV.mt?paceStr(LV.mt/60000/km):'--';const ap=$('lvAuto');if(ap)ap.style.display=still?'':'none';$('lvKc').textContent=fmt(W()*km);
     const g=$('lvGps');g.className='gps '+(gpsAcc===null?'':gpsAcc<0||gpsAcc>30?'bad':'ok');g.textContent=gpsAcc===null?'Procurando GPS…':gpsAcc<0?'Sem GPS':'GPS ±'+Math.round(gpsAcc)+' m';
-    if(Date.now()-lastDraw>2500){lastDraw=Date.now();const m=$('lvMap');m.innerHTML=routeSVG(LV.path,m.clientWidth||340,m.clientHeight||260)}}
+    if(Date.now()-lastDraw>2500){lastDraw=Date.now();const m=$('lvMap');if(LMAP&&LMAP.el===m){if(n){const ll=P.map(q=>[q[0],q[1]]);LMAP.g.setLatLngs(ll);LMAP.l.setLatLngs(ll);LMAP.m.setView(ll[n-1],Math.max(LMAP.m.getZoom(),16))}}else{m.innerHTML=routeSVG(LV.path,m.clientWidth||340,m.clientHeight||260);liveMap(m)}}}
   if(LV.k==='set'){const s=$('lvSet');if(s)s.textContent=Math.floor((Date.now()-LV.ss)/1000)+' s';const r=$('lvRest');if(r&&LV.rs){const el=Math.floor((Date.now()-LV.rs)/1000),left=Math.max(0,LV.restT-el);r.textContent=clk(left*1000);r.style.color=left?'#fff':'var(--gr)';const b=$('lvNext');if(b){b.disabled=el<20;b.textContent=el<20?`Libera em ${20-el} s`:`Começar série ${LV.set}`}}}}
 const lockIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 /* bonequinho fazendo o exercício na tela travada */
@@ -3182,7 +3187,7 @@ function liveRig(L,sz){try{let k=null;if(L.k==='tm'||L.k==='run')k='run';else if
 function drawLive(warn){const L=LV,el=$('live');if(!L)return;
   if(L.k==='run'){el.innerHTML=`<div class="ltop"><div class="lk">${lockIco} Corrida ao vivo</div><span class="gps" id="lvGps">Procurando GPS…</span></div>
     <div class="livemap" id="lvMap"></div><div class="clock" id="lvClock">00:00</div>
-    <div class="lstat"><div><b id="lvKm">0,00</b><span>km</span></div><div><b id="lvPace">--</b><span>pace /km</span></div><div><b id="lvKc">0</b><span>kcal</span></div></div>
+    <div class="lstat"><div><b id="lvKm">0,00</b><span>km</span></div><div><b id="lvPace">--</b><span>pace atual</span></div><div><b id="lvAvg">--</b><span>pace médio</span></div></div><p class="sm" id="lvAuto" style="display:none;text-align:center;color:var(--or);margin:4px 0">⏸ Parado: pausa automática (não conta tempo)</p><b id="lvKc" style="display:none">0</b>
     <div class="r2"><button class="btn g big" id="lvPause">${L.run?'Pausar':'Continuar'}</button><button class="btn r big" id="lvEnd">Finalizar</button></div>
     <p class="sm" style="text-align:center">Deixe a tela ligada e o app aberto. Com a tela bloqueada o iPhone pausa o GPS.</p>`;
     $('lvPause').onclick=()=>{if(L.run){L.acc+=Date.now()-L.st;L.run=false;L.last=null}else{L.st=Date.now();L.run=true;startGPS()}persist();drawLive()};
@@ -3261,9 +3266,10 @@ function startSets(k2,name,reps,sets,kg,spr,sec){const L={k:'set',k2,name,reps,s
 
 /* corrida */
 const runBase=(km,min)=>{if(km<.3)return 0;const p=min/km,m=km>=1?(p<4.5?1.6:p<5?1.4:p<6?1.2:1):1;return(12*km+.5*min)*m};
-function endRun(){const L=LV,ms=lms(L),min=ms/60000,km=L.dist,path=L.path.slice();closeLive();
+function endRun(){const L=LV,ms=lms(L),km=L.dist,path=L.path.slice(),mm=L.mt?Math.min(ms,L.mt)/60000:ms/60000,min=Math.max(mm,km*2.5);closeLive();
   if(km>=.2){if(km/(min/60)>20){toast('Velocidade média impossível pra corrida. Não foi registrada.');render();return}
-    return commit({type:'run',label:`Corrida ${dec(km,2)} km`,km,min,path,ver:true,base:runBase(km,min),kcal:Math.round(W()*km),info:`${clk(ms)} · pace ${paceStr(min/km)}`})}
+    const walk=km/(min/60)<7.5;
+    return commit({type:'run',walk:walk?1:0,label:`${walk?'Caminhada':'Corrida'} ${dec(km,2)} km`,km,min,path,ver:true,base:walk?(7*km+.2*min):runBase(km,min),kcal:Math.round(W()*km*(walk?.75:1)),info:`${clk(ms)} no total · ${clk(min*60000)} andando · pace ${paceStr(min/km)}`})}
   if(min<3){toast('Corrida curta demais, nada foi salvo.');render();return}
   sheet(`<h2>O GPS não registrou</h2><p class="sm">Correu ${clk(ms)} mas o GPS não pegou. Quer registrar sem GPS? Vale metade do XP e fica marcada como não verificada.</p>
    <label for="mkm">Distância (km)</label><input id="mkm" type="number" inputmode="decimal" step="0.01"><button class="btn" id="mok">Registrar sem GPS</button><button class="btn g" data-close>Descartar</button>`);
@@ -3299,9 +3305,24 @@ $('calGo').onclick=()=>{const e=CAL[$('cEx').value],r=Math.round(num($('cRp').va
 
 /* ================= detalhe do treino ================= */
 let leafP=null;
+let MBX='';fetch('/api/cfg').then(r=>r.json()).then(j=>{MBX=j.mb||''}).catch(()=>{});const mbTiles=()=>MBX?window.L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}@2x?access_token='+MBX,{tileSize:512,zoomOffset:-1,maxZoom:20,attribution:'© Mapbox © OpenStreetMap'}):window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{className:'osmdk',attribution:'© OpenStreetMap',maxZoom:19});
+const routeOn=(m,ll)=>{const g=window.L.polyline(ll,{color:'#ff5500',weight:14,opacity:.25,lineCap:'round',lineJoin:'round'}).addTo(m),l=window.L.polyline(ll,{color:'#ff6a1a',weight:5,lineCap:'round',lineJoin:'round'}).addTo(m);return{g,l}};
+let LMAP=null;function liveMap(el){if(!navigator.onLine||el.dataset.lm)return;el.dataset.lm=1;loadLeaflet().then(()=>{if(!LV||$('lvMap')!==el)return;el.innerHTML='';const m=window.L.map(el,{zoomControl:false,attributionControl:false});mbTiles().addTo(m);const P=LV.path.map(q=>[q[0],q[1]]);m.setView(P.length?P[P.length-1]:[-23.31,-51.16],P.length?17:13);LMAP=Object.assign({el,m},routeOn(m,P));if(!P.length&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{try{m.setView([p.coords.latitude,p.coords.longitude],17)}catch(e){}},()=>{},{timeout:8000})}).catch(()=>{delete el.dataset.lm})}
 function loadLeaflet(){if(leafP)return leafP;leafP=new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);
   const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=ok;s.onerror=()=>{leafP=null;no()};document.head.appendChild(s);setTimeout(()=>no(),8000)});return leafP}
-function splits(path){const out=[];let d=0,k=1,t0=path[0][2];for(let i=1;i<path.length;i++){d+=hav(path[i-1],path[i]);if(d>=k){out.push((path[i][2]-t0)/60);t0=path[i][2];k++}}return out}
+function splits(path){const out=[];let d=0,k=1,t=0;for(let i=1;i<path.length;i++){d+=hav(path[i-1],path[i]);t+=Math.min(20,path[i][2]-path[i-1][2]);if(d>=k){out.push(t/60);t=0;k++}}return out}
+function encPl(P){let o='',pa=0,pb=0;const e=v=>{v=v<0?~(v<<1):v<<1;let r='';while(v>=32){r+=String.fromCharCode((32|(v&31))+63);v>>=5}return r+String.fromCharCode(v+63)};for(const q of P){const a=Math.round(q[0]*1e5),b=Math.round(q[1]*1e5);o+=e(a-pa)+e(b-pb);pa=a;pb=b}return o}
+async function runShare(a){const b=$('dShare');if(b){b.disabled=true;b.textContent='Gerando imagem…'}try{let P=a.path.map(q=>[q[0],q[1]]);const st=Math.ceil(P.length/250);if(st>1)P=P.filter((_,i)=>i%st===0||i===P.length-1);
+  const W2=1080,H=1920,c=document.createElement('canvas');c.width=W2;c.height=H;const x=c.getContext('2d');x.fillStyle='#0a0a0a';x.fillRect(0,0,W2,H);
+  const url=`https://api.mapbox.com/styles/v1/mapbox/dark-v11/static/path-12+ff5500-0.3(${encodeURIComponent(encPl(P))}),path-5+ff6a1a-1(${encodeURIComponent(encPl(P))}),pin-s+32d74b(${P[0][1]},${P[0][0]}),pin-s+ffffff(${P[P.length-1][1]},${P[P.length-1][0]})/auto/540x660@2x?padding=60&access_token=${MBX}`;
+  const im=await new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=url});x.drawImage(im,0,120,1080,1320);
+  const gr=x.createLinearGradient(0,1300,0,1460);gr.addColorStop(0,'rgba(10,10,10,0)');gr.addColorStop(1,'#0a0a0a');x.fillStyle=gr;x.fillRect(0,1300,W2,160);
+  x.fillStyle='#ff5500';x.font='800 44px Barlow, sans-serif';x.fillText('FACEFIT',72,86);x.fillStyle='#fff';x.font='800 64px Barlow, sans-serif';x.fillText(a.label,72,1520);
+  const cols=[[dec(a.km,2),'km'],[paceStr(a.min/a.km),'pace /km'],[clk(a.min*60000),'tempo']];cols.forEach((k,i)=>{x.fillStyle='#fff';x.font='800 92px Barlow, sans-serif';x.fillText(k[0],72+i*330,1680);x.fillStyle='#9a9a9a';x.font='600 36px Barlow, sans-serif';x.fillText(k[1],72+i*330,1730)});
+  x.fillStyle='#32d74b';x.font='800 44px Barlow, sans-serif';x.fillText('+'+a.xp+' XP',72,1830);x.fillStyle='#777';x.font='600 32px Barlow, sans-serif';x.fillText('facefit.top',W2-260,1830);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'facefit-'+(a.walk?'caminhada':'corrida')+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]}).catch(()=>{});else{const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=f.name;l.click()}}
+  catch(e){snack('Não deu pra gerar a imagem agora. Tenta com internet.')}if(b){b.disabled=false;b.textContent='📤 Compartilhar'}}
 function showAct(id){const a=S.acts.find(x=>String(x.id)===String(id));if(!a)return;const hasP=a.path&&a.path.length>1;
   let h=`<div class="lk">${new Date(a.t).toLocaleDateString(LOC,{weekday:'long',day:'2-digit',month:'long'})}</div><h2 style="font-size:24px;margin:6px 0 12px">${esc(a.label)}</h2>`;
   if(hasP)h+=`<div class="leafmap" id="dMap">${routeSVG(a.path,360,300)}</div>`;else if(a.ph)h+=`<img src="${a.ph}" alt="" style="width:100%;border-radius:14px">`;
@@ -3309,11 +3330,11 @@ function showAct(id){const a=S.acts.find(x=>String(x.id)===String(id));if(!a)ret
   if(a.km)h+=`<div class="lstat"><div><b>${dec(a.km,2)}</b><span>km</span></div><div><b>${paceStr(a.min/a.km)}</b><span>pace médio</span></div><div><b>${dec(a.km/(a.min/60))}</b><span>km/h</span></div></div>`;
   h+=`<p class="sm">${esc(a.info||'')}${a.ver===false?' · não verificada':''}</p>`;
   if(hasP){const sp=splits(a.path);if(sp.length)h+=`<div class="list splits" style="text-align:left">${sp.map((m,i)=>`<div class="it"><div class="ic">${i+1} km</div><div style="flex:1"><div class="mbar" style="margin:0"><div class="tr"><i style="width:${Math.min(100,4/m*100)}%;background:var(--or)"></i></div></div></div><div class="x">${paceStr(m)}</div></div>`).join('')}</div>`}
-  h+=`<button class="btn g" data-close>Fechar</button><button class="btn" style="background:none;color:var(--rd)" id="dDel">Apagar treino</button>`;sheet(h);
+  if(hasP)h+=`<button class="btn" id="dShare">📤 Compartilhar</button>`;h+=`<button class="btn g" data-close>Fechar</button><button class="btn" style="background:none;color:var(--rd)" id="dDel">Apagar treino</button>`;sheet(h);if($('dShare'))$('dShare').onclick=()=>runShare(a);
   $('dDel').onclick=()=>sheet(`<h2>Apagar treino?</h2><p class="sm">O XP dele sai dos seus pontos.</p><button class="btn r" id="dOk">Apagar</button><button class="btn g" data-close>Cancelar</button>`)||($('dOk').onclick=()=>{if(a.sy)(S.delQ=S.delQ||[]).push(a.id);S.acts=S.acts.filter(x=>x.id!==a.id);recheckClaims();if(S.place&&!S.place.test&&new Set(S.acts.map(x=>x.day)).size<3)S.place=null;save();closeSheet();render()});
   if(hasP&&navigator.onLine)loadLeaflet().then(()=>{const el=$('dMap');if(!el||!window.L)return;el.innerHTML='';const m=window.L.map(el,{zoomControl:false,attributionControl:true});
-    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{className:'osmdk',attribution:'© OpenStreetMap',maxZoom:19}).addTo(m);
-    const ll=a.path.map(p=>[p[0],p[1]]);const pl=window.L.polyline(ll,{color:'#ff5500',weight:5}).addTo(m);window.L.circleMarker(ll[0],{radius:7,color:'#000',fillColor:'#32d74b',fillOpacity:1}).addTo(m);window.L.circleMarker(ll[ll.length-1],{radius:7,color:'#ff5500',fillColor:'#fff',fillOpacity:1}).addTo(m);m.fitBounds(pl.getBounds(),{padding:[24,24]})}).catch(()=>{})}
+    mbTiles().addTo(m);
+    const ll=a.path.map(p=>[p[0],p[1]]);const pl=routeOn(m,ll).l;window.L.circleMarker(ll[0],{radius:7,color:'#000',fillColor:'#32d74b',fillOpacity:1}).addTo(m);window.L.circleMarker(ll[ll.length-1],{radius:7,color:'#ff5500',fillColor:'#fff',fillOpacity:1}).addTo(m);m.fitBounds(pl.getBounds(),{padding:[24,24]})}).catch(()=>{})}
 document.body.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&!e.target.closest('#sheet'))showAct(a.dataset.act);
   const ws=e.target.closest('[data-wsheet]');if(ws){waterSheet();return}
   const w=e.target.closest('[data-water]');if(w){if(w.dataset.wclose)setTimeout(closeSheet,0);const td=TODAY();const nw=Math.max(0,(S.water[td]||0)+(+w.dataset.water));if(nw>6000){toast('Já tem 6 litros registrados hoje. Mais que isso não conta, e beber água demais também faz mal.');return}S.water[td]=nw;recheckClaims();after();if(w.dataset.wre&&!$('sheet').querySelector('.lk'))ringSheet('a')}
@@ -3630,8 +3651,9 @@ function gateAuth(){const g=$('gate');g.classList.add('on');let mode='up',pend=n
     ${GOOGLE_ON?`<button class="gbtn ggl" id="gG">${GLOGO}Continuar com Google</button>`:''}
     ${APPLE_ON?`<button class="gbtn apl" id="gA">${ALOGO}Continuar com Apple</button>`:''}
     ${GOOGLE_ON||APPLE_ON?'<div class="gor">ou com usuário e senha</div>':''}
-    <label for="gE">${mode==='in'?'Usuário (ou e-mail)':'Usuário'}</label><input id="gE" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="${mode==='in'?'':'ex.: shadow99'}" value="${esc(pend?pend.u:'')}">
-    ${mode==='in'?'':'<p class="sm" style="margin:4px 0 0">3 a 18 letras ou números. É com ele que você entra no app.</p>'}
+    ${mode==='in'?'':`<label for="gN">Nome (é o que aparece pra todo mundo)</label><input id="gN" maxlength="18" autocomplete="nickname" placeholder="ex.: Felipe" value="${esc(pend&&pend.n||'')}">`}
+    <label for="gE">${mode==='in'?'Usuário (ou e-mail)':'Usuário (pra entrar no app)'}</label><input id="gE" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="${mode==='in'?'':'ex.: shadow99'}" value="${esc(pend?pend.u:'')}">
+    ${mode==='in'?'':'<p class="sm" id="gEh" style="margin:4px 0 0">3 a 18 letras ou números, <b>sem espaço</b>. Aparece como @usuário no seu perfil.</p>'}
     <label for="gP">Senha (mín. 6)</label><input id="gP" type="password" autocomplete="${mode==='in'?'current-password':'new-password'}">
     ${mode==='in'?'':`<label class="cons"><input type="checkbox" id="gT"><span>Tenho 13 anos ou mais (se for menor de 18, meus responsáveis autorizaram) e aceito os <a href="#" data-legal="termos">Termos de Uso</a> e a <a href="#" data-legal="privacidade">Política de Privacidade</a>.</span></label>
     <label class="cons"><input type="checkbox" id="gH"><span>Autorizo o uso dos meus dados de saúde (peso, altura, alimentação e treinos) para o FaceFit calcular minhas metas. Eles ficam privados.</span></label>`}
@@ -3640,12 +3662,15 @@ function gateAuth(){const g=$('gate');g.classList.add('on');let mode='up',pend=n
     <button id="gSw" style="background:none;border:0;color:var(--or);font:800 14px var(--ff);padding:8px">${mode==='in'?'Não tenho conta: criar agora':'Já tenho conta: entrar'}</button><div class="zbt" style="margin-top:18px"><span class="zpw">Powered by</span><span class="zimg" role="img" aria-label="Zebratto Marketing"></span><small>FaceFit beta</small></div>`;GATE_MSG='';
     if($('gG'))$('gG').onclick=()=>oauth('google');if($('gA'))$('gA').onclick=()=>oauth('apple');
     $('gSw').onclick=()=>{mode=mode==='in'?'up':'in';draw()};
+    if(mode==='up')$('gE').oninput=()=>{const v=$('gE').value;if(/\s/.test(v)){$('gE').value=v.replace(/\s+/g,'');$('gEh').innerHTML='<b style="color:#ffb300">Usuário não pode ter espaço.</b> Tiramos pra você. Use _ ou ponto se quiser separar.'}};
     $('gGo').onclick=async()=>{const u=$('gE').value.trim(),p=$('gP').value;
+      const nm=mode==='up'?$('gN').value.replace(/\s+/g,' ').trim():'';if(mode==='up'&&nm.length<2){$('gMsg').textContent='Coloca seu nome (é o que aparece no app).';return}
+      if(mode==='up'&&/\s/.test(u)){$('gMsg').textContent='O usuário não pode ter espaço.';return}
       if(mode==='up'&&!/^[A-Za-z0-9_.]{3,18}$/.test(u)){$('gMsg').textContent='Usuário com 3 a 18 letras, números, _ ou ponto (sem espaço).';return}
       if(!u||p.length<6){$('gMsg').textContent='Coloca o usuário e uma senha com 6 ou mais.';return}
       if(mode==='up'&&!($('gT').checked&&$('gH').checked)){$('gMsg').textContent='Marque as duas caixinhas pra criar a conta.';return}if(mode==='up'){S.terms={v:'2026-12-03',t:Date.now()};save(true)}
-      const e=userEmail(u);pend={u,e,p};$('gGo').disabled=true;$('gMsg').textContent='Aguarde…';
-      try{if(mode==='in')await signIn(e,p,!S.onb);else{await signUp(e,p,true);if(!S.onb&&!S.name)S.name=u.slice(0,18);S.loginUser=u;save()}gateDone()}
+      const e=userEmail(u);pend={u,e,p,n:nm};$('gGo').disabled=true;$('gMsg').textContent='Aguarde…';
+      try{if(mode==='in')await signIn(e,p,!S.onb);else{await signUp(e,p,true);S.name=(nm||S.name||u).slice(0,18);S.loginUser=u;save()}gateDone()}
       catch(x){$('gGo').disabled=false;if(e.endsWith(UDOM)&&(x.confirm||/not confirmed/i.test(x.message))){$('gMsg').textContent='Conta criada, mas o servidor ainda pede confirmação de e-mail. Avise o suporte do FaceFit.'}else if(x.confirm||/not confirmed/i.test(x.message)){confirmScreen()}else $('gMsg').textContent=/already registered|already exists/i.test(x.message)&&e.endsWith(UDOM)?'Esse usuário já existe. Escolha outro ou toque em "Já tenho conta".':/invalid login|invalid credentials/i.test(x.message)?'Usuário ou senha errados.':authMsg(x)}}};
   const confirmScreen=()=>{g.innerHTML=`<div style="text-align:center"><div style="font-size:54px">📩</div><h2 style="margin:10px 0 6px">Confirme seu e-mail</h2><p class="sm">Mandamos um link pra <b style="color:var(--ink)">${esc(pend.e)}</b>. Abra o e-mail, toque no link e depois volte aqui.</p><p class="sm">Não chegou? Olhe no spam ou nas promoções.</p></div>
      <button class="btn big" id="gOk">Já confirmei</button><button class="btn g" id="gRe">Reenviar e-mail</button><button id="gBack" style="background:none;border:0;color:var(--mut);font:600 13px var(--ff);padding:12px">Usar outro e-mail</button><p class="sm" id="gMsg" style="text-align:center"></p>`;
@@ -3758,19 +3783,19 @@ async function renderSoc(quiet){const R=$('socReq'),C=$('socConv'),F=$('socFr');
 
 const unb64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const PUSH_OK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
-async function pushSetup(ask){try{if(!S.sb||!PUSH_OK())return 'unsup';
+let PUSHERR='';async function pushSetup(ask){try{if(!S.sb||!PUSH_OK())return 'unsup';
   if(ask&&Notification.permission==='default')await Notification.requestPermission();
   if(Notification.permission!=='granted')return Notification.permission;
-  const reg=await navigator.serviceWorker.ready,k=(await (await fetch('/api/push')).json()).key;if(!k)return 'nokey';
+  let reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,6000))]);if(!reg){reg=await navigator.serviceWorker.register('/sw.js');await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,6000))])}const k=(await (await fetch('/api/push')).json()).key;if(!k)return 'nokey';
   let sub=await reg.pushManager.getSubscription();if(sub&&S.vapid&&S.vapid!==k){await sub.unsubscribe();sub=null}
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64(k)});S.vapid=k;
-  const j=sub.toJSON(),tag=j.endpoint+'|'+S.sb.uid;if(S.pushEp!==tag||ask){await sb('/rest/v1/push_subs?on_conflict=endpoint',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({endpoint:j.endpoint,user_id:S.sb.uid,p256dh:j.keys.p256dh,auth:j.keys.auth})});S.pushEp=tag}save(true);return 'ok'}catch(e){console.log('push',e);return 'err'}}
+  const j=sub.toJSON(),tag=j.endpoint+'|'+S.sb.uid;if(S.pushEp!==tag||ask){await sb('/rest/v1/push_subs?on_conflict=endpoint',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({endpoint:j.endpoint,user_id:S.sb.uid,p256dh:j.keys.p256dh,auth:j.keys.auth})});S.pushEp=tag}save(true);return 'ok'}catch(e){console.log('push',e);PUSHERR=String(e&&(e.name+': '+e.message)||e).slice(0,90);return 'err'}}
 async function pushOff(){try{if(!PUSH_OK()||!S.sb)return;const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await sb('/rest/v1/push_subs?endpoint=eq.'+encodeURIComponent(sub.endpoint),{method:'DELETE'}).catch(()=>{});await sub.unsubscribe()}S.pushEp=null}catch(e){}}
 async function pushTo(to,type){try{if(!S.sb)return;const t=await fresh();fetch('/api/push',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({to,type})}).catch(()=>{})}catch(e){}}
 function pushCard(){if(!S.sb)return '';if(!PUSH_OK())return IOS&&!STANDALONE?'<div class="card pushc"><b>🔔 Quer receber notificações com o app fechado?</b><p class="sm" style="margin:4px 0 0">No iPhone isso só funciona com o FaceFit instalado na tela de início. Instale e ative aqui.</p></div>':'';
   if(Notification.permission==='granted')return '';if(Notification.permission==='denied')return '<div class="card pushc"><b>🔕 Notificações bloqueadas</b><p class="sm" style="margin:4px 0 0">Libere nos ajustes do celular (Ajustes → Notificações → FaceFit) ou do navegador pra receber mensagens com o app fechado.</p></div>';
   return '<div class="card pushc"><div style="flex:1"><b>🔔 Receber notificações com o app fechado</b><p class="sm" style="margin:4px 0 0">Mensagens e pedidos de amizade chegam mesmo com o celular travado.</p></div><button class="btn" data-push style="width:auto;margin:0;padding:10px 16px">Ativar</button></div>'}
-function bindPush(el,redraw){el.querySelectorAll('[data-push]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await pushSetup(true);snack(r==='ok'?'🔔 Notificações ativadas!':r==='denied'?'Você bloqueou. Dá pra liberar nos ajustes.':r==='nokey'||r==='err'?'Não deu pra ativar agora. Tenta de novo daqui a pouco.':'Notificações não ativadas.');redraw()})}
+function bindPush(el,redraw){el.querySelectorAll('[data-push]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await pushSetup(true);snack(r==='ok'?'🔔 Notificações ativadas!':r==='denied'?'Você bloqueou. Dá pra liberar nos ajustes.':r==='unsup'?(/Android/.test(navigator.userAgent)?'Esse navegador não aceita notificação. Abre o facefit.top no Chrome e instala na tela inicial.':'Instala o app na tela inicial pra ativar.'):r==='nokey'||r==='err'?'Não deu pra ativar: '+(PUSHERR||'tenta de novo'):'Notificações não ativadas.');redraw()})}
 function navHash(h){const pj=(h||'').match(/#ptjoin=(pt-[a-z0-9]{6})/);if(pj){history.replaceState(null,'',location.pathname);S.coachPend=pj[1];save(true);CO.pendAsk=null;setTimeout(()=>{go('coach');coachCfg()},400);return}const m=(h||'').match(/#chat=([0-9a-f-]{36})/i);if(m){history.replaceState(null,'',location.pathname);setTimeout(()=>openChat(m[1]),300);return}if(/#coach\b/.test(h||'')){history.replaceState(null,'',location.pathname);setTimeout(()=>coachOpen(),400);return}if(/#soc\b/.test(h||'')){history.replaceState(null,'',location.pathname);setTimeout(()=>go('soc'),300)}if(/#play\b/.test(h||'')){history.replaceState(null,'',location.pathname);setTimeout(()=>{go('play');partyPoll()},300)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.nav)navHash(new URL(e.data.nav).hash)});
 setTimeout(()=>{navHash(location.hash);pushSetup(false)},1200);
@@ -3906,7 +3931,7 @@ const stTxt=x=>{const v=stVar(x);if(v&&(x[0]==='gym'||x[0]==='cal')){const R=v.m
 const _stTxt=x=>x[0]==='cal'?`${x[2]} × ${x[3]}${CAL[x[1]][2]?' s':''}`:x[0]==='gym'?`${x[2]} × ${x[3]}`:x[0]==='tm'?'20–30 min':'3 km';
 function stBase(x){if(x[0]==='cal')return x[2]*x[3]*CAL[x[1]][1];if(x[0]==='gym'){const kg=S.prs[x[1]]?S.prs[x[1]]*.85:20;return x[2]*(1.5+x[3]*.12)*(1+Math.min(kg/W(),1.5)*.4)}if(x[0]==='tm')return runBase(3.5,25)*.85;return runBase(3,20)}
 function playXP(p){let before=S.acts.filter(a=>a.day===TODAY()).reduce((a,x)=>a+x.base,0),t=0;p.st.forEach(x=>{const b=stBase(x);t+=fatigue(before,b);before+=b});return Math.round(t*(1+Math.min(streak(),10)*.03)*(onFire()?1.1:1))}
-function renderPlays(){const el=$('plays');if(!el)return;const cur=S.plq&&getPlay(S.plq.id),pd=cur?plDone(cur):[];
+function renderPlays(){const el=$('plays');if(!el)return;if(S.plq){if(!S.plq.t)S.plq.t=Date.now();else if(dayKey(S.plq.t)!==TODAY()){S.plq=null;save()}}const cur=S.plq&&getPlay(S.plq.id),pd=cur?plDone(cur):[];
   el.innerHTML=weekHTML()+`${cur?`<div class="card plcur" style="border-color:${cur.c}"><div style="flex:1 1 100%;min-width:0"><span class="lbl" style="color:${cur.c}">Em andamento · ${Math.min(pd.length+1,cur.st.length)}/${cur.st.length}</span><b style="display:block;font-size:17px">${esc(cur.n)}</b><span class="sm" style="margin:0">Próximo: ${esc(stName(cur.st[S.plq.i]))} · ${stTxt(cur.st[S.plq.i])}</span></div><button class="btn" id="plCont" style="flex:1;width:auto;margin:0;padding:10px 14px">Continuar</button><button class="ptx" id="plSee">Ver treino</button><button class="ptx" id="plStop">Parar</button><div class="plsteps">${cur.st.map((x,k)=>pd.includes(k)?`<button class="plsp ok" data-plx="${k}">✓ ${esc(stName(x))}</button>`:`<button class="plsp${k===S.plq.i?' on':''}" data-plj="${k}">${esc(stName(x))}</button>`).join('')}</div></div>`:''}
    <button class="plban" id="plOpen"><div class="plbic">${['push','squat','bench'].map(k=>picSVG(k,22)).join('')}</div><div style="flex:1;min-width:0;text-align:left"><b>Treinos prontos</b><span>${PLAYS.length} treinos montados · um toque e começa</span></div><span class="plarr">›</span></button>`;
   $('plOpen').onclick=openPlays;bindWeek();
