@@ -83,6 +83,12 @@ function cleanAluno(a) {
     const d = [...new Set(a.ag.d.map(x => int(x, 0, 6)))].sort();
     if (d.length) o.ag = { d, h: a.ag.h, l: txt(a.ag.l, 40) };
   }
+  if (Array.isArray(a.rot)) {
+    // rotina: cada dia com horário e treino ({d: 0-6, h: 'HH:MM', p: id do treino, l: texto})
+    const seen = new Set(), rot = [];
+    for (const r of a.rot.slice(0, 7)) { const d = int(r && r.d, 0, 6); if (seen.has(d) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(r && r.h || ''))) continue; seen.add(d); const x = { d, h: r.h }; if (/^p[a-z0-9]{6}$/.test(String(r.p || ''))) x.p = r.p; if (r.l) x.l = txt(r.l, 40); rot.push(x); }
+    if (rot.length) { o.rot = rot.sort((p, q) => p.d - q.d); if (!o.ag) o.ag = { d: o.rot.map(r => r.d), h: o.rot[0].h, l: '' }; }
+  }
   if (Array.isArray(a.dieta)) { const d = a.dieta.slice(0, 8).map(m => { if (!m) return null; const r = { m: txt(m.m, 24), t: txtL(m.t, 300) }; if (+m.k) r.k = int(m.k, 0, 3000); if (+m.p) r.p = int(m.p, 0, 300); if (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(m.h || ''))) r.h = m.h; return r; }).filter(m => m && m.m && m.t); if (d.length) o.dieta = d; }
   if (a.nota) o.nota = txtL(a.nota, 300);
   if (Array.isArray(a.av)) {
@@ -139,7 +145,7 @@ function parseCoach(owner, c) {
   return { id, owner, inv, nome, cref: txt(c.cref, 20), cidade: txt(c.cidade, 30), preco: txt(c.preco, 40), bio: txtL(c.bio, 160).replace(/\n/g, ' '), cor: COLORS.includes(c.cor) ? c.cor : '#ff5500', t: +c.t || 0,
     plans: (Array.isArray(c.plans) ? c.plans : []).slice(0, 40).map(cleanPlan).filter(Boolean),
     blocked: new Set((Array.isArray(c.blocked) ? c.blocked : []).map(String)),
-    invites: new Set((Array.isArray(c.invites) ? c.invites : []).slice(-300).map(String).filter(u => UUID.test(u))) };
+    invites: new Set((Array.isArray(c.invites) ? c.invites : []).slice(-300).map(String).filter(u => UUID.test(u))), rankOn: c.rankOn !== false };
 }
 async function build() {
   const rows = await dbAll('/rest/v1/saves?select=user_id,co:data->coach&data->coach=not.is.null');
@@ -189,6 +195,21 @@ async function coachRow(owner) {
   // no máximo 4 treinos registrados pelo personal por aluno por dia
   const cnt = {}, okSent = sent.filter(e => { const k = e.to + e.day; cnt[k] = (cnt[k] || 0) + 1; return cnt[k] <= 4; });
   return { full: parseCoach(owner, c), alunos, sent: okSent };
+}
+// resumo de hoje de cada aluno (comida, proteína, água, peso, dias treinados no mês) e pedido de saída
+async function summary(uids, cid) {
+  const out = new Map(), td = brDay(), m30 = brDay(Date.now() - 29 * 864e5);
+  for (let i = 0; i < uids.length && i < 120; i += 25) {
+    const part = uids.slice(i, i + 25);
+    const rows = await db('/rest/v1/saves?select=user_id,f:data->food->' + encodeURIComponent('"' + td + '"') + ',w:data->water->' + encodeURIComponent('"' + td + '"') + ',ws:data->weights,a:data->acts,lv:data->ptLeave&user_id=in.(' + part.join(',') + ')');
+    for (const r of rows) {
+      const F = Array.isArray(r.f) ? r.f : [], A = Array.isArray(r.a) ? r.a : [], W = Array.isArray(r.ws) ? r.ws : [];
+      const lv = r.lv && typeof r.lv === 'object' && r.lv.c === cid ? +r.lv.t || 1 : 0;
+      out.set(r.user_id, { k: F.reduce((s, x) => s + (+x.k || 0), 0), p: F.reduce((s, x) => s + (+x.p || 0), 0), meals: F.length, wa: +r.w || 0, kg: W.length ? num(W[W.length - 1].kg, 0, 400, 1) : 0,
+        d30: new Set(A.filter(a => a && typeof a.day === 'string' && a.day >= m30).map(a => a.day)).size, today: A.some(a => a && a.day === td), leave: lv });
+    }
+  }
+  return out;
 }
 const pub = c => ({ id: c.id, nome: c.nome, cref: c.cref, cor: c.cor, owner: c.owner, cidade: c.cidade, preco: c.preco, bio: c.bio });
 // pedidos de aluno ("quero treinar com você"): ficam no backup de quem pediu (saves.data.ptReq = {to, msg, t})
@@ -254,7 +275,9 @@ async function cron(req, res) {
     const studs = D.studentsOf.get(c.id) || []; if (!studs.length) continue;
     const row = await coachRow(c.owner);
     for (const u of studs) {
-      const a = row.alunos[u]; if (!a || !a.ag || !a.ag.d.includes(wd)) continue;
+      const a = row.alunos[u]; if (!a) continue;
+      const rr = a.rot && a.rot.find(r => r.d === wd); if (rr) a.ag = { d: [wd], h: rr.h, l: rr.l || ((row.full && row.full.plans.find(p => p.id === rr.p)) || {}).n || '' };
+      if (!a.ag || !a.ag.d.includes(wd)) continue;
       const subs = await P.db('/rest/v1/push_subs?select=endpoint,p256dh,auth&user_id=eq.' + u, svc);
       const payload = { title: 'Hoje tem treino às ' + a.ag.h + ' 💪', body: (a.ag.l ? a.ag.l + ' · ' : '') + c.nome + ' tá te esperando.', tag: 'ptag-' + today, url: '/#coach' };
       for (const s of subs) { try { const st = await P.sendPush(s, payload, K); if (st >= 200 && st < 300) sent++; } catch (e) {} }
@@ -313,6 +336,7 @@ module.exports = async (req, res) => {
     const me = await whoAmI(req.headers && (req.headers.authorization || req.headers.Authorization));
     if (me && me !== c.owner && D.coachOf.get(me) !== c.id && Date.now() - cache.t > 1000) { D = await build(); c = D.coaches.get(id) || c; }
     const rk = ranking(D, c), out = { coach: pub(c), n: rk.length, ranking: rk.slice(0, 100).map(s => ({ id: s.id, nick: s.nick, xp: s.xp })) };
+    if (!(me && (me === c.owner || D.coachOf.get(me) === c.id))) { const fc = (await coachRow(c.owner)).full; if (fc && !fc.rankOn) { out.ranking = []; out.rankOff = true; } }
     if (q.aluno) {
       const u = String(q.aluno);
       if (!me || me !== c.owner) return res.status(403).json({ error: 'dono' });
@@ -323,13 +347,16 @@ module.exports = async (req, res) => {
       const row = await coachRow(c.owner), act = await activity(rk.map(s => s.id));
       const withPt = {}; for (const e of row.sent) if (e.t > Date.now() - 7 * 864e5) withPt[e.to] = (withPt[e.to] || 0) + 1;
       out.owner = true;
-      out.students = rk.map(s => Object.assign({}, s, act.get(s.id) || { last: null, label: '', week: 0 }, { withPt: withPt[s.id] || 0 }));
+      let sm = new Map(); try { sm = await summary(rk.map(s => s.id), c.id); } catch (e) {}
+      out.students = rk.map(s => Object.assign({}, s, act.get(s.id) || { last: null, label: '', week: 0 }, { withPt: withPt[s.id] || 0, sum: sm.get(s.id) || null }));
+      out.rankOn = row.full ? row.full.rankOn : true;
       out.plans = row.full ? row.full.plans : c.plans;
       out.alunos = row.alunos;
       out.reqs = await requests(c, D);
     } else if (me && D.coachOf.get(me) === c.id) {
       const row = await coachRow(c.owner), plans = row.full ? row.full.plans : c.plans;
       out.student = true;
+      if (row.full && !row.full.rankOn) { out.ranking = []; out.rankOff = true; }
       out.plans = plans.filter(p => p.to === 'all' || p.to.includes(me)).map(p => ({ id: p.id, n: p.n, d: p.d, c: p.c, st: p.st, bi: p.bi, t: p.t }));
       out.me = row.alunos[me] || null;
       out.sent = row.sent.filter(e => e.to === me && e.t > Date.now() - 14 * 864e5).map(e => ({ id: e.id, t: e.t, day: e.day, a: e.a }));
