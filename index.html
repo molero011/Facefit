@@ -4754,6 +4754,8 @@ function coachCreate(){if(!S.sb){sheet('<h2>Crie sua conta primeiro</h2><p class
 /* ---------- painel do personal ---------- */
 async function coachOwn(force){if(!S.coach||!S.sb)return CO.own;if(!force&&CO.own&&Date.now()-CO.ownT<20000)return CO.own;
   try{const I=await coachGet(S.coach.id,true);if(I.gone){return CO.own}CO.own=I;CO.ownT=Date.now();
+    {/* treino salvo no celular do personal que não chegou no servidor: reenvia e avisa se falhar */const miss=(S.coach.plans||[]).filter(p=>p.st&&p.st.length&&!(I.plans||[]).some(q=>q.id===p.id));
+     if(miss.length&&Date.now()-(window.PTRS||0)>60000){window.PTRS=Date.now();pushSave(true).then(()=>{CO.ownT=0;snack(miss.length+(miss.length===1?' treino enviado':' treinos enviados')+' pros alunos.')}).catch(e=>snack('⚠️ '+miss.length+' treino(s) não chegaram nos alunos: '+String(e&&e.message||e).slice(0,80)))}}
     // amizade com cada aluno, pra o chat funcionar dos dois lados
     const fr=S.ptFrs||[],need=(I.students||[]).concat(I.reqs||[]).map(s=>s.id).filter(u=>!fr.includes(u));if(need.length){try{await sb('/rest/v1/friends',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(need.map(u=>({user_id:S.sb.uid,friend_id:u})))});S.ptFrs=fr.concat(need).slice(-600);save(true)}catch(e){}}
     coachRender()}catch(e){}return CO.own}
