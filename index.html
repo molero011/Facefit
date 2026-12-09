@@ -4755,7 +4755,7 @@ function coachCreate(){if(!S.sb){sheet('<h2>Crie sua conta primeiro</h2><p class
 async function coachOwn(force){if(!S.coach||!S.sb)return CO.own;if(!force&&CO.own&&Date.now()-CO.ownT<20000)return CO.own;
   try{const I=await coachGet(S.coach.id,true);if(I.gone){return CO.own}CO.own=I;CO.ownT=Date.now();
     {/* treino salvo no celular do personal que não chegou no servidor: reenvia e avisa se falhar */const miss=(S.coach.plans||[]).filter(p=>p.st&&p.st.length&&!(I.plans||[]).some(q=>q.id===p.id));
-     if(miss.length&&Date.now()-(window.PTRS||0)>60000){window.PTRS=Date.now();pushSave(true).then(()=>{CO.ownT=0;snack(miss.length+(miss.length===1?' treino enviado':' treinos enviados')+' pros alunos.')}).catch(e=>snack('⚠️ '+miss.length+' treino(s) não chegaram nos alunos: '+String(e&&e.message||e).slice(0,80)))}}
+     if(miss.length&&Date.now()-(window.PTRS||0)>60000){window.PTRS=Date.now();ptPlansUp().then(ok=>snack(ok?miss.length+(miss.length===1?' treino enviado':' treinos enviados')+' pros alunos.':'Enviando '+miss.length+' treino(s) pros alunos… a internet tá fraca, vou tentando sozinho.'))}}
     // amizade com cada aluno, pra o chat funcionar dos dois lados
     const fr=S.ptFrs||[],need=(I.students||[]).concat(I.reqs||[]).map(s=>s.id).filter(u=>!fr.includes(u));if(need.length){try{await sb('/rest/v1/friends',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(need.map(u=>({user_id:S.sb.uid,friend_id:u})))});S.ptFrs=fr.concat(need).slice(-600);save(true)}catch(e){}}
     coachRender()}catch(e){}return CO.own}
@@ -4852,7 +4852,15 @@ async function alunoSheet(uid,A){if(!A){const c=ALC[uid];if(c){A=c.A;if(Date.now
   $('paRm').onclick=()=>{sheet(`<h2>Tirar ${esc(A.nick)} do time?</h2><p class="sm">Ele perde seus treinos, metas e dieta. Os treinos e o XP dele continuam.</p><button class="btn red" id="paRm2">Tirar</button><button class="btn g" id="paBk2">Cancelar</button>`);$('paBk2').onclick=()=>alunoSheet(uid);
     $('paRm2').onclick=async()=>{const c=S.coach;c.blocked=[...new Set((c.blocked||[]).concat(uid))].slice(-500);if(c.alunos)delete c.alunos[uid];save(true);try{await pushSave(true)}catch(e){}CO.own=null;snack('Aluno removido.');coachPanel('al')}}}
 async function ptChat(uid){closeSheet();await ptFriend(uid);go('soc');setTimeout(()=>openChat(uid),250)}
-async function ptSave(uid,msg){save(true);try{await pushSave(true)}catch(e){snack('Sem internet. Salvo aqui, envia quando voltar.');return}
+/* treinos do personal sobem num envio pequeno, e tenta de novo sozinho até chegar */
+let PTUP=0,PTUPT=0;async function ptPlansUp(){if(!S.coach||!S.sb||PTUP)return;if(!navigator.onLine){ptUpRetry();return}PTUP=1;
+  try{const t=await fresh();const r=await Promise.race([fetch('/api/coach?plans=1',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({plans:S.coach.plans||[],del:S.coach.plDel||[]})}),new Promise((_,no)=>setTimeout(()=>no(new Error('internet lenta')),25000))]);
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('erro '+r.status));S.coach.plPend=0;S.coach.plDel=[];save();PTUP=0;CO.ownT=0;return true}
+  catch(e){PTUP=0;S.coach.plPend=1;save();ptUpRetry();return false}}
+function ptUpRetry(){clearTimeout(PTUPT);PTUPT=setTimeout(ptPlansUp,20000)}
+addEventListener('online',()=>{if(S.coach&&S.coach.plPend)ptPlansUp()});
+setTimeout(()=>{if(S.coach&&S.sb)ptPlansUp()},3000);
+async function ptSave(uid,msg){save(true);if(S.coach){S.coach.plPend=1;ptPlansUp()}try{await pushSave(true)}catch(e){snack('Sem internet. Salvo aqui, envia quando voltar.');return}
   if(uid)pushTo(uid,'coach');else{const L=(CO.own&&CO.own.students||[]).map(s=>s.id).slice(0,60);L.forEach((u,i)=>setTimeout(()=>pushTo(u,'coach'),i*150))}snack(msg||'Salvo e enviado pro aluno.')}
 function metaEditor(uid,nick){const c=S.coach;c.alunos=c.alunos||{};const M=Object.assign({},c.alunos[uid]||{}),R={};ptRot(M).forEach(r=>R[r.d]=Object.assign({},r));const d=new Set();
   const rdR=()=>{document.querySelectorAll('[data-rh]').forEach(e=>{if(R[+e.dataset.rh])R[+e.dataset.rh].h=e.value||'18:00'});document.querySelectorAll('[data-rp]').forEach(e=>{if(R[+e.dataset.rp])R[+e.dataset.rp].p=e.value||undefined})};
@@ -5117,7 +5125,7 @@ function planEditor(pid,draft,pre){PNOTE=-1;let RO=0;const c=S.coach;const old=p
       const to=P.to==='all'?null:P.to;ptDraftClr();ptSave(null,'Treino salvo e enviado.').then(()=>{if(to){/* avisou todos no ptSave; tudo bem */}coachPanel('tr')});renderPlays&&setTimeout(()=>{try{coachRender()}catch(e){}},0)};
     if($('peTry'))$('peTry').onclick=()=>{EXBACK=null;ptPickStudent(P.id)};
     if($('peDel'))$('peDel').onclick=()=>{sheet(`<h2>Apagar "${esc(P.n)}"?</h2><p class="sm">Some do app dos seus alunos.</p><button class="btn red" id="peDel2">Apagar</button><button class="btn g" id="peBk2">Cancelar</button>`);$('peBk2').onclick=draw;
-      $('peDel2').onclick=()=>{ptDraftClr();c.plans=(c.plans||[]).filter(p=>p.id!==P.id);EXBACK=null;save(true);pushSave(true).catch(()=>{});coachRender();coachPanel('tr')}}};
+      $('peDel2').onclick=()=>{ptDraftClr();c.plDel=[...new Set((c.plDel||[]).concat(P.id))].slice(-200);c.plans=(c.plans||[]).filter(p=>p.id!==P.id);EXBACK=null;save(true);pushSave(true).catch(()=>{});coachRender();coachPanel('tr')}}};
   draw()}
 
 /* ---------- treinar o aluno pelo celular do personal (vai pro perfil dele) ---------- */

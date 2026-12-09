@@ -299,6 +299,28 @@ async function cron(req, res) {
 }
 
 module.exports = async (req, res) => {
+  // POST ?plans=1 → o personal sobe só os treinos (envio pequeno, funciona com internet ruim)
+  if (req.method === 'POST' && req.query && req.query.plans) {
+    try {
+      const me = await whoAmI(req.headers && (req.headers.authorization || req.headers.Authorization));
+      if (!me) return res.status(401).json({ error: 'auth' });
+      let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+      const plans = (Array.isArray(b && b.plans) ? b.plans : []).slice(0, 40).map(cleanPlan).filter(Boolean);
+      const row = (await db('/rest/v1/saves?select=data&user_id=eq.' + me))[0];
+      const d = row && row.data && typeof row.data === 'object' ? row.data : null;
+      if (!d || !d.coach || typeof d.coach !== 'object') return res.status(404).json({ error: 'coach' });
+      // junta: o que veio do celular ganha; treino que só existe no servidor fica, a não ser que o celular diga que apagou
+      const del = new Set((Array.isArray(b.del) ? b.del : []).map(String).slice(0, 200));
+      const byId = new Map(); for (const p of (Array.isArray(d.coach.plans) ? d.coach.plans : [])) if (p && p.id && !del.has(String(p.id))) byId.set(String(p.id), p);
+      for (const p of plans) byId.set(p.id, p);
+      d.coach.plans = [...byId.values()].slice(-40);
+      const k = svcKey();
+      const r = await fetch(SBU() + '/rest/v1/saves?on_conflict=user_id', { method: 'POST', headers: Object.assign({ apikey: k, 'content-type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, k.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + k }), body: JSON.stringify({ user_id: me, data: d, updated_at: new Date().toISOString() }) });
+      if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 120));
+      cache.t = 0;
+      return res.status(200).json({ ok: 1, n: d.coach.plans.length, ids: d.coach.plans.map(p => p.id) });
+    } catch (e) { return res.status(500).json({ error: String(e.message || e).slice(0, 160) }); }
+  }
   if (req.method !== 'GET') return res.status(405).json({ error: 'method' });
   const q = req.query || {};
   try {
